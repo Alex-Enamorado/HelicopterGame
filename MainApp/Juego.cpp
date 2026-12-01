@@ -39,6 +39,7 @@ void Juego::detener(){
 // Deja todo como al principio del nivel
 void Juego::reiniciarPartida(){
     gestorObstaculos.vaciar();
+    proyectiles.vaciar();
     borrarPuntoRescate();
     soltarTeclas();
     // El helicoptero empieza apoyado en el suelo, listo para despegar
@@ -53,6 +54,7 @@ void Juego::reiniciarPartida(){
     distanciaParaSiguiente = 300;
     obstaculosDesdeRescate = 0;
     tiempoAbordaje = 0;
+    tiempoDesdeDisparo = 1;
 
     hud.ocultarMensaje();
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, 1);
@@ -82,6 +84,9 @@ void Juego::actualizarCuadro(){
     double avance = moverCamara();
     fondo.desplazar(avance);
     gestorObstaculos.actualizar(segundosTranscurridos, avance);
+    proyectiles.actualizar(segundosTranscurridos, avance);
+    proyectiles.revisarImpactos(gestorObstaculos);
+    tiempoDesdeDisparo += segundosTranscurridos;
     if(puntoRescate != nullptr){
         puntoRescate->actualizar(segundosTranscurridos, avance);
         // Si se paso de largo, los civiles que quedaban se pierden
@@ -206,6 +211,21 @@ void Juego::borrarPuntoRescate(){
     puntoRescate = nullptr;
 }
 
+// Crea una bala en la punta del helicoptero; hay que esperar 0.25 s entre disparos
+void Juego::disparar(){
+    if(tiempoDesdeDisparo < 0.25 || helicoptero->estaDestruido()){
+        return;
+    }
+    tiempoDesdeDisparo = 0;
+
+    double puntaX = helicoptero->x() + helicoptero->pixmap().width() - 16;
+    double centroY = helicoptero->y() + helicoptero->pixmap().height() / 2.0 + 8;
+    Proyectil *bala = new Proyectil(puntaX, centroY);
+    bala->setZValue(2);
+    addItem(bala);
+    proyectiles.insertar(bala);
+}
+
 void Juego::recibirDanio(const QString &causa){
     vidas--;
     if(vidas <= 0){
@@ -270,6 +290,12 @@ void Juego::procesarTecla(int codigoTecla, bool estaPresionada){
         }
         case Qt::Key_Right: {
             helicoptero->setDerecha(estaPresionada);
+            break;
+        }
+        case Qt::Key_X: {
+            if(estaPresionada){
+                disparar();
+            }
             break;
         }
     }

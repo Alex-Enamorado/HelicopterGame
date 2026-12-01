@@ -29,6 +29,8 @@ add_executable(HelicopterRescue WIN32
     Civil.h Civil.cpp
     ColaRescate.h ColaRescate.cpp
     PuntoRescate.h PuntoRescate.cpp
+    Proyectil.h Proyectil.cpp
+    ListaProyectiles.h ListaProyectiles.cpp
 )
 
 target_link_libraries(HelicopterRescue PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)

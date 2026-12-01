@@ -9,6 +9,7 @@
 #include "GestorObstaculos.h"
 #include "Hud.h"
 #include "PuntoRescate.h"
+#include "ListaProyectiles.h"
 
 enum EstadoJuego { JUGANDO, GANADO, PERDIDO };
 
@@ -39,12 +40,14 @@ class Juego : public QGraphicsScene{
         void revisarColisiones();
         void actualizarRescate(double segundosTranscurridos);
         void borrarPuntoRescate();
+        void disparar();
         void recibirDanio(const QString &causa);
         void perder(const QString &causa);
         void ganar();
 
         Fondo fondo;
         GestorObstaculos gestorObstaculos;
+        ListaProyectiles proyectiles;
         Hud hud;
         Helicoptero *helicoptero;
         PuntoRescate *puntoRescate = nullptr;   // solo hay uno a la vez, o ninguno
@@ -60,6 +63,7 @@ class Juego : public QGraphicsScene{
         double distanciaParaSiguiente = 300;
         int obstaculosDesdeRescate = 0;
         double tiempoAbordaje = 0;
+        double tiempoDesdeDisparo = 1;
         bool aterrizadoEnHelipad = false;
 
         bool teclaEspacioPresionada = false;

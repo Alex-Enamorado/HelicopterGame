@@ -1,0 +1,32 @@
+#ifndef LISTAPROYECTILES_H
+#define LISTAPROYECTILES_H
+#include "Proyectil.h"
+#include "GestorObstaculos.h"
+
+// Nodo de la lista: guarda una bala y apunta a la siguiente
+struct NodoProyectil{
+    Proyectil *proyectil;
+    NodoProyectil *siguiente;
+};
+
+// Lista enlazada simple con las balas que estan volando
+class ListaProyectiles{
+    public:
+        ListaProyectiles();
+        ~ListaProyectiles();
+
+        void insertar(Proyectil *proyectil);
+        void actualizar(double segundosTranscurridos, double avance);
+        int revisarImpactos(GestorObstaculos &gestorObstaculos);
+        void vaciar();
+        int getCantidad() const;
+
+    private:
+        NodoProyectil *eliminarNodo(NodoProyectil *anterior, NodoProyectil *actual);
+        int buscarImpacto(Proyectil *proyectil, GestorObstaculos &gestorObstaculos) const;
+
+        NodoProyectil *cabeza;
+        int cantidad;
+};
+
+#endif

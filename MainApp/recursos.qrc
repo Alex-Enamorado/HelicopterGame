@@ -11,6 +11,10 @@
         <file alias="banner_game_over_00.png">../Recursos/HelicopterRescue/ui/banner_game_over_00.png</file>
         <file alias="banner_mission_complete_00.png">../Recursos/HelicopterRescue/ui/banner_mission_complete_00.png</file>
     </qresource>
+    <qresource prefix="/proyectiles">
+        <file alias="bullet_00.png">../Recursos/HelicopterRescue/enemies/bullet_00.png</file>
+        <file alias="bullet_01.png">../Recursos/HelicopterRescue/enemies/bullet_01.png</file>
+    </qresource>
     <qresource prefix="/rescate">
         <file alias="helipad_00.png">../Recursos/HelicopterRescue/buildings/helipad_00.png</file>
         <file alias="man_wave_00.png">../Recursos/HelicopterRescue/citizens/man_wave_00.png</file>

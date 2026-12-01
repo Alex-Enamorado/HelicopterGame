@@ -27,6 +27,7 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  FLECHA ABAJO             Bajar mas rapido\n"
         "  FLECHA IZQUIERDA         Moverse hacia atras\n"
         "  FLECHA DERECHA           Avanzar\n"
+        "  X                        Disparar (destruye drones)\n"
         "  ENTER                    Reintentar al terminar\n"
         "  ESC                      Volver al menu\n"
         "\n"
