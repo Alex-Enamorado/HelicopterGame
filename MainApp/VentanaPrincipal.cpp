@@ -37,5 +37,5 @@ void VentanaPrincipal::mostrarInstrucciones(){
 void VentanaPrincipal::iniciarJuego(){
     setCurrentWidget(vistaJuego);
     vistaJuego->setFocus();
-    juego->iniciar();
+    juego->iniciar(1);
 }

@@ -28,11 +28,11 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  FLECHA IZQUIERDA         Moverse hacia atras\n"
         "  FLECHA DERECHA           Avanzar\n"
         "  X                        Disparar (destruye drones)\n"
-        "  ENTER                    Reintentar al terminar\n"
+        "  ENTER                    Siguiente nivel o reintentar\n"
         "  ESC                      Volver al menu\n"
         "\n"
         "OBJETIVO: aterriza sobre el helipad y espera a que suban los civiles.\n"
-        "Cada nivel tiene un tiempo limite (arriba a la derecha).\n"
+        "Hay 3 niveles: 5, 10 y 15 civiles, cada uno con su tiempo limite.\n"
         "Evita torres, casas y drones: cada choque quita una vida.\n"
         "Aterriza despacio: si tocas el suelo muy rapido tambien pierdes una vida."
     );

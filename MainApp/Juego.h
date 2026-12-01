@@ -11,6 +11,7 @@
 #include "PuntoRescate.h"
 #include "ListaProyectiles.h"
 #include "PilaEventos.h"
+#include "Nivel.h"
 
 enum EstadoJuego { JUGANDO, GANADO, PERDIDO };
 
@@ -22,7 +23,7 @@ class Juego : public QGraphicsScene{
         explicit Juego(QObject *objetoPadre = nullptr);
         ~Juego();
 
-        void iniciar();
+        void iniciar(int numeroNivel);
         void detener();
         void procesarTecla(int codigoTecla, bool estaPresionada);
         void soltarTeclas();
@@ -47,7 +48,9 @@ class Juego : public QGraphicsScene{
         void recibirDanio(const QString &causa);
         void perder(const QString &causa);
         void ganar();
+        void continuar();
 
+        Nivel nivel;
         Fondo fondo;
         GestorObstaculos gestorObstaculos;
         ListaProyectiles proyectiles;
@@ -69,6 +72,7 @@ class Juego : public QGraphicsScene{
         int obstaculosDesdeRescate = 0;
         double tiempoAbordaje = 0;
         double tiempoDesdeDisparo = 1;
+        double tiempoBannerNivel = 0;
         bool aterrizadoEnHelipad = false;
 
         bool teclaEspacioPresionada = false;

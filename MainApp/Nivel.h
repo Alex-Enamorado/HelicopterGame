@@ -1,0 +1,33 @@
+#ifndef NIVEL_H
+#define NIVEL_H
+#include <QString>
+
+// Datos de cada nivel: fondo, meta de civiles, tiempo y que tan seguido salen obstaculos
+class Nivel{
+    public:
+        void cargar(int numeroNivel);
+        bool esUltimo() const;
+
+        int getNumero() const;
+        QString getNombre() const;
+        QString getRutaFondo() const;
+        QString getRutaBanner() const;
+        int getMetaCiviles() const;
+        double getTiempoLimite() const;
+        int getSeparacionMinima() const;
+        int getSeparacionMaxima() const;
+        int getProbabilidadDron() const;
+
+    private:
+        int numero = 1;
+        QString nombre;
+        QString rutaFondo;
+        QString rutaBanner;
+        int metaCiviles = 5;
+        double tiempoLimite = 120;
+        int separacionMinima = 450;    // distancia entre obstaculos, en pixeles
+        int separacionMaxima = 700;
+        int probabilidadDron = 30;     // porcentaje de obstaculos que son drones
+};
+
+#endif

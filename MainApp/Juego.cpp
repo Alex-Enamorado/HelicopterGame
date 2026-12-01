@@ -25,7 +25,8 @@ Juego::~Juego(){
     borrarPuntoRescate();
 }
 
-void Juego::iniciar(){
+void Juego::iniciar(int numeroNivel){
+    nivel.cargar(numeroNivel);
     reiniciarPartida();
     relojEntreCuadros.start();
     nanosegundosAnteriores = 0;
@@ -46,11 +47,13 @@ void Juego::reiniciarPartida(){
     // El helicoptero empieza apoyado en el suelo, listo para despegar
     helicoptero->reiniciar(150, 0);
     helicoptero->aterrizar(alturaSuelo);
-    fondo.cargar(":/fondos/map1_city.png");
+    fondo.cargar(nivel.getRutaFondo());
 
     estado = JUGANDO;
     vidas = vidasMaximas;
     rescatados = 0;
+    metaRescatados = nivel.getMetaCiviles();
+    tiempoLimite = nivel.getTiempoLimite();
     tiempoRestante = tiempoLimite;
     distanciaParaSiguiente = 300;
     obstaculosDesdeRescate = 0;
@@ -58,7 +61,9 @@ void Juego::reiniciarPartida(){
     tiempoDesdeDisparo = 1;
 
     hud.ocultarMensaje();
-    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, 1);
+    hud.mostrarNivel(nivel.getRutaBanner(), nivel.getNombre());
+    tiempoBannerNivel = 2.5;
+    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
 }
 
 // Se ejecuta cada 16 ms aproximadamente
@@ -80,6 +85,14 @@ void Juego::actualizarCuadro(){
 
     if(estado != JUGANDO){
         return;
+    }
+
+    // El cartel del nivel se esconde solo despues de unos segundos
+    if(tiempoBannerNivel > 0){
+        tiempoBannerNivel -= segundosTranscurridos;
+        if(tiempoBannerNivel <= 0){
+            hud.ocultarNivel();
+        }
     }
 
     double avance = moverCamara();
@@ -110,7 +123,7 @@ void Juego::actualizarCuadro(){
         }
     }
 
-    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, 1);
+    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
 }
 
 // El techo es la franja del HUD. El suelo es la calle, o el helipad si esta encima de el
@@ -167,9 +180,10 @@ void Juego::generarElementos(double avance){
         // Se deja espacio libre para que se pueda aterrizar sin chocar
         distanciaParaSiguiente = 700;
     } else {
-        gestorObstaculos.crearObstaculo(30);
+        gestorObstaculos.crearObstaculo(nivel.getProbabilidadDron());
         obstaculosDesdeRescate++;
-        distanciaParaSiguiente = QRandomGenerator::global()->bounded(450, 700);
+        distanciaParaSiguiente = QRandomGenerator::global()->bounded(nivel.getSeparacionMinima(),
+                                                                     nivel.getSeparacionMaxima());
     }
 }
 
@@ -266,7 +280,8 @@ void Juego::recibirDanio(const QString &causa){
 void Juego::perder(const QString &causa){
     estado = PERDIDO;
     soltarTeclas();
-    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, 1);
+    hud.ocultarNivel();
+    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
     hud.mostrarMensaje(":/ui/banner_game_over_00.png",
                        causa + "\n\n" + textoBitacora() + "\n\nENTER: reintentar   ESC: menu");
 }
@@ -274,10 +289,30 @@ void Juego::perder(const QString &causa){
 void Juego::ganar(){
     estado = GANADO;
     soltarTeclas();
-    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, 1);
+    hud.ocultarNivel();
+    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
+
+    QString siguientePaso = "ENTER: siguiente nivel   ESC: menu";
+    if(nivel.esUltimo()){
+        siguientePaso = "Completaste los " + QString::number(cantidadNiveles) + " niveles!\n"
+                        "ENTER: empezar de nuevo   ESC: menu";
+    }
     hud.mostrarMensaje(":/ui/banner_mission_complete_00.png",
                        "Rescataste a los " + QString::number(metaRescatados) + " civiles\n\n"
-                       + textoBitacora() + "\n\nENTER: jugar de nuevo   ESC: menu");
+                       + textoBitacora() + "\n\n" + siguientePaso);
+}
+
+// ENTER al terminar: si gano pasa al siguiente nivel (o vuelve al 1 despues del ultimo);
+// si perdio, repite el mismo nivel
+void Juego::continuar(){
+    if(estado == GANADO){
+        if(nivel.esUltimo()){
+            nivel.cargar(1);
+        } else {
+            nivel.cargar(nivel.getNumero() + 1);
+        }
+    }
+    reiniciarPartida();
 }
 
 void Juego::procesarTecla(int codigoTecla, bool estaPresionada){
@@ -286,7 +321,7 @@ void Juego::procesarTecla(int codigoTecla, bool estaPresionada){
         return;
     }
     if(codigoTecla == Qt::Key_Return && estaPresionada && estado != JUGANDO){
-        reiniciarPartida();
+        continuar();
         return;
     }
 

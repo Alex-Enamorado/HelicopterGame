@@ -36,6 +36,15 @@ Hud::Hud(QGraphicsScene *escena){
     textoMensaje->document()->setDefaultTextOption(QTextOption(Qt::AlignHCenter));
     textoMensaje->setZValue(21);
     ocultarMensaje();
+
+    // Cartel con el numero y nombre del nivel, se muestra unos segundos al empezar
+    bannerNivel = escena->addPixmap(QPixmap());
+    bannerNivel->setZValue(15);
+    textoNombreNivel = crearTexto(escena, 212, 215);
+    textoNombreNivel->setTextWidth(600);
+    textoNombreNivel->document()->setDefaultTextOption(QTextOption(Qt::AlignHCenter));
+    textoNombreNivel->setZValue(15);
+    ocultarNivel();
 }
 
 void Hud::actualizar(int vidas, int rescatados, int metaRescatados, double segundosRestantes, int numeroNivel){
@@ -74,6 +83,20 @@ void Hud::ocultarMensaje(){
     panelMensaje->hide();
     bannerMensaje->hide();
     textoMensaje->hide();
+}
+
+void Hud::mostrarNivel(const QString &rutaBanner, const QString &nombreNivel){
+    QPixmap imagenBanner = cargarSprite(rutaBanner);
+    bannerNivel->setPixmap(imagenBanner);
+    bannerNivel->setPos(512 - imagenBanner.width() / 2, 120);
+    textoNombreNivel->setPlainText(nombreNivel);
+    bannerNivel->show();
+    textoNombreNivel->show();
+}
+
+void Hud::ocultarNivel(){
+    bannerNivel->hide();
+    textoNombreNivel->hide();
 }
 
 QGraphicsTextItem *Hud::crearTexto(QGraphicsScene *escena, double x, double y){

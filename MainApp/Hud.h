@@ -15,6 +15,8 @@ class Hud{
         void actualizar(int vidas, int rescatados, int metaRescatados, double segundosRestantes, int numeroNivel);
         void mostrarMensaje(const QString &rutaBanner, const QString &texto);
         void ocultarMensaje();
+        void mostrarNivel(const QString &rutaBanner, const QString &nombreNivel);
+        void ocultarNivel();
 
         static QString formatearTiempo(double segundos);
 
@@ -32,6 +34,9 @@ class Hud{
         QGraphicsRectItem *panelMensaje;
         QGraphicsPixmapItem *bannerMensaje;
         QGraphicsTextItem *textoMensaje;
+
+        QGraphicsPixmapItem *bannerNivel;
+        QGraphicsTextItem *textoNombreNivel;
 };
 
 #endif

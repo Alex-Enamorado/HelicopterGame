@@ -23,7 +23,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Rescate de civiles con una cola FIFO (`NodoRescate`) en el helipad
 - [x] Disparo del helicóptero con una lista enlazada (`NodoProyectil`)
 - [x] Bitácora de eventos con una pila (`NodoEvento`)
-- [ ] Tres niveles básicos (fondo, meta de civiles y tiempo distintos)
+- [x] Tres niveles básicos (fondo, meta de civiles y tiempo distintos; ENTER pasa al siguiente)
 
 ## Falta para la siguiente fase (≈40%)
 
