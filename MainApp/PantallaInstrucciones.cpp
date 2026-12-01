@@ -30,6 +30,7 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  ENTER                    Reintentar al terminar\n"
         "  ESC                      Volver al menu\n"
         "\n"
+        "OBJETIVO: aterriza sobre el helipad y espera a que suban los civiles.\n"
         "Cada nivel tiene un tiempo limite (arriba a la derecha).\n"
         "Evita torres, casas y drones: cada choque quita una vida.\n"
         "Aterriza despacio: si tocas el suelo muy rapido tambien pierdes una vida."

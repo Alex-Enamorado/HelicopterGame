@@ -8,6 +8,7 @@
 #include "Fondo.h"
 #include "GestorObstaculos.h"
 #include "Hud.h"
+#include "PuntoRescate.h"
 
 enum EstadoJuego { JUGANDO, GANADO, PERDIDO };
 
@@ -17,6 +18,7 @@ class Juego : public QGraphicsScene{
 
     public:
         explicit Juego(QObject *objetoPadre = nullptr);
+        ~Juego();
 
         void iniciar();
         void detener();
@@ -35,13 +37,17 @@ class Juego : public QGraphicsScene{
         double moverCamara();
         void generarElementos(double avance);
         void revisarColisiones();
+        void actualizarRescate(double segundosTranscurridos);
+        void borrarPuntoRescate();
         void recibirDanio(const QString &causa);
         void perder(const QString &causa);
+        void ganar();
 
         Fondo fondo;
         GestorObstaculos gestorObstaculos;
         Hud hud;
         Helicoptero *helicoptero;
+        PuntoRescate *puntoRescate = nullptr;   // solo hay uno a la vez, o ninguno
         QTimer temporizadorJuego;
         QElapsedTimer relojEntreCuadros;
         qint64 nanosegundosAnteriores = 0;
@@ -52,6 +58,9 @@ class Juego : public QGraphicsScene{
         int metaRescatados = 5;
         double tiempoRestante = 120;
         double distanciaParaSiguiente = 300;
+        int obstaculosDesdeRescate = 0;
+        double tiempoAbordaje = 0;
+        bool aterrizadoEnHelipad = false;
 
         bool teclaEspacioPresionada = false;
         bool teclaFlechaArribaPresionada = false;

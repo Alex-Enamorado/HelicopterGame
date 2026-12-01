@@ -20,6 +20,11 @@ Juego::Juego(QObject *objetoPadre)
     connect(&temporizadorJuego, &QTimer::timeout, this, &Juego::actualizarCuadro);
 }
 
+// El punto de rescate se creo con new, asi que se libera aqui
+Juego::~Juego(){
+    borrarPuntoRescate();
+}
+
 void Juego::iniciar(){
     reiniciarPartida();
     relojEntreCuadros.start();
@@ -34,6 +39,7 @@ void Juego::detener(){
 // Deja todo como al principio del nivel
 void Juego::reiniciarPartida(){
     gestorObstaculos.vaciar();
+    borrarPuntoRescate();
     soltarTeclas();
     // El helicoptero empieza apoyado en el suelo, listo para despegar
     helicoptero->reiniciar(150, 0);
@@ -45,6 +51,8 @@ void Juego::reiniciarPartida(){
     rescatados = 0;
     tiempoRestante = 120;
     distanciaParaSiguiente = 300;
+    obstaculosDesdeRescate = 0;
+    tiempoAbordaje = 0;
 
     hud.ocultarMensaje();
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, 1);
@@ -74,30 +82,49 @@ void Juego::actualizarCuadro(){
     double avance = moverCamara();
     fondo.desplazar(avance);
     gestorObstaculos.actualizar(segundosTranscurridos, avance);
+    if(puntoRescate != nullptr){
+        puntoRescate->actualizar(segundosTranscurridos, avance);
+        // Si se paso de largo, los civiles que quedaban se pierden
+        if(puntoRescate->salioDePantalla()){
+            borrarPuntoRescate();
+        }
+    }
     generarElementos(avance);
     revisarColisiones();
+    actualizarRescate(segundosTranscurridos);
 
-    tiempoRestante -= segundosTranscurridos;
-    if(tiempoRestante <= 0){
-        tiempoRestante = 0;
-        perder("Se acabo el tiempo");
+    if(estado == JUGANDO){
+        tiempoRestante -= segundosTranscurridos;
+        if(tiempoRestante <= 0){
+            tiempoRestante = 0;
+            perder("Se acabo el tiempo");
+        }
     }
 
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, 1);
 }
 
-// El techo es la franja del HUD y el suelo es la calle del fondo
+// El techo es la franja del HUD. El suelo es la calle, o el helipad si esta encima de el
 void Juego::revisarLimites(){
     if(helicoptero->y() < altoHud){
         helicoptero->tocarTecho(altoHud);
     }
-    if(helicoptero->y() + helicoptero->pixmap().height() > alturaSuelo){
+
+    double superficie = alturaSuelo;
+    bool sobreHelipad = puntoRescate != nullptr && puntoRescate->estaSobreHelipad(helicoptero);
+    if(sobreHelipad){
+        superficie = puntoRescate->getAlturaHelipad();
+    }
+
+    aterrizadoEnHelipad = false;
+    if(helicoptero->y() + helicoptero->pixmap().height() > superficie){
         // Tolerancia de velocidad: si llega al suelo muy rapido, el golpe lo dana
         bool llegoMuyRapido = helicoptero->getVelocidadY() > velocidadAterrizajeSegura;
         if(estado == JUGANDO && llegoMuyRapido && !helicoptero->esInvulnerable()){
             recibirDanio("Aterrizaje brusco");
         }
-        helicoptero->aterrizar(alturaSuelo);
+        helicoptero->aterrizar(superficie);
+        aterrizadoEnHelipad = sobreHelipad;
     }
 }
 
@@ -112,15 +139,29 @@ double Juego::moverCamara(){
     return avance;
 }
 
-// Cada cierta distancia recorrida aparece un obstaculo nuevo por la derecha
+// Cada cierta distancia recorrida aparece algo nuevo por la derecha:
+// normalmente un obstaculo y, cada dos obstaculos, un punto de rescate
 void Juego::generarElementos(double avance){
     distanciaParaSiguiente -= avance;
     if(distanciaParaSiguiente > 0){
         return;
     }
 
-    gestorObstaculos.crearObstaculo(30);
-    distanciaParaSiguiente = QRandomGenerator::global()->bounded(450, 700);
+    if(puntoRescate == nullptr && obstaculosDesdeRescate >= 2){
+        // Nunca aparecen mas civiles de los que faltan, como maximo 3 por punto
+        int cantidadCiviles = metaRescatados - rescatados;
+        if(cantidadCiviles > 3){
+            cantidadCiviles = 3;
+        }
+        puntoRescate = new PuntoRescate(this, anchoEscena + 20, cantidadCiviles);
+        obstaculosDesdeRescate = 0;
+        // Se deja espacio libre para que se pueda aterrizar sin chocar
+        distanciaParaSiguiente = 700;
+    } else {
+        gestorObstaculos.crearObstaculo(30);
+        obstaculosDesdeRescate++;
+        distanciaParaSiguiente = QRandomGenerator::global()->bounded(450, 700);
+    }
 }
 
 // collidesWithItem compara la forma real de los sprites (solo los pixeles visibles)
@@ -142,6 +183,29 @@ void Juego::revisarColisiones(){
     }
 }
 
+// Mientras el helicoptero esta aterrizado en el helipad, sube un civil cada 0.8 segundos
+void Juego::actualizarRescate(double segundosTranscurridos){
+    if(estado != JUGANDO || !aterrizadoEnHelipad || puntoRescate == nullptr || !puntoRescate->tieneCiviles()){
+        tiempoAbordaje = 0;
+        return;
+    }
+
+    tiempoAbordaje += segundosTranscurridos;
+    if(tiempoAbordaje >= 0.8){
+        tiempoAbordaje = 0;
+        puntoRescate->subirCivil();
+        rescatados++;
+        if(rescatados >= metaRescatados){
+            ganar();
+        }
+    }
+}
+
+void Juego::borrarPuntoRescate(){
+    delete puntoRescate;
+    puntoRescate = nullptr;
+}
+
 void Juego::recibirDanio(const QString &causa){
     vidas--;
     if(vidas <= 0){
@@ -159,6 +223,15 @@ void Juego::perder(const QString &causa){
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, 1);
     hud.mostrarMensaje(":/ui/banner_game_over_00.png",
                        causa + "\n\nENTER: reintentar\nESC: volver al menu");
+}
+
+void Juego::ganar(){
+    estado = GANADO;
+    soltarTeclas();
+    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, 1);
+    hud.mostrarMensaje(":/ui/banner_mission_complete_00.png",
+                       "Rescataste a los " + QString::number(metaRescatados) + " civiles"
+                       "\n\nENTER: jugar de nuevo\nESC: volver al menu");
 }
 
 void Juego::procesarTecla(int codigoTecla, bool estaPresionada){

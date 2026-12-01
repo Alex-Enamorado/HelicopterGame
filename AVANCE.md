@@ -20,7 +20,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] HUD con vidas, rescatados, tiempo y nivel; cronómetro con límite de tiempo (ENTER reintenta, ESC vuelve al menú)
 - [x] Colisiones con obstáculos, vidas e invulnerabilidad después de un golpe
 - [x] Tolerancia de velocidad al aterrizar (aterrizaje brusco quita una vida)
-- [ ] Rescate de civiles con una cola FIFO (`NodoRescate`) en el helipad
+- [x] Rescate de civiles con una cola FIFO (`NodoRescate`) en el helipad
 - [ ] Disparo del helicóptero con una lista enlazada (`NodoProyectil`)
 - [ ] Bitácora de eventos con una pila (`NodoEvento`)
 - [ ] Tres niveles básicos (fondo, meta de civiles y tiempo distintos)
