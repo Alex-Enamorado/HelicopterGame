@@ -46,6 +46,6 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Capturas del juego (`Documentos/capturas/`)
 - [x] Informe de avance en Word (`Informe_Avance_Helicopter_Rescue.docx`) y diagramas de lógica (`Documentos/Diagrama_*.png`)
 - [x] Manual de usuario en Word (`Documentos/Manual_de_Usuario.docx`)
-- [ ] Manual técnico en Word (`Documentos/`)
+- [x] Manual técnico en Word (`Documentos/Manual_Tecnico.docx`)
 - [x] Diagrama de clases (`Documentos/Diagrama_de_Clases.png`)
 - [ ] Documento de fuentes de investigación en Word (`Documentos/`)
