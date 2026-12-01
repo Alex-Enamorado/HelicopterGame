@@ -4,7 +4,7 @@ Proyecto final de Programación 3 (CCC208) · Alex Enamorado y Oscar Canahuati
 
 - **Entrega:** 8 de diciembre (carpeta `Proyecto_Programacion3_C++` con instalador)
 - **Defensa:** a partir del 9 de diciembre
-- **Meta de esta fase:** tener cerca del 60% del juego funcionando y jugable
+- **Meta de esta fase:** tener cerca del 60% del juego funcionando y jugable — **terminada**
 
 Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 
@@ -48,4 +48,9 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Manual de usuario en Word (`Documentos/Manual_de_Usuario.docx`)
 - [x] Manual técnico en Word (`Documentos/Manual_Tecnico.docx`)
 - [x] Diagrama de clases (`Documentos/Diagrama_de_Clases.png`)
-- [ ] Documento de fuentes de investigación en Word (`Documentos/`)
+- [x] Documento de fuentes de investigación en Word (`Documentos/Fuentes_de_Investigacion.docx`)
+
+## Datos por completar a mano
+
+- [ ] Números de cuenta, sección y fecha de entrega en las portadas de los documentos Word
+- [ ] Autor y enlace de origen del pack de sprites (sección "Recursos gráficos" del documento de fuentes)
