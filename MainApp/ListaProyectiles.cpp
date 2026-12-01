@@ -35,18 +35,19 @@ void ListaProyectiles::actualizar(double segundosTranscurridos, double avance){
     }
 }
 
-// Si una bala toca un obstaculo, la bala desaparece; si era un dron, tambien se destruye.
-// Devuelve cuantos drones se destruyeron.
+// Si una bala toca un obstaculo, la bala desaparece; si era un dron, queda derribado
+// (Juego hace la explosion y lo libera). Devuelve cuantos obstaculos derribo.
 int ListaProyectiles::revisarImpactos(GestorObstaculos &gestorObstaculos){
-    int dronesDestruidos = 0;
+    int derribados = 0;
     NodoProyectil *anterior = nullptr;
     NodoProyectil *actual = cabeza;
     while(actual != nullptr){
         int indiceImpacto = buscarImpacto(actual->proyectil, gestorObstaculos);
         if(indiceImpacto != -1){
-            if(gestorObstaculos.getObstaculo(indiceImpacto)->esDestructible()){
-                gestorObstaculos.destruir(indiceImpacto);
-                dronesDestruidos++;
+            Obstaculo *obstaculo = gestorObstaculos.getObstaculo(indiceImpacto);
+            if(obstaculo->esDestructible()){
+                obstaculo->derribar(true);
+                derribados++;
             }
             actual = eliminarNodo(anterior, actual);
         } else {
@@ -54,7 +55,7 @@ int ListaProyectiles::revisarImpactos(GestorObstaculos &gestorObstaculos){
             actual = actual->siguiente;
         }
     }
-    return dronesDestruidos;
+    return derribados;
 }
 
 void ListaProyectiles::vaciar(){
@@ -86,7 +87,8 @@ NodoProyectil *ListaProyectiles::eliminarNodo(NodoProyectil *anterior, NodoProye
 int ListaProyectiles::buscarImpacto(Proyectil *proyectil, GestorObstaculos &gestorObstaculos) const{
     for(int i = 0; i < gestorObstaculos.getCapacidad(); i++){
         Obstaculo *obstaculo = gestorObstaculos.getObstaculo(i);
-        if(obstaculo != nullptr && proyectil->collidesWithItem(obstaculo)){
+        // Un obstaculo ya derribado no puede volver a recibir una bala
+        if(obstaculo != nullptr && !obstaculo->estaDerribado() && proyectil->collidesWithItem(obstaculo)){
             return i;
         }
     }

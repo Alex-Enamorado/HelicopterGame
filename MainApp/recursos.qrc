@@ -67,4 +67,29 @@
         <file alias="crash_04.png">../Recursos/HelicopterRescue/helicopter/crash_04.png</file>
         <file alias="crash_05.png">../Recursos/HelicopterRescue/helicopter/crash_05.png</file>
     </qresource>
+    <qresource prefix="/efectos">
+        <file alias="explosion_large_00.png">../Recursos/HelicopterRescue/effects/explosion_large_00.png</file>
+        <file alias="explosion_large_01.png">../Recursos/HelicopterRescue/effects/explosion_large_01.png</file>
+        <file alias="explosion_large_02.png">../Recursos/HelicopterRescue/effects/explosion_large_02.png</file>
+        <file alias="explosion_large_03.png">../Recursos/HelicopterRescue/effects/explosion_large_03.png</file>
+        <file alias="explosion_large_04.png">../Recursos/HelicopterRescue/effects/explosion_large_04.png</file>
+        <file alias="explosion_large_05.png">../Recursos/HelicopterRescue/effects/explosion_large_05.png</file>
+        <file alias="explosion_large_06.png">../Recursos/HelicopterRescue/effects/explosion_large_06.png</file>
+        <file alias="explosion_small_00.png">../Recursos/HelicopterRescue/effects/explosion_small_00.png</file>
+        <file alias="explosion_small_01.png">../Recursos/HelicopterRescue/effects/explosion_small_01.png</file>
+        <file alias="explosion_small_02.png">../Recursos/HelicopterRescue/effects/explosion_small_02.png</file>
+        <file alias="explosion_small_03.png">../Recursos/HelicopterRescue/effects/explosion_small_03.png</file>
+        <file alias="explosion_small_04.png">../Recursos/HelicopterRescue/effects/explosion_small_04.png</file>
+        <file alias="dust_landing_00.png">../Recursos/HelicopterRescue/effects/dust_landing_00.png</file>
+        <file alias="dust_landing_01.png">../Recursos/HelicopterRescue/effects/dust_landing_01.png</file>
+        <file alias="dust_landing_02.png">../Recursos/HelicopterRescue/effects/dust_landing_02.png</file>
+        <file alias="smoke_puff_00.png">../Recursos/HelicopterRescue/effects/smoke_puff_00.png</file>
+        <file alias="smoke_puff_01.png">../Recursos/HelicopterRescue/effects/smoke_puff_01.png</file>
+        <file alias="smoke_puff_02.png">../Recursos/HelicopterRescue/effects/smoke_puff_02.png</file>
+        <file alias="smoke_puff_03.png">../Recursos/HelicopterRescue/effects/smoke_puff_03.png</file>
+        <file alias="sparkle_collect_00.png">../Recursos/HelicopterRescue/effects/sparkle_collect_00.png</file>
+        <file alias="sparkle_collect_01.png">../Recursos/HelicopterRescue/effects/sparkle_collect_01.png</file>
+        <file alias="sparkle_collect_02.png">../Recursos/HelicopterRescue/effects/sparkle_collect_02.png</file>
+        <file alias="sparkle_collect_03.png">../Recursos/HelicopterRescue/effects/sparkle_collect_03.png</file>
+    </qresource>
 </RCC>

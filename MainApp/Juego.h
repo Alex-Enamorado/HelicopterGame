@@ -7,6 +7,7 @@
 #include "Helicoptero.h"
 #include "Fondo.h"
 #include "GestorObstaculos.h"
+#include "GestorEfectos.h"
 #include "Hud.h"
 #include "PuntoRescate.h"
 #include "ListaProyectiles.h"
@@ -41,6 +42,10 @@ class Juego : public QGraphicsScene{
         double moverCamara();
         void generarElementos(double avance);
         void revisarColisiones();
+        void procesarDerribos();
+        void soltarHumo(double segundosTranscurridos);
+        double centroHelicopteroX() const;
+        double centroHelicopteroY() const;
         void actualizarRescate(double segundosTranscurridos);
         void borrarPuntoRescate();
         void disparar();
@@ -55,6 +60,7 @@ class Juego : public QGraphicsScene{
         Nivel nivel;
         Fondo fondo;
         GestorObstaculos gestorObstaculos;
+        GestorEfectos efectos;
         ListaProyectiles proyectiles;
         PilaEventos bitacora;
         Hud hud;
@@ -75,6 +81,7 @@ class Juego : public QGraphicsScene{
         double tiempoAbordaje = 0;
         double tiempoDesdeDisparo = 1;
         double tiempoBannerNivel = 0;
+        double tiempoHumo = 0;
         bool aterrizadoEnHelipad = false;
 
         bool teclaEspacioPresionada = false;

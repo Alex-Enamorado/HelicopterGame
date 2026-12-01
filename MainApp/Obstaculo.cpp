@@ -60,3 +60,17 @@ bool Obstaculo::salioDePantalla() const{
 bool Obstaculo::esDestructible() const{
     return tipo == DRON;
 }
+
+// Solo se marca; Juego hace la explosion y lo libera en procesarDerribos()
+void Obstaculo::derribar(bool porJugador){
+    derribado = true;
+    derribadoPorJugador = porJugador;
+}
+
+bool Obstaculo::estaDerribado() const{
+    return derribado;
+}
+
+bool Obstaculo::fueDerribadoPorJugador() const{
+    return derribadoPorJugador;
+}

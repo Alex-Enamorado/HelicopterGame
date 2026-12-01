@@ -1,9 +1,10 @@
 #include "Animacion.h"
 #include "Sprites.h"
+#include <QTransform>
 
 using namespace std;
 
-void Animacion::cargar(const QString &rutaBase, int cantidad, double segundosEntreFrames, bool seRepite){
+void Animacion::cargar(const QString &rutaBase, int cantidad, double segundosEntreFrames, bool seRepite, bool reflejar){
     if(cantidad > maximoFrames){
         cantidad = maximoFrames;
     }
@@ -12,6 +13,10 @@ void Animacion::cargar(const QString &rutaBase, int cantidad, double segundosEnt
     for(int i = 0; i < cantidad; i++){
         QString ruta = rutaBase + "_0" + QString::number(i) + ".png";
         frames[i] = cargarSprite(ruta);
+        // Algunos sprites miran a la derecha y se necesitan mirando a la izquierda
+        if(reflejar){
+            frames[i] = frames[i].transformed(QTransform().scale(-1, 1));
+        }
     }
 
     cantidadFrames = cantidad;
@@ -33,6 +38,7 @@ void Animacion::actualizar(double segundosTranscurridos){
             indiceActual = 0;
         } else {
             indiceActual = cantidadFrames - 1;
+            terminada = true;
         }
     }
 }
@@ -40,8 +46,14 @@ void Animacion::actualizar(double segundosTranscurridos){
 void Animacion::reiniciar(){
     indiceActual = 0;
     tiempoAcumulado = 0;
+    terminada = false;
 }
 
 QPixmap Animacion::frameActual() const{
     return frames[indiceActual];
+}
+
+// Una animacion sin repeticion termina cuando ya mostro su ultimo frame completo
+bool Animacion::termino() const{
+    return terminada;
 }

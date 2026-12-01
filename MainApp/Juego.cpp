@@ -6,7 +6,7 @@ using namespace std;
 
 Juego::Juego(QObject *objetoPadre)
     : QGraphicsScene(0, 0, anchoEscena, altoEscena, objetoPadre),
-      fondo(this), gestorObstaculos(this), hud(this){
+      fondo(this), gestorObstaculos(this), efectos(this), hud(this){
     // Casi todo se mueve en cada cuadro, asi que no conviene que la escena indexe los items
     setItemIndexMethod(QGraphicsScene::NoIndex);
     // Color de la franja de arriba, donde va el HUD
@@ -40,6 +40,7 @@ void Juego::detener(){
 // Deja todo como al principio del nivel
 void Juego::reiniciarPartida(){
     gestorObstaculos.vaciar();
+    efectos.vaciar();
     proyectiles.vaciar();
     bitacora.vaciar();
     borrarPuntoRescate();
@@ -59,6 +60,7 @@ void Juego::reiniciarPartida(){
     obstaculosDesdeRescate = 0;
     tiempoAbordaje = 0;
     tiempoDesdeDisparo = 1;
+    tiempoHumo = 0;
 
     hud.ocultarMensaje();
     hud.mostrarNivel(nivel.getRutaBanner(), nivel.getNombre());
@@ -84,6 +86,8 @@ void Juego::actualizarCuadro(){
     revisarLimites();
 
     if(estado != JUGANDO){
+        // Al terminar el mundo se congela, pero las explosiones terminan de verse
+        efectos.actualizar(segundosTranscurridos, 0);
         return;
     }
 
@@ -98,11 +102,10 @@ void Juego::actualizarCuadro(){
     double avance = moverCamara();
     fondo.desplazar(avance);
     gestorObstaculos.actualizar(segundosTranscurridos, avance);
+    efectos.actualizar(segundosTranscurridos, avance);
     proyectiles.actualizar(segundosTranscurridos, avance);
-    int dronesDestruidos = proyectiles.revisarImpactos(gestorObstaculos);
-    for(int i = 0; i < dronesDestruidos; i++){
-        registrarEvento("Dron destruido");
-    }
+    proyectiles.revisarImpactos(gestorObstaculos);
+    procesarDerribos();
     tiempoDesdeDisparo += segundosTranscurridos;
     if(puntoRescate != nullptr){
         puntoRescate->actualizar(segundosTranscurridos, avance);
@@ -113,7 +116,9 @@ void Juego::actualizarCuadro(){
     }
     generarElementos(avance);
     revisarColisiones();
+    procesarDerribos();
     actualizarRescate(segundosTranscurridos);
+    soltarHumo(segundosTranscurridos);
 
     if(estado == JUGANDO){
         tiempoRestante -= segundosTranscurridos;
@@ -144,6 +149,10 @@ void Juego::revisarLimites(){
         bool llegoMuyRapido = helicoptero->getVelocidadY() > velocidadAterrizajeSegura;
         if(estado == JUGANDO && llegoMuyRapido && !helicoptero->esInvulnerable()){
             recibirDanio("Aterrizaje brusco");
+        }
+        // Polvo solo cuando llega desde el aire (apoyado, la velocidad es casi 0)
+        if(estado == JUGANDO && helicoptero->getVelocidadY() > 120){
+            efectos.crear(POLVO, centroHelicopteroX(), superficie);
         }
         helicoptero->aterrizar(superficie);
         aterrizadoEnHelipad = sobreHelipad;
@@ -195,10 +204,10 @@ void Juego::revisarColisiones(){
 
     for(int i = 0; i < gestorObstaculos.getCapacidad(); i++){
         Obstaculo *obstaculo = gestorObstaculos.getObstaculo(i);
-        if(obstaculo != nullptr && helicoptero->collidesWithItem(obstaculo)){
+        if(obstaculo != nullptr && !obstaculo->estaDerribado() && helicoptero->collidesWithItem(obstaculo)){
             // El dron se destruye al chocar; la torre y la casa se quedan
             if(obstaculo->esDestructible()){
-                gestorObstaculos.destruir(i);
+                obstaculo->derribar(false);
             }
             recibirDanio("Choque con un obstaculo");
             return;
@@ -218,6 +227,7 @@ void Juego::actualizarRescate(double segundosTranscurridos){
         tiempoAbordaje = 0;
         puntoRescate->subirCivil();
         rescatados++;
+        efectos.crear(BRILLO, centroHelicopteroX(), helicoptero->y());
         registrarEvento("Civil rescatado");
         if(rescatados >= metaRescatados){
             ganar();
@@ -270,11 +280,55 @@ void Juego::recibirDanio(const QString &causa){
     vidas--;
     if(vidas <= 0){
         vidas = 0;
+        efectos.crear(EXPLOSION_GRANDE, centroHelicopteroX(), centroHelicopteroY());
         helicoptero->destruir();
         perder(causa + "\nEl helicoptero fue destruido");
     } else {
+        efectos.crear(EXPLOSION_PEQUENA, centroHelicopteroX(), centroHelicopteroY());
         helicoptero->recibirGolpe();
     }
+}
+
+// Los obstaculos derribados (por una bala o por un choque) explotan y se liberan
+void Juego::procesarDerribos(){
+    for(int i = 0; i < gestorObstaculos.getCapacidad(); i++){
+        Obstaculo *obstaculo = gestorObstaculos.getObstaculo(i);
+        if(obstaculo != nullptr && obstaculo->estaDerribado()){
+            double centroX = obstaculo->x() + obstaculo->pixmap().width() / 2.0;
+            double centroY = obstaculo->y() + obstaculo->pixmap().height() / 2.0;
+            efectos.crear(EXPLOSION_GRANDE, centroX, centroY);
+            if(obstaculo->fueDerribadoPorJugador()){
+                registrarEvento("Dron destruido");
+            }
+            gestorObstaculos.destruir(i);
+        }
+    }
+}
+
+// Mientras esta danado sale humo seguido; con una sola vida, de vez en cuando
+void Juego::soltarHumo(double segundosTranscurridos){
+    double intervalo = 0;
+    if(helicoptero->esInvulnerable()){
+        intervalo = 0.15;
+    } else if(vidas == 1){
+        intervalo = 0.4;
+    }
+    if(intervalo == 0){
+        return;
+    }
+    tiempoHumo -= segundosTranscurridos;
+    if(tiempoHumo <= 0){
+        tiempoHumo = intervalo;
+        efectos.crear(HUMO, centroHelicopteroX() - 30, centroHelicopteroY() - 10);
+    }
+}
+
+double Juego::centroHelicopteroX() const{
+    return helicoptero->x() + helicoptero->pixmap().width() / 2.0;
+}
+
+double Juego::centroHelicopteroY() const{
+    return helicoptero->y() + helicoptero->pixmap().height() / 2.0;
 }
 
 void Juego::perder(const QString &causa){

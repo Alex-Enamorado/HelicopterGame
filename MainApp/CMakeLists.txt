@@ -33,6 +33,8 @@ add_executable(HelicopterRescue WIN32
     ListaProyectiles.h ListaProyectiles.cpp
     PilaEventos.h PilaEventos.cpp
     Nivel.h Nivel.cpp
+    Efecto.h Efecto.cpp
+    GestorEfectos.h GestorEfectos.cpp
 )
 
 target_link_libraries(HelicopterRescue PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
