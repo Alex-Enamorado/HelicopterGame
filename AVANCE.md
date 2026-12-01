@@ -41,8 +41,9 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 
 ## Documentos
 
-- [ ] `README.md` con instrucciones de compilación
-- [ ] `MainApp/DOCUMENTACION.md` corregido según el código actual
+- [x] `README.md` con instrucciones de compilación
+- [x] `MainApp/DOCUMENTACION.md` corregido según el código actual
+- [x] Capturas del juego (`Documentos/capturas/`)
 - [ ] Informe de avance en Word (`Informe_Avance_Helicopter_Rescue.docx`)
 - [ ] Manual de usuario en Word (`Documentos/`)
 - [ ] Manual técnico en Word (`Documentos/`)
