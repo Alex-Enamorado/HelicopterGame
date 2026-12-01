@@ -31,7 +31,7 @@ Hud::Hud(QGraphicsScene *escena){
     bannerMensaje = escena->addPixmap(QPixmap());
     bannerMensaje->setZValue(21);
     textoMensaje = crearTexto(escena, 232, 210);
-    textoMensaje->setFont(QFont("Consolas", 15, QFont::Bold));
+    textoMensaje->setFont(QFont("Consolas", 14, QFont::Bold));
     textoMensaje->setTextWidth(560);
     textoMensaje->document()->setDefaultTextOption(QTextOption(Qt::AlignHCenter));
     textoMensaje->setZValue(21);
@@ -86,7 +86,7 @@ QGraphicsTextItem *Hud::crearTexto(QGraphicsScene *escena, double x, double y){
 }
 
 // Convierte los segundos a formato mm:ss
-QString Hud::formatearTiempo(double segundos) const{
+QString Hud::formatearTiempo(double segundos){
     int totalSegundos = (int)segundos;
     int minutos = totalSegundos / 60;
     int segundosSobrantes = totalSegundos % 60;

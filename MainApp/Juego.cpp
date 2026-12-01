@@ -40,6 +40,7 @@ void Juego::detener(){
 void Juego::reiniciarPartida(){
     gestorObstaculos.vaciar();
     proyectiles.vaciar();
+    bitacora.vaciar();
     borrarPuntoRescate();
     soltarTeclas();
     // El helicoptero empieza apoyado en el suelo, listo para despegar
@@ -50,7 +51,7 @@ void Juego::reiniciarPartida(){
     estado = JUGANDO;
     vidas = vidasMaximas;
     rescatados = 0;
-    tiempoRestante = 120;
+    tiempoRestante = tiempoLimite;
     distanciaParaSiguiente = 300;
     obstaculosDesdeRescate = 0;
     tiempoAbordaje = 0;
@@ -85,7 +86,10 @@ void Juego::actualizarCuadro(){
     fondo.desplazar(avance);
     gestorObstaculos.actualizar(segundosTranscurridos, avance);
     proyectiles.actualizar(segundosTranscurridos, avance);
-    proyectiles.revisarImpactos(gestorObstaculos);
+    int dronesDestruidos = proyectiles.revisarImpactos(gestorObstaculos);
+    for(int i = 0; i < dronesDestruidos; i++){
+        registrarEvento("Dron destruido");
+    }
     tiempoDesdeDisparo += segundosTranscurridos;
     if(puntoRescate != nullptr){
         puntoRescate->actualizar(segundosTranscurridos, avance);
@@ -200,6 +204,7 @@ void Juego::actualizarRescate(double segundosTranscurridos){
         tiempoAbordaje = 0;
         puntoRescate->subirCivil();
         rescatados++;
+        registrarEvento("Civil rescatado");
         if(rescatados >= metaRescatados){
             ganar();
         }
@@ -226,7 +231,28 @@ void Juego::disparar(){
     proyectiles.insertar(bala);
 }
 
+// Guarda el evento en la pila con el tiempo de juego en que ocurrio
+void Juego::registrarEvento(const QString &descripcion){
+    QString momento = Hud::formatearTiempo(tiempoLimite - tiempoRestante);
+    bitacora.apilar("[" + momento + "] " + descripcion);
+}
+
+// Saca de la pila los ultimos 5 eventos; como es LIFO salen del mas nuevo al mas viejo
+QString Juego::textoBitacora(){
+    QString texto = "Ultimos eventos:";
+    int mostrados = 0;
+    while(!bitacora.estaVacia() && mostrados < 5){
+        texto += "\n" + bitacora.desapilar();
+        mostrados++;
+    }
+    if(mostrados == 0){
+        texto += "\n(ninguno)";
+    }
+    return texto;
+}
+
 void Juego::recibirDanio(const QString &causa){
+    registrarEvento(causa);
     vidas--;
     if(vidas <= 0){
         vidas = 0;
@@ -242,7 +268,7 @@ void Juego::perder(const QString &causa){
     soltarTeclas();
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, 1);
     hud.mostrarMensaje(":/ui/banner_game_over_00.png",
-                       causa + "\n\nENTER: reintentar\nESC: volver al menu");
+                       causa + "\n\n" + textoBitacora() + "\n\nENTER: reintentar   ESC: menu");
 }
 
 void Juego::ganar(){
@@ -250,8 +276,8 @@ void Juego::ganar(){
     soltarTeclas();
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, 1);
     hud.mostrarMensaje(":/ui/banner_mission_complete_00.png",
-                       "Rescataste a los " + QString::number(metaRescatados) + " civiles"
-                       "\n\nENTER: jugar de nuevo\nESC: volver al menu");
+                       "Rescataste a los " + QString::number(metaRescatados) + " civiles\n\n"
+                       + textoBitacora() + "\n\nENTER: jugar de nuevo   ESC: menu");
 }
 
 void Juego::procesarTecla(int codigoTecla, bool estaPresionada){

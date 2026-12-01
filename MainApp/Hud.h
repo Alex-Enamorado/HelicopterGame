@@ -16,9 +16,10 @@ class Hud{
         void mostrarMensaje(const QString &rutaBanner, const QString &texto);
         void ocultarMensaje();
 
+        static QString formatearTiempo(double segundos);
+
     private:
         QGraphicsTextItem *crearTexto(QGraphicsScene *escena, double x, double y);
-        QString formatearTiempo(double segundos) const;
 
         // La escena es la duena de todos estos items y los borra al final
         QGraphicsPixmapItem *corazones[vidasMaximas];

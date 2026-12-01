@@ -10,6 +10,7 @@
 #include "Hud.h"
 #include "PuntoRescate.h"
 #include "ListaProyectiles.h"
+#include "PilaEventos.h"
 
 enum EstadoJuego { JUGANDO, GANADO, PERDIDO };
 
@@ -41,6 +42,8 @@ class Juego : public QGraphicsScene{
         void actualizarRescate(double segundosTranscurridos);
         void borrarPuntoRescate();
         void disparar();
+        void registrarEvento(const QString &descripcion);
+        QString textoBitacora();
         void recibirDanio(const QString &causa);
         void perder(const QString &causa);
         void ganar();
@@ -48,6 +51,7 @@ class Juego : public QGraphicsScene{
         Fondo fondo;
         GestorObstaculos gestorObstaculos;
         ListaProyectiles proyectiles;
+        PilaEventos bitacora;
         Hud hud;
         Helicoptero *helicoptero;
         PuntoRescate *puntoRescate = nullptr;   // solo hay uno a la vez, o ninguno
@@ -59,6 +63,7 @@ class Juego : public QGraphicsScene{
         int vidas = vidasMaximas;
         int rescatados = 0;
         int metaRescatados = 5;
+        double tiempoLimite = 120;
         double tiempoRestante = 120;
         double distanciaParaSiguiente = 300;
         int obstaculosDesdeRescate = 0;
