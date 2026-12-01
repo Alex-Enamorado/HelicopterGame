@@ -20,6 +20,7 @@ class Nivel{
         double getVientoX() const;
         double getVientoY() const;
         double getTurbulencia() const;
+        bool getUsaCombustible() const;
 
     private:
         int numero = 1;
@@ -34,6 +35,7 @@ class Nivel{
         double vientoX = 0;            // corriente constante hacia adelante, en px/s
         double vientoY = 0;            // empuje vertical constante, en px/s2 (positivo = hacia abajo)
         double turbulencia = 0;        // fuerza de las rafagas al azar (0 = sin tormenta)
+        bool usaCombustible = false;   // en los niveles 2 y 3 hay que repostar
 };
 
 #endif

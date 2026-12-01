@@ -31,6 +31,26 @@ Hud::Hud(QGraphicsScene *escena){
     textoViento->setDefaultTextColor(QColor(170, 225, 255));
     textoViento->hide();
 
+    // Indicador de combustible: el marco vacio del pack y encima una barra que se achica
+    indicadorCombustible = escena->addPixmap(cargarSprite(":/ui/hud_fuel_gauge_03.png"));
+    indicadorCombustible->setPos(592, 14);
+    indicadorCombustible->setZValue(10);
+    // La parte de adentro del marco mide 146 x 8 pixeles (73 x 4 en la imagen original)
+    barraCombustible = escena->addRect(0, 0, 146, 8, Qt::NoPen, QBrush(QColor(90, 200, 80)));
+    barraCombustible->setPos(592 + 38, 14 + 12);
+    barraCombustible->setZValue(11);
+    indicadorCombustible->hide();
+    barraCombustible->hide();
+
+    // Aviso grande debajo de la franja (misiles, sin combustible...)
+    textoAlerta = crearTexto(escena, 212, 66);
+    textoAlerta->setFont(QFont("Consolas", 20, QFont::Bold));
+    textoAlerta->setDefaultTextColor(QColor(255, 200, 60));
+    textoAlerta->setTextWidth(600);
+    textoAlerta->document()->setDefaultTextOption(QTextOption(Qt::AlignHCenter));
+    textoAlerta->setZValue(12);
+    textoAlerta->hide();
+
     // Panel del mensaje de fin de mision, escondido al inicio
     panelMensaje = escena->addRect(212, 100, 600, 420, QPen(QColor(240, 192, 48), 6), QBrush(QColor(16, 24, 56, 230)));
     panelMensaje->setZValue(20);
@@ -135,6 +155,50 @@ void Hud::mostrarViento(double vientoX, double vientoY){
     }
     textoViento->setPlainText("VIENTO " + flechas);
     textoViento->show();
+}
+
+// La barra cambia de largo y de color: verde, amarilla y roja
+void Hud::mostrarCombustible(bool visible, double porcentaje){
+    if(!visible){
+        indicadorCombustible->hide();
+        barraCombustible->hide();
+        return;
+    }
+    if(porcentaje < 0){
+        porcentaje = 0;
+    }
+    barraCombustible->setRect(0, 0, 146 * porcentaje / 100.0, 8);
+    if(porcentaje > 50){
+        barraCombustible->setBrush(QColor(90, 200, 80));
+    } else if(porcentaje > 25){
+        barraCombustible->setBrush(QColor(240, 192, 48));
+    } else {
+        barraCombustible->setBrush(QColor(230, 60, 50));
+    }
+    indicadorCombustible->show();
+    barraCombustible->show();
+}
+
+void Hud::mostrarAlerta(const QString &texto, double segundos){
+    textoAlerta->setPlainText(texto);
+    textoAlerta->show();
+    tiempoAlerta = segundos;
+}
+
+// El aviso se esconde solo cuando se acaba su tiempo
+void Hud::actualizarAlerta(double segundosTranscurridos){
+    if(tiempoAlerta <= 0){
+        return;
+    }
+    tiempoAlerta -= segundosTranscurridos;
+    if(tiempoAlerta <= 0){
+        textoAlerta->hide();
+    }
+}
+
+void Hud::ocultarAlerta(){
+    tiempoAlerta = 0;
+    textoAlerta->hide();
 }
 
 QGraphicsTextItem *Hud::crearTexto(QGraphicsScene *escena, double x, double y){

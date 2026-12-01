@@ -23,12 +23,13 @@ void Nivel::cargar(int numeroNivel){
         vientoX = 0;
         vientoY = 0;
         turbulencia = 0;
+        usaCombustible = false;
     } else if(numero == 2){
         nombre = "Valle de Conflicto";
         rutaFondo = ":/fondos/map2_jungle.png";
         rutaBanner = ":/ui/banner_level_2_00.png";
         metaCiviles = 10;
-        tiempoLimite = 150;
+        tiempoLimite = 170;
         separacionMinima = 400;
         separacionMaxima = 620;
         probabilidadDron = 45;
@@ -36,12 +37,14 @@ void Nivel::cargar(int numeroNivel){
         vientoX = 70;
         vientoY = 120;
         turbulencia = 0;
+        // Combustible limitado: hay que aterrizar en las plataformas de repostaje
+        usaCombustible = true;
     } else {
         nombre = "Base Enemiga bajo Tormenta";
         rutaFondo = ":/fondos/map3_snow.png";
         rutaBanner = ":/ui/banner_level_3_00.png";
         metaCiviles = 15;
-        tiempoLimite = 180;
+        tiempoLimite = 200;
         separacionMinima = 350;
         separacionMaxima = 550;
         probabilidadDron = 60;
@@ -49,6 +52,7 @@ void Nivel::cargar(int numeroNivel){
         vientoX = 30;
         vientoY = 0;
         turbulencia = 450;
+        usaCombustible = true;
     }
 }
 
@@ -102,4 +106,8 @@ double Nivel::getVientoY() const{
 
 double Nivel::getTurbulencia() const{
     return turbulencia;
+}
+
+bool Nivel::getUsaCombustible() const{
+    return usaCombustible;
 }

@@ -18,6 +18,9 @@ class Helicoptero : public QGraphicsPixmapItem{
         void setIzquierda(bool estaActivo);
         void setDerecha(bool estaActivo);
         void setViento(double vientoHorizontal, double vientoVertical);
+        void setSinCombustible(bool estaVacio);
+        bool estaSinCombustible() const;
+        bool estaEmpujando() const;
 
         void recibirGolpe();
         void destruir();
@@ -50,6 +53,7 @@ class Helicoptero : public QGraphicsPixmapItem{
         double vientoX = 0;
         double vientoY = 0;
         bool apoyado = false;   // en el suelo el viento no lo arrastra de lado
+        bool sinCombustible = false;   // sin combustible el rotor no empuja
 
         // Animaciones del sprite; animacionActual apunta a una de ellas
         Animacion animacionQuieto;

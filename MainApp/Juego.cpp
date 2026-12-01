@@ -35,6 +35,7 @@ Juego::~Juego(){
     hiloAmbiente.quit();
     hiloAmbiente.wait();
     borrarPuntoRescate();
+    borrarPuntoRepostaje();
 }
 
 void Juego::iniciar(int numeroNivel){
@@ -56,6 +57,7 @@ void Juego::reiniciarPartida(){
     proyectiles.vaciar();
     bitacora.vaciar();
     borrarPuntoRescate();
+    borrarPuntoRepostaje();
     soltarTeclas();
     // El helicoptero empieza apoyado en el suelo, listo para despegar
     helicoptero->reiniciar(150, 0);
@@ -80,11 +82,16 @@ void Juego::reiniciarPartida(){
     tiempoAbordaje = 0;
     tiempoDesdeDisparo = 1;
     tiempoHumo = 0;
+    combustible = 100;
+    repostando = false;
+    tocaRepostaje = false;
 
     hud.ocultarMensaje();
+    hud.ocultarAlerta();
     hud.mostrarNivel(nivel.getRutaBanner(), nivel.getNombre());
     tiempoBannerNivel = 2.5;
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
+    hud.mostrarCombustible(nivel.getUsaCombustible(), combustible);
 }
 
 // Se ejecuta cada 16 ms aproximadamente
@@ -133,10 +140,17 @@ void Juego::actualizarCuadro(){
             borrarPuntoRescate();
         }
     }
+    if(puntoRepostaje != nullptr){
+        puntoRepostaje->actualizar(avance);
+        if(puntoRepostaje->salioDePantalla()){
+            borrarPuntoRepostaje();
+        }
+    }
     generarElementos(avance);
     revisarColisiones();
     procesarDerribos();
     actualizarRescate(segundosTranscurridos);
+    actualizarCombustible(segundosTranscurridos);
     soltarHumo(segundosTranscurridos);
 
     if(estado == JUGANDO){
@@ -149,6 +163,8 @@ void Juego::actualizarCuadro(){
 
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
     hud.mostrarViento(vientoActualX, vientoActualY);
+    hud.mostrarCombustible(nivel.getUsaCombustible(), combustible);
+    hud.actualizarAlerta(segundosTranscurridos);
 }
 
 // Slot que recibe el viento calculado en el hilo secundario (se ejecuta en el hilo principal)
@@ -162,7 +178,7 @@ void Juego::recibirViento(double vientoX, double vientoY){
     }
 }
 
-// El techo es la franja del HUD. El suelo es la calle, o el helipad si esta encima de el
+// El techo es la franja del HUD. El suelo es la calle, o la plataforma si esta encima de una
 void Juego::revisarLimites(){
     if(helicoptero->y() < altoHud){
         helicoptero->tocarTecho(altoHud);
@@ -170,11 +186,16 @@ void Juego::revisarLimites(){
 
     double superficie = alturaSuelo;
     bool sobreHelipad = puntoRescate != nullptr && puntoRescate->estaSobreHelipad(helicoptero);
+    bool sobreRepostaje = puntoRepostaje != nullptr && puntoRepostaje->estaSobrePlataforma(helicoptero);
     if(sobreHelipad){
         superficie = puntoRescate->getAlturaHelipad();
     }
+    if(sobreRepostaje){
+        superficie = puntoRepostaje->getAlturaPlataforma();
+    }
 
     aterrizadoEnHelipad = false;
+    aterrizadoEnRepostaje = false;
     if(helicoptero->y() + helicoptero->pixmap().height() > superficie){
         // Tolerancia de velocidad: si llega al suelo muy rapido, el golpe lo dana
         bool llegoMuyRapido = helicoptero->getVelocidadY() > velocidadAterrizajeSegura;
@@ -187,6 +208,11 @@ void Juego::revisarLimites(){
         }
         helicoptero->aterrizar(superficie);
         aterrizadoEnHelipad = sobreHelipad;
+        aterrizadoEnRepostaje = sobreRepostaje;
+        // Sin combustible ya no puede despegar: si no cayo en una plataforma de repostaje, pierde
+        if(estado == JUGANDO && combustible <= 0 && !sobreRepostaje){
+            perder("Se acabo el combustible");
+        }
     }
 }
 
@@ -209,13 +235,21 @@ void Juego::generarElementos(double avance){
         return;
     }
 
-    if(puntoRescate == nullptr && obstaculosDesdeRescate >= 2){
-        // Nunca aparecen mas civiles de los que faltan, como maximo 3 por punto
-        int cantidadCiviles = metaRescatados - rescatados;
-        if(cantidadCiviles > 3){
-            cantidadCiviles = 3;
+    // Cada dos obstaculos aparece un punto especial (si no hay otro en pantalla)
+    if(puntoRescate == nullptr && puntoRepostaje == nullptr && obstaculosDesdeRescate >= 2){
+        // Con combustible se alternan rescate y repostaje; si queda poco, toca repostaje
+        if(nivel.getUsaCombustible() && (tocaRepostaje || combustible < 35)){
+            puntoRepostaje = new PuntoRepostaje(this, anchoEscena + 20);
+            tocaRepostaje = false;
+        } else {
+            // Nunca aparecen mas civiles de los que faltan, como maximo 3 por punto
+            int cantidadCiviles = metaRescatados - rescatados;
+            if(cantidadCiviles > 3){
+                cantidadCiviles = 3;
+            }
+            puntoRescate = new PuntoRescate(this, anchoEscena + 20, cantidadCiviles);
+            tocaRepostaje = true;
         }
-        puntoRescate = new PuntoRescate(this, anchoEscena + 20, cantidadCiviles);
         obstaculosDesdeRescate = 0;
         // Se deja espacio libre para que se pueda aterrizar sin chocar
         distanciaParaSiguiente = 700;
@@ -269,6 +303,46 @@ void Juego::actualizarRescate(double segundosTranscurridos){
 void Juego::borrarPuntoRescate(){
     delete puntoRescate;
     puntoRescate = nullptr;
+}
+
+void Juego::borrarPuntoRepostaje(){
+    delete puntoRepostaje;
+    puntoRepostaje = nullptr;
+}
+
+// En los niveles 2 y 3 el rotor gasta combustible; en la plataforma de repostaje se llena
+void Juego::actualizarCombustible(double segundosTranscurridos){
+    if(!nivel.getUsaCombustible() || estado != JUGANDO){
+        return;
+    }
+
+    if(aterrizadoEnRepostaje){
+        // El evento se guarda una sola vez por cada aterrizaje en la plataforma
+        if(!repostando){
+            repostando = true;
+            registrarEvento("Repostaje");
+        }
+        combustible += 35 * segundosTranscurridos;
+        if(combustible > 100){
+            combustible = 100;
+        }
+        helicoptero->setSinCombustible(false);
+        return;
+    }
+
+    repostando = false;
+    double gasto = 1.5;
+    if(helicoptero->estaEmpujando()){
+        gasto += 3.5;
+    }
+    combustible -= gasto * segundosTranscurridos;
+    if(combustible <= 0){
+        combustible = 0;
+        if(!helicoptero->estaSinCombustible()){
+            helicoptero->setSinCombustible(true);
+            hud.mostrarAlerta("SIN COMBUSTIBLE", 3);
+        }
+    }
 }
 
 // Crea una bala en la punta del helicoptero; hay que esperar 0.25 s entre disparos
@@ -366,6 +440,7 @@ void Juego::perder(const QString &causa){
     estado = PERDIDO;
     soltarTeclas();
     hud.mostrarViento(0, 0);
+    hud.ocultarAlerta();
     hud.ocultarNivel();
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
     hud.mostrarMensaje(":/ui/banner_game_over_00.png",
@@ -376,6 +451,7 @@ void Juego::ganar(){
     estado = GANADO;
     soltarTeclas();
     hud.mostrarViento(0, 0);
+    hud.ocultarAlerta();
     hud.ocultarNivel();
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
 

@@ -6,6 +6,7 @@
         <file alias="btn_exit_00.png">../Recursos/HelicopterRescue/ui/btn_exit_00.png</file>
         <file alias="btn_main_menu_00.png">../Recursos/HelicopterRescue/ui/btn_main_menu_00.png</file>
         <file alias="btn_pause_00.png">../Recursos/HelicopterRescue/ui/btn_pause_00.png</file>
+        <file alias="hud_fuel_gauge_03.png">../Recursos/HelicopterRescue/ui/hud_fuel_gauge_03.png</file>
         <file alias="hud_heart_00.png">../Recursos/HelicopterRescue/ui/hud_heart_00.png</file>
         <file alias="hud_heart_02.png">../Recursos/HelicopterRescue/ui/hud_heart_02.png</file>
         <file alias="hud_survivor_00.png">../Recursos/HelicopterRescue/ui/hud_survivor_00.png</file>
@@ -21,6 +22,7 @@
     </qresource>
     <qresource prefix="/rescate">
         <file alias="helipad_00.png">../Recursos/HelicopterRescue/buildings/helipad_00.png</file>
+        <file alias="fuel_tanks_00.png">../Recursos/HelicopterRescue/buildings/fuel_tanks_00.png</file>
         <file alias="man_wave_00.png">../Recursos/HelicopterRescue/citizens/man_wave_00.png</file>
         <file alias="man_wave_01.png">../Recursos/HelicopterRescue/citizens/man_wave_01.png</file>
         <file alias="woman_wave_00.png">../Recursos/HelicopterRescue/citizens/woman_wave_00.png</file>

@@ -18,6 +18,10 @@ class Hud{
         void mostrarNivel(const QString &rutaBanner, const QString &nombreNivel);
         void ocultarNivel();
         void mostrarViento(double vientoX, double vientoY);
+        void mostrarCombustible(bool visible, double porcentaje);
+        void mostrarAlerta(const QString &texto, double segundos);
+        void actualizarAlerta(double segundosTranscurridos);
+        void ocultarAlerta();
 
         static QString formatearTiempo(double segundos);
 
@@ -30,6 +34,10 @@ class Hud{
         QGraphicsTextItem *textoNivel;
         QGraphicsTextItem *textoTiempo;
         QGraphicsTextItem *textoViento;
+        QGraphicsPixmapItem *indicadorCombustible;
+        QGraphicsRectItem *barraCombustible;
+        QGraphicsTextItem *textoAlerta;
+        double tiempoAlerta = 0;
         QPixmap corazonLleno;
         QPixmap corazonVacio;
 

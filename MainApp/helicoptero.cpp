@@ -38,6 +38,7 @@ void Helicoptero::reiniciar(double posicionX, double posicionY){
     derechaActiva = false;
 
     destruido = false;
+    sinCombustible = false;
     tiempoInvulnerable = 0;
     setOpacity(1.0);
 
@@ -61,7 +62,7 @@ void Helicoptero::actualizar(double segundosTranscurridos){
 
     double aceleracionY = gravedad + vientoY;
 
-    if(impulsoActivo){
+    if(impulsoActivo && !sinCombustible){
         aceleracionY -= empuje;
     }
 
@@ -187,7 +188,7 @@ void Helicoptero::elegirAnimacion(){
         nuevaAnimacion = &animacionAvanzar;
     } else if(izquierdaActiva && !derechaActiva){
         nuevaAnimacion = &animacionFrenar;
-    } else if(impulsoActivo){
+    } else if(impulsoActivo && !sinCombustible){
         nuevaAnimacion = &animacionSubir;
     } else if(velocidadY > 150){
         nuevaAnimacion = &animacionBajar;
@@ -228,6 +229,19 @@ void Helicoptero::setIzquierda(bool estaActivo){
 
 void Helicoptero::setDerecha(bool estaActivo){
     derechaActiva = estaActivo;
+}
+
+void Helicoptero::setSinCombustible(bool estaVacio){
+    sinCombustible = estaVacio;
+}
+
+bool Helicoptero::estaSinCombustible() const{
+    return sinCombustible;
+}
+
+// Solo gasta combustible extra si de verdad esta empujando hacia arriba
+bool Helicoptero::estaEmpujando() const{
+    return impulsoActivo && !sinCombustible && !destruido;
 }
 
 void Helicoptero::setViento(double vientoHorizontal, double vientoVertical){
