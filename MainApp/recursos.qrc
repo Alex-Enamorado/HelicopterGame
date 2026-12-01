@@ -8,6 +8,7 @@
         <file alias="logo_00.png">../Recursos/HelicopterRescue/ui/logo_00.png</file>
         <file alias="btn_play_00.png">../Recursos/HelicopterRescue/ui/btn_play_00.png</file>
         <file alias="btn_exit_00.png">../Recursos/HelicopterRescue/ui/btn_exit_00.png</file>
+        <file alias="btn_main_menu_00.png">../Recursos/HelicopterRescue/ui/btn_main_menu_00.png</file>
     </qresource>
     <qresource prefix="/fondos">
         <file alias="map1_city.png">../Recursos/HelicopterRescue/fondos/map1_city.png</file>

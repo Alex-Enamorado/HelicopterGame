@@ -4,25 +4,10 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QPainter>
-#include <QIcon>
 
 using namespace std;
 
 namespace{
-    QPushButton *crearBotonConImagen(const QString &rutaImagen, QWidget *widgetPadre){
-        QPixmap imagenBoton = cargarSprite(rutaImagen);
-
-        QPushButton *nuevoBoton = new QPushButton(widgetPadre);
-        nuevoBoton->setIcon(QIcon(imagenBoton));
-        nuevoBoton->setIconSize(imagenBoton.size());
-        nuevoBoton->setFixedSize(imagenBoton.size());
-        nuevoBoton->setFlat(true);
-        nuevoBoton->setFocusPolicy(Qt::NoFocus);
-        nuevoBoton->setStyleSheet("QPushButton{border:none;background:transparent;}");
-        nuevoBoton->setCursor(Qt::PointingHandCursor);
-        return nuevoBoton;
-    }
-
     // El pack no trae boton de instrucciones, se arma uno con los mismos colores
     QPushButton *crearBotonConTexto(const QString &texto, QWidget *widgetPadre){
         QPushButton *nuevoBoton = new QPushButton(texto, widgetPadre);
