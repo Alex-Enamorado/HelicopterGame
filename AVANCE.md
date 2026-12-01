@@ -14,7 +14,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Separar `main`, la ventana, la vista y el juego en clases (`.h` y `.cpp`), sin lambdas
 - [x] Menú principal con el logo y los botones nuevos (Salir funcionando)
 - [x] Pantalla de instrucciones
-- [ ] Animación del helicóptero con los frames nuevos
+- [x] Animación del helicóptero con los frames nuevos
 - [ ] Fondo que se desplaza (una sola imagen, sin parallax) y franja superior para el HUD
 - [ ] Obstáculos guardados en un arreglo dinámico de punteros (`Obstaculo**`), con `new` al entrar y `delete` al salir de la pantalla
 - [ ] HUD con vidas, rescatados, tiempo y nivel; cronómetro con límite de tiempo

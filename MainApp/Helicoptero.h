@@ -1,6 +1,7 @@
 #ifndef HELICOPTERO_H
 #define HELICOPTERO_H
 #include <QGraphicsPixmapItem>
+#include "Animacion.h"
 
 class Helicoptero : public QGraphicsPixmapItem{
     public:
@@ -35,6 +36,16 @@ class Helicoptero : public QGraphicsPixmapItem{
 
         double rotacionActual = 0;
         double rotacionMaxima = 18;
+
+        // Animaciones del sprite; animacionActual apunta a una de ellas
+        Animacion animacionQuieto;
+        Animacion animacionAvanzar;
+        Animacion animacionFrenar;
+        Animacion animacionSubir;
+        Animacion animacionBajar;
+        Animacion *animacionActual;
+
+        void elegirAnimacion();
 };
 
 #endif

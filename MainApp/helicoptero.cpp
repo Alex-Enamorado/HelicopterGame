@@ -6,8 +6,13 @@
 using namespace std;
 
 Helicoptero::Helicoptero(){
-    QPixmap imagenHelicoptero(":/img/helicoptero.png");
-    setPixmap(imagenHelicoptero.scaledToWidth(120, Qt::SmoothTransformation));
+    animacionQuieto.cargar(":/helicoptero/idle", 4, 0.06);
+    animacionAvanzar.cargar(":/helicoptero/forward", 4, 0.06);
+    animacionFrenar.cargar(":/helicoptero/brake", 4, 0.06);
+    animacionSubir.cargar(":/helicoptero/climb", 2, 0.06);
+    animacionBajar.cargar(":/helicoptero/descend", 2, 0.06);
+    animacionActual = &animacionQuieto;
+    setPixmap(animacionActual->frameActual());
 
     setTransformOriginPoint(
         pixmap().width() / 2.0,
@@ -90,6 +95,30 @@ void Helicoptero::actualizar(double segundosTranscurridos){
             setX(anchoDeLaEscena - pixmap().width());
             velocidadX = 0;
         }
+    }
+
+    elegirAnimacion();
+    animacionActual->actualizar(segundosTranscurridos);
+    setPixmap(animacionActual->frameActual());
+}
+
+// Escoge la animacion segun las teclas y la velocidad
+void Helicoptero::elegirAnimacion(){
+    Animacion *nuevaAnimacion = &animacionQuieto;
+
+    if(derechaActiva && !izquierdaActiva){
+        nuevaAnimacion = &animacionAvanzar;
+    } else if(izquierdaActiva && !derechaActiva){
+        nuevaAnimacion = &animacionFrenar;
+    } else if(impulsoActivo){
+        nuevaAnimacion = &animacionSubir;
+    } else if(velocidadY > 150){
+        nuevaAnimacion = &animacionBajar;
+    }
+
+    if(nuevaAnimacion != animacionActual){
+        animacionActual = nuevaAnimacion;
+        animacionActual->reiniciar();
     }
 }
 

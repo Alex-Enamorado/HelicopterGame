@@ -1,0 +1,47 @@
+#include "Animacion.h"
+#include "Sprites.h"
+
+using namespace std;
+
+void Animacion::cargar(const QString &rutaBase, int cantidad, double segundosEntreFrames, bool seRepite){
+    if(cantidad > maximoFrames){
+        cantidad = maximoFrames;
+    }
+
+    // Los archivos se llaman, por ejemplo, idle_00.png, idle_01.png, ...
+    for(int i = 0; i < cantidad; i++){
+        QString ruta = rutaBase + "_0" + QString::number(i) + ".png";
+        frames[i] = cargarSprite(ruta);
+    }
+
+    cantidadFrames = cantidad;
+    segundosPorFrame = segundosEntreFrames;
+    repetir = seRepite;
+    reiniciar();
+}
+
+void Animacion::actualizar(double segundosTranscurridos){
+    tiempoAcumulado += segundosTranscurridos;
+    if(tiempoAcumulado < segundosPorFrame){
+        return;
+    }
+
+    tiempoAcumulado = 0;
+    indiceActual++;
+    if(indiceActual >= cantidadFrames){
+        if(repetir){
+            indiceActual = 0;
+        } else {
+            indiceActual = cantidadFrames - 1;
+        }
+    }
+}
+
+void Animacion::reiniciar(){
+    indiceActual = 0;
+    tiempoAcumulado = 0;
+}
+
+QPixmap Animacion::frameActual() const{
+    return frames[indiceActual];
+}
