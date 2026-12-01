@@ -1,0 +1,32 @@
+#ifndef JUEGO_H
+#define JUEGO_H
+#include <QGraphicsScene>
+#include <QTimer>
+#include <QElapsedTimer>
+#include "Helicoptero.h"
+
+// Escena de la partida: tiene el bucle principal y los objetos del juego
+class Juego : public QGraphicsScene{
+    Q_OBJECT
+
+    public:
+        explicit Juego(QObject *objetoPadre = nullptr);
+
+        void iniciar();
+        void detener();
+        void procesarTecla(int codigoTecla, bool estaPresionada);
+        void soltarTeclas();
+
+    private slots:
+        void actualizarCuadro();
+
+    private:
+        Helicoptero *helicoptero;
+        QTimer temporizadorJuego;
+        QElapsedTimer relojEntreCuadros;
+
+        bool teclaEspacioPresionada = false;
+        bool teclaFlechaArribaPresionada = false;
+};
+
+#endif
