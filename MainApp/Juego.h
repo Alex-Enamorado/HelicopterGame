@@ -13,7 +13,7 @@
 #include "PilaEventos.h"
 #include "Nivel.h"
 
-enum EstadoJuego { JUGANDO, GANADO, PERDIDO };
+enum EstadoJuego { JUGANDO, GANADO, PERDIDO, PAUSADO };
 
 // Escena de la partida: tiene el bucle principal y los objetos del juego
 class Juego : public QGraphicsScene{
@@ -27,6 +27,7 @@ class Juego : public QGraphicsScene{
         void detener();
         void procesarTecla(int codigoTecla, bool estaPresionada);
         void soltarTeclas();
+        void pausar();
 
     signals:
         void salirAlMenu();
@@ -49,6 +50,7 @@ class Juego : public QGraphicsScene{
         void perder(const QString &causa);
         void ganar();
         void continuar();
+        void alternarPausa();
 
         Nivel nivel;
         Fondo fondo;

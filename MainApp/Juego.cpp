@@ -320,8 +320,12 @@ void Juego::procesarTecla(int codigoTecla, bool estaPresionada){
         emit salirAlMenu();
         return;
     }
-    if(codigoTecla == Qt::Key_Return && estaPresionada && estado != JUGANDO){
+    if(codigoTecla == Qt::Key_Return && estaPresionada && (estado == GANADO || estado == PERDIDO)){
         continuar();
+        return;
+    }
+    if(codigoTecla == Qt::Key_P && estaPresionada && (estado == JUGANDO || estado == PAUSADO)){
+        alternarPausa();
         return;
     }
 
@@ -359,6 +363,31 @@ void Juego::procesarTecla(int codigoTecla, bool estaPresionada){
             }
             break;
         }
+    }
+}
+
+// En pausa se detiene el QTimer, asi el mundo queda congelado
+void Juego::alternarPausa(){
+    if(estado == JUGANDO){
+        estado = PAUSADO;
+        soltarTeclas();
+        temporizadorJuego.stop();
+        hud.ocultarNivel();
+        tiempoBannerNivel = 0;
+        hud.mostrarMensaje(":/ui/btn_pause_00.png", "Juego en pausa\n\nP: continuar   ESC: menu");
+    } else if(estado == PAUSADO){
+        estado = JUGANDO;
+        hud.ocultarMensaje();
+        // Se toma la hora actual para que el tiempo en pausa no cuente como un cuadro
+        nanosegundosAnteriores = relojEntreCuadros.nsecsElapsed();
+        temporizadorJuego.start(16);
+    }
+}
+
+// Si la ventana pierde el foco en plena partida, se pausa sola
+void Juego::pausar(){
+    if(estado == JUGANDO){
+        alternarPausa();
     }
 }
 

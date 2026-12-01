@@ -25,7 +25,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Bitácora de eventos con una pila (`NodoEvento`)
 - [x] Tres niveles básicos (fondo, meta de civiles y tiempo distintos; ENTER pasa al siguiente)
 
-## Falta para la siguiente fase (≈40%)
+## Fase final (≈40%)
 
 - [ ] Hilo secundario con `QThread` para viento, turbulencias y trayectoria de misiles (señales y slots)
 - [ ] Reglas especiales del nivel 2 (viento constante, combustible limitado y repostaje)
@@ -33,7 +33,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [ ] Enemigos que disparan y oleadas de misiles con una cola (`NodoMisil`)
 - [ ] Manejo de archivos: nombre del jugador, puntajes, mejores tiempos y partida guardada
 - [ ] Pantalla de selección de niveles y pantalla de récords
-- [ ] Pausa
+- [x] Pausa con la tecla P (y automatica si la ventana pierde el foco)
 - [ ] Sonido y música
 - [ ] Efectos (explosiones, humo, polvo al aterrizar) y pulido visual
 - [ ] Ejecutable con `windeployqt`, instalador y publicación (GitHub Releases o itch.io)

@@ -28,6 +28,7 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  FLECHA IZQUIERDA         Moverse hacia atras\n"
         "  FLECHA DERECHA           Avanzar\n"
         "  X                        Disparar (destruye drones)\n"
+        "  P                        Pausa\n"
         "  ENTER                    Siguiente nivel o reintentar\n"
         "  ESC                      Volver al menu\n"
         "\n"

@@ -25,5 +25,6 @@ void VistaJuego::keyReleaseEvent(QKeyEvent *eventoTeclado){
 
 void VistaJuego::focusOutEvent(QFocusEvent *eventoFoco){
     juego->soltarTeclas();
+    juego->pausar();
     QGraphicsView::focusOutEvent(eventoFoco);
 }
