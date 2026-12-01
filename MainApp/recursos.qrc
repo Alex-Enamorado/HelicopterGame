@@ -9,6 +9,12 @@
     <qresource prefix="/fondos">
         <file alias="map1_city.png">../Recursos/HelicopterRescue/fondos/map1_city.png</file>
     </qresource>
+    <qresource prefix="/obstaculos">
+        <file alias="control_tower_00.png">../Recursos/HelicopterRescue/buildings/control_tower_00.png</file>
+        <file alias="ruined_house_00.png">../Recursos/HelicopterRescue/buildings/ruined_house_00.png</file>
+        <file alias="drone_hover_00.png">../Recursos/HelicopterRescue/enemies/drone_hover_00.png</file>
+        <file alias="drone_hover_01.png">../Recursos/HelicopterRescue/enemies/drone_hover_01.png</file>
+    </qresource>
     <qresource prefix="/helicoptero">
         <file alias="idle_00.png">../Recursos/HelicopterRescue/helicopter/idle_00.png</file>
         <file alias="idle_01.png">../Recursos/HelicopterRescue/helicopter/idle_01.png</file>

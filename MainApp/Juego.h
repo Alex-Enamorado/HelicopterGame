@@ -5,6 +5,7 @@
 #include <QElapsedTimer>
 #include "Helicoptero.h"
 #include "Fondo.h"
+#include "GestorObstaculos.h"
 
 // Escena de la partida: tiene el bucle principal y los objetos del juego
 class Juego : public QGraphicsScene{
@@ -24,9 +25,12 @@ class Juego : public QGraphicsScene{
     private:
         void revisarLimites();
         double moverCamara();
+        void generarElementos(double avance);
 
         Fondo fondo;
+        GestorObstaculos gestorObstaculos;
         Helicoptero *helicoptero;
+        double distanciaParaSiguiente = 300;
         QTimer temporizadorJuego;
         QElapsedTimer relojEntreCuadros;
 

@@ -1,10 +1,11 @@
 #include "Juego.h"
 #include "Constantes.h"
+#include <QRandomGenerator>
 
 using namespace std;
 
 Juego::Juego(QObject *objetoPadre)
-    : QGraphicsScene(0, 0, anchoEscena, altoEscena, objetoPadre), fondo(this){
+    : QGraphicsScene(0, 0, anchoEscena, altoEscena, objetoPadre), fondo(this), gestorObstaculos(this){
     // Casi todo se mueve en cada cuadro, asi que no conviene que la escena indexe los items
     setItemIndexMethod(QGraphicsScene::NoIndex);
     // Color de la franja de arriba, donde va el HUD
@@ -15,7 +16,7 @@ Juego::Juego(QObject *objetoPadre)
     // La escena se encarga de borrar el helicoptero cuando se destruye
     helicoptero = new Helicoptero();
     helicoptero->setPos(150, 250);
-    helicoptero->setZValue(1);
+    helicoptero->setZValue(3);
     addItem(helicoptero);
 
     connect(&temporizadorJuego, &QTimer::timeout, this, &Juego::actualizarCuadro);
@@ -43,6 +44,19 @@ void Juego::actualizarCuadro(){
 
     double avance = moverCamara();
     fondo.desplazar(avance);
+    gestorObstaculos.actualizar(segundosTranscurridos, avance);
+    generarElementos(avance);
+}
+
+// Cada cierta distancia recorrida aparece un obstaculo nuevo por la derecha
+void Juego::generarElementos(double avance){
+    distanciaParaSiguiente -= avance;
+    if(distanciaParaSiguiente > 0){
+        return;
+    }
+
+    gestorObstaculos.crearObstaculo(30);
+    distanciaParaSiguiente = QRandomGenerator::global()->bounded(450, 700);
 }
 
 // El techo es la franja del HUD y el suelo es la calle del fondo

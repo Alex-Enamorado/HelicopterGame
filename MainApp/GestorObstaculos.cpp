@@ -1,0 +1,89 @@
+#include "GestorObstaculos.h"
+#include "Constantes.h"
+#include <QRandomGenerator>
+
+using namespace std;
+
+GestorObstaculos::GestorObstaculos(QGraphicsScene *escena)
+    : escena(escena){
+    capacidad = 12;
+    obstaculos = new Obstaculo*[capacidad];
+    for(int i = 0; i < capacidad; i++){
+        obstaculos[i] = nullptr;
+    }
+}
+
+GestorObstaculos::~GestorObstaculos(){
+    vaciar();
+    delete[] obstaculos;
+    obstaculos = nullptr;
+}
+
+// Reserva un obstaculo nuevo con new y lo pone a la derecha, fuera de la pantalla
+void GestorObstaculos::crearObstaculo(int probabilidadDron){
+    int espacioLibre = buscarEspacioLibre();
+    if(espacioLibre == -1){
+        return;
+    }
+
+    TipoObstaculo tipo = CASA;
+    if(QRandomGenerator::global()->bounded(100) < probabilidadDron){
+        tipo = DRON;
+    } else if(QRandomGenerator::global()->bounded(2) == 0){
+        tipo = TORRE;
+    }
+
+    obstaculos[espacioLibre] = new Obstaculo(tipo, anchoEscena + 20);
+    obstaculos[espacioLibre]->setZValue(2);
+    escena->addItem(obstaculos[espacioLibre]);
+}
+
+// Mueve los obstaculos y libera los que ya salieron por la izquierda
+void GestorObstaculos::actualizar(double segundosTranscurridos, double avance){
+    for(int i = 0; i < capacidad; i++){
+        if(obstaculos[i] != nullptr){
+            obstaculos[i]->actualizar(segundosTranscurridos, avance);
+            if(obstaculos[i]->salioDePantalla()){
+                destruir(i);
+            }
+        }
+    }
+}
+
+// delete tambien lo quita de la escena; la casilla queda en nullptr para no dejar un puntero colgante
+void GestorObstaculos::destruir(int indice){
+    if(indice < 0 || indice >= capacidad){
+        return;
+    }
+    delete obstaculos[indice];
+    obstaculos[indice] = nullptr;
+}
+
+void GestorObstaculos::vaciar(){
+    for(int i = 0; i < capacidad; i++){
+        if(obstaculos[i] != nullptr){
+            destruir(i);
+        }
+    }
+}
+
+int GestorObstaculos::getCapacidad() const{
+    return capacidad;
+}
+
+Obstaculo *GestorObstaculos::getObstaculo(int indice) const{
+    if(indice < 0 || indice >= capacidad){
+        return nullptr;
+    }
+    return obstaculos[indice];
+}
+
+// Devuelve la primera casilla vacia, o -1 si el arreglo esta lleno
+int GestorObstaculos::buscarEspacioLibre() const{
+    for(int i = 0; i < capacidad; i++){
+        if(obstaculos[i] == nullptr){
+            return i;
+        }
+    }
+    return -1;
+}

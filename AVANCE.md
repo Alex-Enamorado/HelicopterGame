@@ -16,7 +16,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Pantalla de instrucciones
 - [x] Animación del helicóptero con los frames nuevos
 - [x] Fondo que se desplaza (una sola imagen, sin parallax) y franja superior para el HUD
-- [ ] Obstáculos guardados en un arreglo dinámico de punteros (`Obstaculo**`), con `new` al entrar y `delete` al salir de la pantalla
+- [x] Obstáculos guardados en un arreglo dinámico de punteros (`Obstaculo**`), con `new` al entrar y `delete` al salir de la pantalla
 - [ ] HUD con vidas, rescatados, tiempo y nivel; cronómetro con límite de tiempo
 - [ ] Colisiones con obstáculos, vidas e invulnerabilidad después de un golpe
 - [ ] Tolerancia de velocidad al aterrizar (aterrizaje brusco quita una vida)
