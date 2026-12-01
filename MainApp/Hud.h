@@ -1,0 +1,36 @@
+#ifndef HUD_H
+#define HUD_H
+#include <QGraphicsScene>
+#include <QGraphicsPixmapItem>
+#include <QGraphicsTextItem>
+#include <QGraphicsRectItem>
+#include <QString>
+#include "Constantes.h"
+
+// Informacion de la partida en la franja de arriba y mensajes de fin de mision
+class Hud{
+    public:
+        Hud(QGraphicsScene *escena);
+
+        void actualizar(int vidas, int rescatados, int metaRescatados, double segundosRestantes, int numeroNivel);
+        void mostrarMensaje(const QString &rutaBanner, const QString &texto);
+        void ocultarMensaje();
+
+    private:
+        QGraphicsTextItem *crearTexto(QGraphicsScene *escena, double x, double y);
+        QString formatearTiempo(double segundos) const;
+
+        // La escena es la duena de todos estos items y los borra al final
+        QGraphicsPixmapItem *corazones[vidasMaximas];
+        QGraphicsTextItem *textoRescatados;
+        QGraphicsTextItem *textoNivel;
+        QGraphicsTextItem *textoTiempo;
+        QPixmap corazonLleno;
+        QPixmap corazonVacio;
+
+        QGraphicsRectItem *panelMensaje;
+        QGraphicsPixmapItem *bannerMensaje;
+        QGraphicsTextItem *textoMensaje;
+};
+
+#endif

@@ -22,9 +22,11 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     connect(menuPrincipal, &MenuPrincipal::instrucciones, this, &VentanaPrincipal::mostrarInstrucciones);
     connect(menuPrincipal, &MenuPrincipal::salir, this, &VentanaPrincipal::close);
     connect(pantallaInstrucciones, &PantallaInstrucciones::volver, this, &VentanaPrincipal::mostrarMenu);
+    connect(juego, &Juego::salirAlMenu, this, &VentanaPrincipal::mostrarMenu);
 }
 
 void VentanaPrincipal::mostrarMenu(){
+    juego->detener();
     setCurrentWidget(menuPrincipal);
 }
 

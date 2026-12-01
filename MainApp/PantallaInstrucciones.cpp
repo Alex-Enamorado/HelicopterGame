@@ -26,7 +26,11 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  ESPACIO o FLECHA ARRIBA  Subir (empuje del rotor)\n"
         "  FLECHA ABAJO             Bajar mas rapido\n"
         "  FLECHA IZQUIERDA         Moverse hacia atras\n"
-        "  FLECHA DERECHA           Avanzar"
+        "  FLECHA DERECHA           Avanzar\n"
+        "  ENTER                    Reintentar al terminar\n"
+        "  ESC                      Volver al menu\n"
+        "\n"
+        "Cada nivel tiene un tiempo limite (arriba a la derecha)."
     );
     textoInstrucciones->setStyleSheet(
         "color:#ffffff;"

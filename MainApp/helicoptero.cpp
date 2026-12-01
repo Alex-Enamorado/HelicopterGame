@@ -22,6 +22,24 @@ Helicoptero::Helicoptero(){
 
 
 
+// Lo deja quieto en la posicion indicada, como al empezar una partida
+void Helicoptero::reiniciar(double posicionX, double posicionY){
+    setPos(posicionX, posicionY);
+    velocidadX = 0;
+    velocidadY = 0;
+    rotacionActual = 0;
+    setRotation(0);
+
+    impulsoActivo = false;
+    abajoActivo = false;
+    izquierdaActiva = false;
+    derechaActiva = false;
+
+    animacionActual = &animacionQuieto;
+    animacionActual->reiniciar();
+    setPixmap(animacionActual->frameActual());
+}
+
 void Helicoptero::actualizar(double segundosTranscurridos){
     double aceleracionY = gravedad;
 

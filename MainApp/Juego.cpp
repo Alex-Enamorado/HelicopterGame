@@ -5,17 +5,15 @@
 using namespace std;
 
 Juego::Juego(QObject *objetoPadre)
-    : QGraphicsScene(0, 0, anchoEscena, altoEscena, objetoPadre), fondo(this), gestorObstaculos(this){
+    : QGraphicsScene(0, 0, anchoEscena, altoEscena, objetoPadre),
+      fondo(this), gestorObstaculos(this), hud(this){
     // Casi todo se mueve en cada cuadro, asi que no conviene que la escena indexe los items
     setItemIndexMethod(QGraphicsScene::NoIndex);
     // Color de la franja de arriba, donde va el HUD
     setBackgroundBrush(QColor(16, 24, 56));
 
-    fondo.cargar(":/fondos/map1_city.png");
-
     // La escena se encarga de borrar el helicoptero cuando se destruye
     helicoptero = new Helicoptero();
-    helicoptero->setPos(150, 250);
     helicoptero->setZValue(3);
     addItem(helicoptero);
 
@@ -23,7 +21,9 @@ Juego::Juego(QObject *objetoPadre)
 }
 
 void Juego::iniciar(){
+    reiniciarPartida();
     relojEntreCuadros.start();
+    nanosegundosAnteriores = 0;
     temporizadorJuego.start(16);
 }
 
@@ -31,12 +31,38 @@ void Juego::detener(){
     temporizadorJuego.stop();
 }
 
+// Deja todo como al principio del nivel
+void Juego::reiniciarPartida(){
+    gestorObstaculos.vaciar();
+    soltarTeclas();
+    helicoptero->reiniciar(150, 250);
+    fondo.cargar(":/fondos/map1_city.png");
+
+    estado = JUGANDO;
+    vidas = vidasMaximas;
+    rescatados = 0;
+    tiempoRestante = 120;
+    distanciaParaSiguiente = 300;
+
+    hud.ocultarMensaje();
+    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, 1);
+}
+
 // Se ejecuta cada 16 ms aproximadamente
 void Juego::actualizarCuadro(){
-    double segundosTranscurridos = relojEntreCuadros.restart() / 1000.0;
+    // Se usan nanosegundos: con restart() en milisegundos enteros se perdia
+    // la fraccion de cada cuadro y el cronometro se atrasaba cerca de un 3%
+    qint64 nanosegundosActuales = relojEntreCuadros.nsecsElapsed();
+    double segundosTranscurridos = (nanosegundosActuales - nanosegundosAnteriores) / 1000000000.0;
+    nanosegundosAnteriores = nanosegundosActuales;
+
     // Si la ventana se congela un momento, se evita un salto muy grande
     if(segundosTranscurridos > 0.05){
         segundosTranscurridos = 0.05;
+    }
+
+    if(estado != JUGANDO){
+        return;
     }
 
     helicoptero->actualizar(segundosTranscurridos);
@@ -46,17 +72,14 @@ void Juego::actualizarCuadro(){
     fondo.desplazar(avance);
     gestorObstaculos.actualizar(segundosTranscurridos, avance);
     generarElementos(avance);
-}
 
-// Cada cierta distancia recorrida aparece un obstaculo nuevo por la derecha
-void Juego::generarElementos(double avance){
-    distanciaParaSiguiente -= avance;
-    if(distanciaParaSiguiente > 0){
-        return;
+    tiempoRestante -= segundosTranscurridos;
+    if(tiempoRestante <= 0){
+        tiempoRestante = 0;
+        perder("Se acabo el tiempo");
     }
 
-    gestorObstaculos.crearObstaculo(30);
-    distanciaParaSiguiente = QRandomGenerator::global()->bounded(450, 700);
+    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, 1);
 }
 
 // El techo es la franja del HUD y el suelo es la calle del fondo
@@ -78,6 +101,23 @@ double Juego::moverCamara(){
         helicoptero->setX(limiteCamara);
     }
     return avance;
+}
+
+// Cada cierta distancia recorrida aparece un obstaculo nuevo por la derecha
+void Juego::generarElementos(double avance){
+    distanciaParaSiguiente -= avance;
+    if(distanciaParaSiguiente > 0){
+        return;
+    }
+
+    gestorObstaculos.crearObstaculo(30);
+    distanciaParaSiguiente = QRandomGenerator::global()->bounded(450, 700);
+}
+
+void Juego::perder(const QString &causa){
+    estado = PERDIDO;
+    hud.mostrarMensaje(":/ui/banner_game_over_00.png",
+                       causa + "\n\nENTER: reintentar\nESC: volver al menu");
 }
 
 void Juego::procesarTecla(int codigoTecla, bool estaPresionada){
@@ -102,6 +142,18 @@ void Juego::procesarTecla(int codigoTecla, bool estaPresionada){
         }
         case Qt::Key_Right: {
             helicoptero->setDerecha(estaPresionada);
+            break;
+        }
+        case Qt::Key_Return: {
+            if(estaPresionada && estado != JUGANDO){
+                reiniciarPartida();
+            }
+            break;
+        }
+        case Qt::Key_Escape: {
+            if(estaPresionada){
+                emit salirAlMenu();
+            }
             break;
         }
     }
