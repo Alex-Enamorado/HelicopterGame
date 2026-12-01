@@ -1,25 +1,47 @@
-# HELICOPTER RESCUE — Avance 1
+# HELICOPTER RESCUE — Documentación técnica (avance)
 
 ## Cómo abrirlo en Qt Creator
 
 1. *File → Open File or Project…* → elegir `MainApp/CMakeLists.txt`.
-2. Elegir un kit de escritorio (por ejemplo *Desktop Qt 6.x MinGW 64-bit*) → *Configure Project*.
+2. Elegir el kit *Desktop Qt 6.x MinGW 64-bit* → *Configure Project*.
 3. **Ctrl+R** para compilar y ejecutar.
 
-Funciona con Qt 6 o Qt 5.15 y CMake. Las imágenes se toman de `../Recursos`
+Probado con Qt 6.12.0 y CMake. Las imágenes se toman de `../Recursos/HelicopterRescue`
 por medio de `recursos.qrc` y quedan dentro del ejecutable.
 
 ## Archivos
 
 | Archivo | Qué hace |
 |---|---|
-| `MainApp.cpp` | `main()`: crea la aplicación y la ventana |
-| `VentanaPrincipal` | Ventana de 1024×600 que cambia entre el menú y el juego (`QStackedWidget`) |
-| `MenuPrincipal` | Título y botones Iniciar Misión, Instrucciones y Salir. Emite una señal por botón |
-| `JuegoView` | Muestra la escena y convierte las teclas en señales |
-| `JuegoScene` | Arma el escenario (fondo, techo, suelo, helicóptero, mensaje) y revisa colisiones |
-| `Helicoptero` | Posición, velocidad, aceleración, gravedad, movimiento lateral y rotación |
-| `ControladorJuego` | Tiene el `QTimer`, calcula el delta time y decide cuándo empieza y termina la partida |
+| `MainApp.cpp` | `main()`: crea la aplicación y la `VentanaPrincipal` |
+| `VentanaPrincipal` | `QStackedWidget` de 1024×600 que cambia entre menú, instrucciones y juego |
+| `MenuPrincipal` | Logo y botones PLAY, INSTRUCCIONES y EXIT. Emite una señal por botón |
+| `PantallaInstrucciones` | Controles y objetivo del juego; botón MAIN MENU |
+| `VistaJuego` | `QGraphicsView` que muestra la escena y le pasa las teclas al `Juego` |
+| `Juego` | `QGraphicsScene` con el bucle principal (`QTimer`), estados, colisiones, rescate y niveles |
+| `Helicoptero` | Física (gravedad, empuje, inercia, fricción), rotación, animaciones, golpes |
+| `Animacion` | Arreglo fijo de frames (`QPixmap frames[8]`) y cuál mostrar según el tiempo |
+| `Fondo` | Dos copias de la imagen del nivel que se desplazan juntas |
+| `Obstaculo` | Torre o casa (estáticos) y dron (sube, baja y avanza hacia el jugador) |
+| `GestorObstaculos` | Arreglo dinámico de punteros `Obstaculo**` |
+| `Proyectil` / `ListaProyectiles` | Bala y lista enlazada simple de balas (`NodoProyectil`) |
+| `Civil` / `ColaRescate` / `PuntoRescate` | Civil, cola FIFO de civiles (`NodoRescate`) y helipad |
+| `PilaEventos` | Pila LIFO de la bitácora de eventos (`NodoEvento`) |
+| `Hud` | Vidas, rescatados, nivel, tiempo y mensajes de fin de misión |
+| `Nivel` | Datos de cada uno de los 3 niveles |
+| `Sprites` | `cargarSprite()` (escala ×2 sin suavizar) y `crearBotonConImagen()` |
+| `Constantes.h` | Medidas de la escena, vidas, cantidad de niveles, tolerancia de aterrizaje |
+
+## Bucle del juego
+
+`Juego::actualizarCuadro()` se llama cada ~16 ms con un `QTimer`. En cada cuadro:
+
+1. Calcula `deltaTime` con `QElapsedTimer::nsecsElapsed()` (máximo 0.05 s).
+2. Actualiza el helicóptero y revisa techo, suelo y helipad.
+3. Si se pasó del límite de la cámara (x = 380), el mundo avanza esa distancia:
+   se mueven fondo, obstáculos, balas y punto de rescate.
+4. Genera obstáculos o un punto de rescate según la distancia recorrida.
+5. Revisa colisiones, rescate y cronómetro, y actualiza el HUD.
 
 ## Física
 
@@ -28,75 +50,51 @@ En Qt el eje Y crece hacia abajo, así que la gravedad es positiva y el empuje s
 ```
 aceleracion = gravedad                (900)        sin ESPACIO
 aceleracion = gravedad - empuje       (900 - 1800) con ESPACIO
+aceleracion = gravedad + gravedad                  con FLECHA ABAJO
 
-vy = vy + aceleracion * deltaTime
+vy = vy + aceleracion * deltaTime     (limitada a ±450 px/s)
 y  = y  + vy * deltaTime
 ```
 
-* **deltaTime** son los segundos reales desde el tick anterior (`QElapsedTimer`).
-  Así el helicóptero se mueve igual en cualquier computadora, aunque el
-  `QTimer` no sea exacto.
-* La velocidad se limita a ±450 px/s.
-* **Flecha abajo:** suma otra `gravedad` a la aceleración, así que baja más rápido.
-* **Movimiento lateral:** con IZQUIERDA o DERECHA la `velocidadX` cambia
-  `1500 * deltaTime` por cuadro (máximo ±350 px/s). Al soltar la tecla, la
-  `friccion` (1200) la frena hasta 0. `x = x + velocidadX * deltaTime`.
-  La escena mantiene al helicóptero dentro de la pantalla y, al tocar un lado, su `velocidadX` vuelve a 0.
-* **Inclinación:** `anguloObjetivo = vy / 25`, como máximo 18°. En cada cuadro
-  la rotación avanza solo una parte hacia ese ángulo, para que no gire de golpe:
-  `rotacion += (anguloObjetivo - rotacion) * 5 * deltaTime`.
+* **Movimiento lateral:** con ← o → la `velocidadX` cambia `1500 * deltaTime` por cuadro
+  (máximo ±350 px/s). Al soltar, la `friccion` (1200) la frena hasta 0.
+* **Inclinación:** `anguloObjetivo = vy / 25`, máximo 18°;
+  `rotacion += (anguloObjetivo - rotacion) * min(1, 5 * deltaTime)`.
+* **Aterrizaje:** si toca el suelo o el helipad con `vy > 300 px/s` pierde una vida.
 
-## Teclado
+## Estructuras de datos (sin contenedores de la biblioteca estándar)
 
-`JuegoView` sobrescribe `keyPressEvent` y `keyReleaseEvent`:
-
-| Tecla | Señal | Efecto |
+| Estructura | Clase | Uso |
 |---|---|---|
-| ESPACIO o ↑ (presionar) | `teclaImpulso(true)` | Arranca el vuelo y activa el impulso |
-| ESPACIO o ↑ (soltar) | `teclaImpulso(false)` | Quita el impulso (si no sigue presionada la otra tecla); cae por gravedad |
-| ↓ | `teclaAbajo(bool)` | Baja más rápido mientras se mantiene |
-| ← y → | `teclaIzquierda(bool)`, `teclaDerecha(bool)` | Mueve el helicóptero a los lados mientras se mantienen |
-| ENTER | `teclaEnter()` | Reintenta después de chocar |
-| ESC | `teclaEscape()` | Vuelve al menú |
+| Arreglo dinámico de punteros | `GestorObstaculos` (`Obstaculo**`, 12 casillas) | `new` al crear, `delete` y `nullptr` al salir de pantalla |
+| Cola FIFO | `ColaRescate` (`NodoRescate`) | Civiles esperando en el helipad; sube el del frente |
+| Lista enlazada simple | `ListaProyectiles` (`NodoProyectil`) | Balas activas; se borran nodos del medio |
+| Pila LIFO | `PilaEventos` (`NodoEvento`) | Bitácora; al final se muestran los últimos 5 eventos |
 
-`isAutoRepeat()` ignora las repeticiones automáticas de una tecla mantenida.
+## Memoria
 
-## Colisiones
+* Los widgets y la escena tienen un padre en Qt y se borran con él.
+* El helicóptero, el fondo y los textos del HUD los borra la escena al destruirse.
+* Obstáculos, balas, civiles, helipad y nodos se crean con `new` y los libera la clase que los
+  maneja (`delete`). Borrar un `QGraphicsItem` lo saca de la escena automáticamente.
+* Después de cada `delete` el puntero se deja en `nullptr`.
+* `Juego::~Juego()` borra el punto de rescate; los destructores de `GestorObstaculos`,
+  `ListaProyectiles`, `ColaRescate` y `PilaEventos` vacían sus estructuras.
 
-* **Techo:** el helicóptero choca si su borde superior pasa `LIMITE_TECHO` (95).
-  Se detiene el timer y aparece "MISIÓN TERMINADA".
-* **Suelo:** no se pierde. Si el borde inferior pasa `LIMITE_SUELO` (540),
-  `JuegoScene` llama a `Helicoptero::aterrizar()`, que lo deja apoyado en el
-  suelo con `velocidadY = 0`. Puede quedarse ahí o despegar con ESPACIO / ↑.
-* **Lados:** `Helicoptero::limitarX()` evita que salga de la pantalla.
+## Pruebas realizadas
 
-## Memoria y punteros
-
-* Los widgets y el `QTimer` tienen un **padre** en Qt. Qt los borra al borrar
-  al padre, así que no se les hace `delete`.
-* Los objetos agregados a la escena con `addItem`/`addPixmap` (helicóptero,
-  mensaje, techo…) los **borra la escena**.
-* La `JuegoScene` se crea con `new` sin padre en `ControladorJuego`, y su
-  destructor hace `delete escena; escena = nullptr;`.
-* Todos los punteros miembro reciben un valor en el constructor, antes de usarse,
-  y después del `delete` la escena se deja en `nullptr`.
-* No se usa `std::vector`, `std::list`, `QList`, `std::queue` ni `std::stack`.
-
-## Pruebas
-
-| Prueba | Resultado esperado |
+| Prueba | Resultado |
 |---|---|
-| Ejecutar | Aparece el menú con título y 3 botones |
-| Instrucciones | Cuadro con los controles |
-| Salir | La aplicación se cierra |
-| Iniciar Misión | Cueva con "Presiona ESPACIO para despegar" |
-| Mantener ESPACIO | Sube y se inclina con la nariz hacia arriba |
-| Soltar ESPACIO | Baja y se inclina con la nariz hacia abajo, suavemente |
-| No presionar nada | Cae y se queda apoyado en el suelo, sin perder |
-| ← / → | Se mueve a los lados y frena al soltar; no sale de la pantalla |
-| ↑ | Igual que ESPACIO |
-| ↓ | Baja más rápido |
-| En el suelo, ESPACIO / ↑ | Vuelve a despegar |
-| Mantener ESPACIO siempre | Choca con el techo → "MISIÓN TERMINADA" |
-| ENTER tras chocar | Reinicia la partida |
-| ESC | Vuelve al menú |
+| Menú, instrucciones, EXIT y MAIN MENU | Correcto |
+| Vuelo, techo bajo el HUD y aterrizaje suave | Correcto |
+| El fondo se desplaza al avanzar | Correcto |
+| Aparecen y desaparecen obstáculos | Correcto |
+| Choque con obstáculos: pierde vida, queda invulnerable 1.5 s | Correcto |
+| Aterrizaje brusco: pierde vida | Correcto |
+| 0 vidas: animación de choque y GAME OVER | Correcto |
+| Tiempo en 00:00: GAME OVER "Se acabo el tiempo" | Correcto |
+| Aterrizar en el helipad: suben los civiles en orden (FIFO) | Correcto |
+| Disparo: las balas destruyen drones ("Dron destruido" en la bitácora) | Correcto |
+| Bitácora: los eventos salen del más reciente al más viejo | Correcto |
+| Completar nivel 1 → nivel 2 → nivel 3 → volver al 1 | Correcto |
+| ENTER reintenta, ESC vuelve al menú | Correcto |
