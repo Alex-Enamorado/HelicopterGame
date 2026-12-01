@@ -5,10 +5,11 @@
 
 enum TipoObstaculo { TORRE, CASA, DRON };
 
-// Obstaculo del escenario: estatico (torre, casa) o dinamico (dron)
+// Obstaculo del escenario: estatico (torre, casa) o dinamico (dron).
+// TORRE es el obstaculo alto y CASA el bajo; su imagen depende del escenario
 class Obstaculo : public QGraphicsPixmapItem{
     public:
-        Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX);
+        Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema);
 
         void actualizar(double segundosTranscurridos, double avance);
         bool salioDePantalla() const;

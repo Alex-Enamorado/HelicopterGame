@@ -36,6 +36,10 @@
     <qresource prefix="/obstaculos">
         <file alias="control_tower_00.png">../Recursos/HelicopterRescue/buildings/control_tower_00.png</file>
         <file alias="ruined_house_00.png">../Recursos/HelicopterRescue/buildings/ruined_house_00.png</file>
+        <file alias="prop_palm_00.png">../Recursos/HelicopterRescue/buildings/prop_palm_00.png</file>
+        <file alias="prop_pine_00.png">../Recursos/HelicopterRescue/buildings/prop_pine_00.png</file>
+        <file alias="hangar_00.png">../Recursos/HelicopterRescue/buildings/hangar_00.png</file>
+        <file alias="enemy_bunker_00.png">../Recursos/HelicopterRescue/buildings/enemy_bunker_00.png</file>
         <file alias="drone_hover_00.png">../Recursos/HelicopterRescue/enemies/drone_hover_00.png</file>
         <file alias="drone_hover_01.png">../Recursos/HelicopterRescue/enemies/drone_hover_01.png</file>
     </qresource>

@@ -6,12 +6,25 @@ using namespace std;
 
 const double velocidadDron = 120;
 
-Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX)
+// El tema es el numero de nivel: cada escenario tiene su propio obstaculo alto y bajo
+Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema)
     : tipo(tipoDeObstaculo){
     if(tipo == TORRE){
-        animacion.cargar(":/obstaculos/control_tower", 1, 1.0);
+        if(tema == 2){
+            animacion.cargar(":/obstaculos/prop_palm", 1, 1.0);
+        } else if(tema == 3){
+            animacion.cargar(":/obstaculos/prop_pine", 1, 1.0);
+        } else {
+            animacion.cargar(":/obstaculos/control_tower", 1, 1.0);
+        }
     } else if(tipo == CASA){
-        animacion.cargar(":/obstaculos/ruined_house", 1, 1.0);
+        if(tema == 2){
+            animacion.cargar(":/obstaculos/hangar", 1, 1.0);
+        } else if(tema == 3){
+            animacion.cargar(":/obstaculos/enemy_bunker", 1, 1.0);
+        } else {
+            animacion.cargar(":/obstaculos/ruined_house", 1, 1.0);
+        }
     } else {
         animacion.cargar(":/obstaculos/drone_hover", 2, 0.1);
         velocidadX = -60;

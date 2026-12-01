@@ -189,7 +189,7 @@ void Juego::generarElementos(double avance){
         // Se deja espacio libre para que se pueda aterrizar sin chocar
         distanciaParaSiguiente = 700;
     } else {
-        gestorObstaculos.crearObstaculo(nivel.getProbabilidadDron());
+        gestorObstaculos.crearObstaculo(nivel.getProbabilidadDron(), nivel.getNumero());
         obstaculosDesdeRescate++;
         distanciaParaSiguiente = QRandomGenerator::global()->bounded(nivel.getSeparacionMinima(),
                                                                      nivel.getSeparacionMaxima());

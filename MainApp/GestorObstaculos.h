@@ -9,7 +9,7 @@ class GestorObstaculos{
         GestorObstaculos(QGraphicsScene *escena);
         ~GestorObstaculos();
 
-        void crearObstaculo(int probabilidadDron);
+        void crearObstaculo(int probabilidadDron, int tema);
         void actualizar(double segundosTranscurridos, double avance);
         void destruir(int indice);
         void vaciar();

@@ -20,7 +20,7 @@ GestorObstaculos::~GestorObstaculos(){
 }
 
 // Reserva un obstaculo nuevo con new y lo pone a la derecha, fuera de la pantalla
-void GestorObstaculos::crearObstaculo(int probabilidadDron){
+void GestorObstaculos::crearObstaculo(int probabilidadDron, int tema){
     int espacioLibre = buscarEspacioLibre();
     if(espacioLibre == -1){
         return;
@@ -33,7 +33,7 @@ void GestorObstaculos::crearObstaculo(int probabilidadDron){
         tipo = TORRE;
     }
 
-    obstaculos[espacioLibre] = new Obstaculo(tipo, anchoEscena + 20);
+    obstaculos[espacioLibre] = new Obstaculo(tipo, anchoEscena + 20, tema);
     obstaculos[espacioLibre]->setZValue(2);
     escena->addItem(obstaculos[espacioLibre]);
 }

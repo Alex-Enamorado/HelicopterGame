@@ -33,9 +33,10 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [ ] Enemigos que disparan y oleadas de misiles con una cola (`NodoMisil`)
 - [ ] Manejo de archivos: nombre del jugador, puntajes, mejores tiempos y partida guardada
 - [ ] Pantalla de selección de niveles y pantalla de récords
-- [x] Pausa con la tecla P (y automatica si la ventana pierde el foco)
+- [x] Pausa con la tecla P (y automática si la ventana pierde el foco)
 - [ ] Sonido y música
-- [x] Efectos (explosiones, humo, polvo al aterrizar y brillo al rescatar) en un arreglo dinamico de punteros (`Efecto**`)
+- [x] Efectos (explosiones, humo, polvo al aterrizar y brillo al rescatar) en un arreglo dinámico de punteros (`Efecto**`)
+- [x] Obstáculos propios de cada escenario (ciudad, selva y nieve)
 - [ ] Ejecutable con `windeployqt`, instalador y publicación (GitHub Releases o itch.io)
 - [ ] Presentación para la defensa
 
