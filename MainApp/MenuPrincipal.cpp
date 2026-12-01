@@ -1,16 +1,18 @@
 #include "MenuPrincipal.h"
+#include "Sprites.h"
 #include <QLabel>
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QPainter>
 #include <QIcon>
 
+using namespace std;
+
 namespace{
     QPushButton *crearBotonConImagen(const QString &rutaImagen, QWidget *widgetPadre){
-        QPixmap imagenBoton(rutaImagen);
-        imagenBoton = imagenBoton.scaledToWidth(320, Qt::SmoothTransformation);
+        QPixmap imagenBoton = cargarSprite(rutaImagen);
 
-        auto *nuevoBoton = new QPushButton(widgetPadre);
+        QPushButton *nuevoBoton = new QPushButton(widgetPadre);
         nuevoBoton->setIcon(QIcon(imagenBoton));
         nuevoBoton->setIconSize(imagenBoton.size());
         nuevoBoton->setFixedSize(imagenBoton.size());
@@ -20,31 +22,49 @@ namespace{
         nuevoBoton->setCursor(Qt::PointingHandCursor);
         return nuevoBoton;
     }
+
+    // El pack no trae boton de instrucciones, se arma uno con los mismos colores
+    QPushButton *crearBotonConTexto(const QString &texto, QWidget *widgetPadre){
+        QPushButton *nuevoBoton = new QPushButton(texto, widgetPadre);
+        nuevoBoton->setFixedSize(256, 90);
+        nuevoBoton->setFocusPolicy(Qt::NoFocus);
+        nuevoBoton->setStyleSheet(
+            "QPushButton{"
+            "background-color:#1e3270;"
+            "border:6px solid #f0c030;"
+            "color:#ffffff;"
+            "font-family:Consolas;"
+            "font-size:24px;"
+            "font-weight:bold;"
+            "}"
+        );
+        nuevoBoton->setCursor(Qt::PointingHandCursor);
+        return nuevoBoton;
+    }
 }
 
 MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
-    : QWidget(widgetPadre), imagenFondo(":/img/fondo.png"){
+    : QWidget(widgetPadre){
+    imagenFondo = cargarSprite(":/fondos/map1_city.png");
+    colorCielo = imagenFondo.toImage().pixelColor(0, 0);
 
-    auto *tituloDelJuego = new QLabel("HELICOPTER\nRESCUE", this);
-    tituloDelJuego->setAlignment(Qt::AlignCenter);
-    tituloDelJuego->setStyleSheet(
-        "color:#ffd84a;"
-        "font-size:64px;"
-        "font-weight:bold;"
-        "background:transparent;"
-    );
+    QLabel *logoDelJuego = new QLabel(this);
+    logoDelJuego->setPixmap(cargarSprite(":/ui/logo_00.png"));
 
-    QPushButton *botonJugar = crearBotonConImagen(":/img/boton_jugar.png", this);
-    QPushButton *botonInstrucciones = crearBotonConImagen(":/img/boton_instrucciones.png", this);
-    QPushButton *botonSalir = crearBotonConImagen(":/img/boton_salir.png", this);
+    QPushButton *botonJugar = crearBotonConImagen(":/ui/btn_play_00.png", this);
+    QPushButton *botonInstrucciones = crearBotonConTexto("INSTRUCCIONES", this);
+    QPushButton *botonSalir = crearBotonConImagen(":/ui/btn_exit_00.png", this);
 
     connect(botonJugar, &QPushButton::clicked, this, &MenuPrincipal::jugar);
+    connect(botonInstrucciones, &QPushButton::clicked, this, &MenuPrincipal::instrucciones);
+    connect(botonSalir, &QPushButton::clicked, this, &MenuPrincipal::salir);
 
-    auto *disposicionVertical = new QVBoxLayout(this);
-    disposicionVertical->setSpacing(14);
+    QVBoxLayout *disposicionVertical = new QVBoxLayout(this);
+    disposicionVertical->setContentsMargins(0, 10, 0, 10);
+    disposicionVertical->setSpacing(8);
     disposicionVertical->addStretch(1);
-    disposicionVertical->addWidget(tituloDelJuego, 0, Qt::AlignHCenter);
-    disposicionVertical->addSpacing(20);
+    disposicionVertical->addWidget(logoDelJuego, 0, Qt::AlignHCenter);
+    disposicionVertical->addSpacing(10);
     disposicionVertical->addWidget(botonJugar, 0, Qt::AlignHCenter);
     disposicionVertical->addWidget(botonInstrucciones, 0, Qt::AlignHCenter);
     disposicionVertical->addWidget(botonSalir, 0, Qt::AlignHCenter);
@@ -53,5 +73,7 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
 
 void MenuPrincipal::paintEvent(QPaintEvent *){
     QPainter pintor(this);
-    pintor.drawPixmap(rect(), imagenFondo);
+    // El fondo mide 540 de alto; la franja de arriba se pinta del color del cielo
+    pintor.fillRect(rect(), colorCielo);
+    pintor.drawPixmap(0, height() - imagenFondo.height(), imagenFondo);
 }

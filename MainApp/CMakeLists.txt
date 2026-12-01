@@ -18,6 +18,7 @@ add_executable(HelicopterRescue WIN32
     VentanaPrincipal.h VentanaPrincipal.cpp
     VistaJuego.h VistaJuego.cpp
     Juego.h Juego.cpp
+    Sprites.h Sprites.cpp
 )
 
 target_link_libraries(HelicopterRescue PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)

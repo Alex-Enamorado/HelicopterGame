@@ -12,7 +12,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 
 - [x] Copiar los recursos nuevos de pixel art a `Recursos/HelicopterRescue/`
 - [x] Separar `main`, la ventana, la vista y el juego en clases (`.h` y `.cpp`), sin lambdas
-- [ ] Menú principal con el logo y los botones nuevos (Salir funcionando)
+- [x] Menú principal con el logo y los botones nuevos (Salir funcionando)
 - [ ] Pantalla de instrucciones
 - [ ] Animación del helicóptero con los frames nuevos
 - [ ] Fondo que se desplaza (una sola imagen, sin parallax) y franja superior para el HUD

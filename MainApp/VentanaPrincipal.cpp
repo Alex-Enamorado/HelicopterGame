@@ -17,6 +17,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     setWindowTitle("Helicopter Rescue");
 
     connect(menuPrincipal, &MenuPrincipal::jugar, this, &VentanaPrincipal::iniciarJuego);
+    connect(menuPrincipal, &MenuPrincipal::salir, this, &VentanaPrincipal::close);
 }
 
 void VentanaPrincipal::iniciarJuego(){
