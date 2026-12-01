@@ -1,0 +1,50 @@
+# Avance del proyecto — Helicopter Rescue
+
+Proyecto final de Programación 3 (CCC208) · Alex Enamorado y Oscar Canahuati
+
+- **Entrega:** 8 de diciembre (carpeta `Proyecto_Programacion3_C++` con instalador)
+- **Defensa:** a partir del 9 de diciembre
+- **Meta de esta fase:** tener cerca del 60% del juego funcionando y jugable
+
+Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
+
+## Fase actual (≈60%)
+
+- [x] Copiar los recursos nuevos de pixel art a `Recursos/HelicopterRescue/`
+- [x] Separar `main`, la ventana, la vista y el juego en clases (`.h` y `.cpp`), sin lambdas
+- [ ] Menú principal con el logo y los botones nuevos (Salir funcionando)
+- [ ] Pantalla de instrucciones
+- [ ] Animación del helicóptero con los frames nuevos
+- [ ] Fondo que se desplaza (una sola imagen, sin parallax) y franja superior para el HUD
+- [ ] Obstáculos guardados en un arreglo dinámico de punteros (`Obstaculo**`), con `new` al entrar y `delete` al salir de la pantalla
+- [ ] HUD con vidas, rescatados, tiempo y nivel; cronómetro con límite de tiempo
+- [ ] Colisiones con obstáculos, vidas e invulnerabilidad después de un golpe
+- [ ] Tolerancia de velocidad al aterrizar (aterrizaje brusco quita una vida)
+- [ ] Rescate de civiles con una cola FIFO (`NodoRescate`) en el helipad
+- [ ] Disparo del helicóptero con una lista enlazada (`NodoProyectil`)
+- [ ] Bitácora de eventos con una pila (`NodoEvento`)
+- [ ] Tres niveles básicos (fondo, meta de civiles y tiempo distintos)
+
+## Falta para la siguiente fase (≈40%)
+
+- [ ] Hilo secundario con `QThread` para viento, turbulencias y trayectoria de misiles (señales y slots)
+- [ ] Reglas especiales del nivel 2 (viento constante, combustible limitado y repostaje)
+- [ ] Reglas especiales del nivel 3 (turbulencias, artillería, tolerancia cero al aterrizar)
+- [ ] Enemigos que disparan y oleadas de misiles con una cola (`NodoMisil`)
+- [ ] Manejo de archivos: nombre del jugador, puntajes, mejores tiempos y partida guardada
+- [ ] Pantalla de selección de niveles y pantalla de récords
+- [ ] Pausa
+- [ ] Sonido y música
+- [ ] Efectos (explosiones, humo, polvo al aterrizar) y pulido visual
+- [ ] Ejecutable con `windeployqt`, instalador y publicación (GitHub Releases o itch.io)
+- [ ] Presentación para la defensa
+
+## Documentos
+
+- [ ] `README.md` con instrucciones de compilación
+- [ ] `MainApp/DOCUMENTACION.md` corregido según el código actual
+- [ ] Informe de avance en Word (`Informe_Avance_Helicopter_Rescue.docx`)
+- [ ] Manual de usuario en Word (`Documentos/`)
+- [ ] Manual técnico en Word (`Documentos/`)
+- [ ] Diagrama de clases (`Documentos/`)
+- [ ] Documento de fuentes de investigación en Word (`Documentos/`)
