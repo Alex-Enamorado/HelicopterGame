@@ -1,0 +1,40 @@
+HELICOPTER RESCUE - Asset pack pixel art estilo 16 bits
+=======================================================
+
+Todos los PNG son RGBA de 32 bits, con fondo 100% transparente, sin anti-aliasing
+ni semitransparencias (alfa solo 0 o 255). La paleta es compartida por todo el
+pack (55 colores, ver palette.png).
+
+RESOLUCIÓN (16 bits = el doble de la especificación original de 8 bits)
+- Helicóptero: 64x32 por frame (la escalera y el choque usan celdas de 64x64)
+- Civiles: 32x32 (la camilla con 2 paramédicos usa 64x32)
+- Tanque, helicóptero enemigo y jet: 64x32. Soldado y dron: 32x32
+- Edificios: el doble del tamaño pedido (p. ej., el edificio en llamas mide 128x192)
+- Pickups: 32x32. Efectos: 32x32, 64x64 y 64x16. Botones: 128x48. Iconos: 32x32
+- Fondos: 1920x270, tal como se pidió
+
+ESTRUCTURA
+sprites/     las 7 hojas (helicopter, citizens, enemies, buildings, pickups, effects, ui)
+             + un .json por hoja con las coordenadas x, y, w, h de cada frame
+frames/      cada frame suelto como su propio PNG: <hoja>/<animación>_<nn>.png
+backgrounds/ map1_city, map2_jungle, map3_snow:
+             _sky.png  (capa opaca, la más lejana)
+             _far.png, _mid.png, _near.png (capas de parallax transparentes)
+             <mapa>.png = las 4 capas compuestas (vista previa)
+             Todas las capas hacen tiling horizontal sin costura.
+
+ANIMACIONES Y SMEAR FRAMES
+Cada animación ocupa una fila de izquierda a derecha. Los cuadros intermedios
+son smear frames para dar sensación de movimiento:
+- Rotor: los frames 2 y 4 dibujan el disco de giro (barrido sólido) y el rotor
+  de cola gira como un disco difuminado con tramado.
+- Avance/frenado: líneas de velocidad detrás o delante del helicóptero.
+- Choque: una imagen fantasma tramada del ángulo anterior.
+- Correr: los frames 2 y 4 estiran las piernas en abanico y agregan líneas de velocidad.
+- Saludar, trepar y celebrar: el brazo deja un abanico de movimiento; el salto
+  usa squash and stretch.
+- Disparos, explosiones, chapoteo, brillo y moneda: frames de estela, rayos
+  estirados o vista de canto.
+
+Parallax recomendado: sky 0.1, far 0.25, mid 0.5, near 1.0.
+Para escalar en el motor usa filtrado nearest/point (nunca bilinear).
