@@ -18,6 +18,11 @@ class Helicoptero : public QGraphicsPixmapItem{
         void setIzquierda(bool estaActivo);
         void setDerecha(bool estaActivo);
 
+        void recibirGolpe();
+        void destruir();
+        bool esInvulnerable() const;
+        bool estaDestruido() const;
+
     private:
         double velocidadY = 0;
         double velocidadX = 0;
@@ -45,7 +50,12 @@ class Helicoptero : public QGraphicsPixmapItem{
         Animacion animacionFrenar;
         Animacion animacionSubir;
         Animacion animacionBajar;
+        Animacion animacionDanado;
+        Animacion animacionChoque;
         Animacion *animacionActual;
+
+        bool destruido = false;
+        double tiempoInvulnerable = 0;
 
         void elegirAnimacion();
 };

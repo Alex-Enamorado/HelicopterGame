@@ -18,7 +18,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Fondo que se desplaza (una sola imagen, sin parallax) y franja superior para el HUD
 - [x] Obstáculos guardados en un arreglo dinámico de punteros (`Obstaculo**`), con `new` al entrar y `delete` al salir de la pantalla
 - [x] HUD con vidas, rescatados, tiempo y nivel; cronómetro con límite de tiempo (ENTER reintenta, ESC vuelve al menú)
-- [ ] Colisiones con obstáculos, vidas e invulnerabilidad después de un golpe
+- [x] Colisiones con obstáculos, vidas e invulnerabilidad después de un golpe
 - [ ] Tolerancia de velocidad al aterrizar (aterrizaje brusco quita una vida)
 - [ ] Rescate de civiles con una cola FIFO (`NodoRescate`) en el helipad
 - [ ] Disparo del helicóptero con una lista enlazada (`NodoProyectil`)

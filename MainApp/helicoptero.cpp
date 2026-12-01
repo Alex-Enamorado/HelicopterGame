@@ -11,6 +11,8 @@ Helicoptero::Helicoptero(){
     animacionFrenar.cargar(":/helicoptero/brake", 4, 0.06);
     animacionSubir.cargar(":/helicoptero/climb", 2, 0.06);
     animacionBajar.cargar(":/helicoptero/descend", 2, 0.06);
+    animacionDanado.cargar(":/helicoptero/damaged", 4, 0.06);
+    animacionChoque.cargar(":/helicoptero/crash", 6, 0.12, false);
     animacionActual = &animacionQuieto;
     setPixmap(animacionActual->frameActual());
 
@@ -35,12 +37,24 @@ void Helicoptero::reiniciar(double posicionX, double posicionY){
     izquierdaActiva = false;
     derechaActiva = false;
 
+    destruido = false;
+    tiempoInvulnerable = 0;
+    setOpacity(1.0);
+
     animacionActual = &animacionQuieto;
     animacionActual->reiniciar();
     setPixmap(animacionActual->frameActual());
 }
 
 void Helicoptero::actualizar(double segundosTranscurridos){
+    // Destruido ya no responde a las teclas, solo cae por la gravedad
+    if(destruido){
+        impulsoActivo = false;
+        abajoActivo = false;
+        izquierdaActiva = false;
+        derechaActiva = false;
+    }
+
     double aceleracionY = gravedad;
 
     if(impulsoActivo){
@@ -115,16 +129,49 @@ void Helicoptero::actualizar(double segundosTranscurridos){
         }
     }
 
+    // Despues de un golpe queda unos segundos sin recibir dano y se ve transparente
+    if(tiempoInvulnerable > 0){
+        tiempoInvulnerable -= segundosTranscurridos;
+        setOpacity(0.6);
+    } else {
+        setOpacity(1.0);
+    }
+
     elegirAnimacion();
     animacionActual->actualizar(segundosTranscurridos);
     setPixmap(animacionActual->frameActual());
+    // Los frames del choque son mas altos, por eso se recalcula el centro de giro
+    setTransformOriginPoint(pixmap().width() / 2.0, pixmap().height() / 2.0);
+}
+
+// Al chocar sale empujado hacia atras y queda invulnerable un momento
+void Helicoptero::recibirGolpe(){
+    tiempoInvulnerable = 1.5;
+    velocidadX = -250;
+}
+
+void Helicoptero::destruir(){
+    destruido = true;
+    tiempoInvulnerable = 0;
+}
+
+bool Helicoptero::esInvulnerable() const{
+    return tiempoInvulnerable > 0;
+}
+
+bool Helicoptero::estaDestruido() const{
+    return destruido;
 }
 
 // Escoge la animacion segun las teclas y la velocidad
 void Helicoptero::elegirAnimacion(){
     Animacion *nuevaAnimacion = &animacionQuieto;
 
-    if(derechaActiva && !izquierdaActiva){
+    if(destruido){
+        nuevaAnimacion = &animacionChoque;
+    } else if(tiempoInvulnerable > 0){
+        nuevaAnimacion = &animacionDanado;
+    } else if(derechaActiva && !izquierdaActiva){
         nuevaAnimacion = &animacionAvanzar;
     } else if(izquierdaActiva && !derechaActiva){
         nuevaAnimacion = &animacionFrenar;

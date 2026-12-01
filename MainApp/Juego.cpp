@@ -61,17 +61,19 @@ void Juego::actualizarCuadro(){
         segundosTranscurridos = 0.05;
     }
 
+    // El helicoptero se sigue actualizando al perder, para que se vea la caida
+    helicoptero->actualizar(segundosTranscurridos);
+    revisarLimites();
+
     if(estado != JUGANDO){
         return;
     }
-
-    helicoptero->actualizar(segundosTranscurridos);
-    revisarLimites();
 
     double avance = moverCamara();
     fondo.desplazar(avance);
     gestorObstaculos.actualizar(segundosTranscurridos, avance);
     generarElementos(avance);
+    revisarColisiones();
 
     tiempoRestante -= segundosTranscurridos;
     if(tiempoRestante <= 0){
@@ -114,13 +116,59 @@ void Juego::generarElementos(double avance){
     distanciaParaSiguiente = QRandomGenerator::global()->bounded(450, 700);
 }
 
+// collidesWithItem compara la forma real de los sprites (solo los pixeles visibles)
+void Juego::revisarColisiones(){
+    if(helicoptero->esInvulnerable()){
+        return;
+    }
+
+    for(int i = 0; i < gestorObstaculos.getCapacidad(); i++){
+        Obstaculo *obstaculo = gestorObstaculos.getObstaculo(i);
+        if(obstaculo != nullptr && helicoptero->collidesWithItem(obstaculo)){
+            // El dron se destruye al chocar; la torre y la casa se quedan
+            if(obstaculo->esDestructible()){
+                gestorObstaculos.destruir(i);
+            }
+            recibirDanio("Choque con un obstaculo");
+            return;
+        }
+    }
+}
+
+void Juego::recibirDanio(const QString &causa){
+    vidas--;
+    if(vidas <= 0){
+        vidas = 0;
+        helicoptero->destruir();
+        perder(causa + "\nEl helicoptero fue destruido");
+    } else {
+        helicoptero->recibirGolpe();
+    }
+}
+
 void Juego::perder(const QString &causa){
     estado = PERDIDO;
+    soltarTeclas();
+    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, 1);
     hud.mostrarMensaje(":/ui/banner_game_over_00.png",
                        causa + "\n\nENTER: reintentar\nESC: volver al menu");
 }
 
 void Juego::procesarTecla(int codigoTecla, bool estaPresionada){
+    if(codigoTecla == Qt::Key_Escape && estaPresionada){
+        emit salirAlMenu();
+        return;
+    }
+    if(codigoTecla == Qt::Key_Return && estaPresionada && estado != JUGANDO){
+        reiniciarPartida();
+        return;
+    }
+
+    // Las teclas de vuelo solo funcionan mientras se esta jugando
+    if(estado != JUGANDO){
+        return;
+    }
+
     switch(codigoTecla){
         case Qt::Key_Space: {
             teclaEspacioPresionada = estaPresionada;
@@ -142,18 +190,6 @@ void Juego::procesarTecla(int codigoTecla, bool estaPresionada){
         }
         case Qt::Key_Right: {
             helicoptero->setDerecha(estaPresionada);
-            break;
-        }
-        case Qt::Key_Return: {
-            if(estaPresionada && estado != JUGANDO){
-                reiniciarPartida();
-            }
-            break;
-        }
-        case Qt::Key_Escape: {
-            if(estaPresionada){
-                emit salirAlMenu();
-            }
             break;
         }
     }

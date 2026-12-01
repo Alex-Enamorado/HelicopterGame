@@ -36,5 +36,15 @@
         <file alias="climb_01.png">../Recursos/HelicopterRescue/helicopter/climb_01.png</file>
         <file alias="descend_00.png">../Recursos/HelicopterRescue/helicopter/descend_00.png</file>
         <file alias="descend_01.png">../Recursos/HelicopterRescue/helicopter/descend_01.png</file>
+        <file alias="damaged_00.png">../Recursos/HelicopterRescue/helicopter/damaged_00.png</file>
+        <file alias="damaged_01.png">../Recursos/HelicopterRescue/helicopter/damaged_01.png</file>
+        <file alias="damaged_02.png">../Recursos/HelicopterRescue/helicopter/damaged_02.png</file>
+        <file alias="damaged_03.png">../Recursos/HelicopterRescue/helicopter/damaged_03.png</file>
+        <file alias="crash_00.png">../Recursos/HelicopterRescue/helicopter/crash_00.png</file>
+        <file alias="crash_01.png">../Recursos/HelicopterRescue/helicopter/crash_01.png</file>
+        <file alias="crash_02.png">../Recursos/HelicopterRescue/helicopter/crash_02.png</file>
+        <file alias="crash_03.png">../Recursos/HelicopterRescue/helicopter/crash_03.png</file>
+        <file alias="crash_04.png">../Recursos/HelicopterRescue/helicopter/crash_04.png</file>
+        <file alias="crash_05.png">../Recursos/HelicopterRescue/helicopter/crash_05.png</file>
     </qresource>
 </RCC>

@@ -30,7 +30,8 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  ENTER                    Reintentar al terminar\n"
         "  ESC                      Volver al menu\n"
         "\n"
-        "Cada nivel tiene un tiempo limite (arriba a la derecha)."
+        "Cada nivel tiene un tiempo limite (arriba a la derecha).\n"
+        "Evita torres, casas y drones: cada choque quita una vida."
     );
     textoInstrucciones->setStyleSheet(
         "color:#ffffff;"

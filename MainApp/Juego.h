@@ -34,6 +34,8 @@ class Juego : public QGraphicsScene{
         void revisarLimites();
         double moverCamara();
         void generarElementos(double avance);
+        void revisarColisiones();
+        void recibirDanio(const QString &causa);
         void perder(const QString &causa);
 
         Fondo fondo;
