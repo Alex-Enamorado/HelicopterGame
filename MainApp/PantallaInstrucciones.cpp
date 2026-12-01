@@ -31,7 +31,8 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  ESC                      Volver al menu\n"
         "\n"
         "Cada nivel tiene un tiempo limite (arriba a la derecha).\n"
-        "Evita torres, casas y drones: cada choque quita una vida."
+        "Evita torres, casas y drones: cada choque quita una vida.\n"
+        "Aterriza despacio: si tocas el suelo muy rapido tambien pierdes una vida."
     );
     textoInstrucciones->setStyleSheet(
         "color:#ffffff;"

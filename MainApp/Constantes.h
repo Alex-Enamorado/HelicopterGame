@@ -9,5 +9,6 @@ const double alturaSuelo = 540;   // linea del suelo dibujada en los fondos
 const double limiteCamara = 380;  // si el helicoptero pasa de aqui, se mueve el mundo
 
 const int vidasMaximas = 3;
+const double velocidadAterrizajeSegura = 300;  // px/s; si toca el suelo mas rapido se dana
 
 #endif

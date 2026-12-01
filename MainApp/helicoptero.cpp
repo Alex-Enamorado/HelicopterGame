@@ -163,6 +163,10 @@ bool Helicoptero::estaDestruido() const{
     return destruido;
 }
 
+double Helicoptero::getVelocidadY() const{
+    return velocidadY;
+}
+
 // Escoge la animacion segun las teclas y la velocidad
 void Helicoptero::elegirAnimacion(){
     Animacion *nuevaAnimacion = &animacionQuieto;

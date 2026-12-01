@@ -35,7 +35,9 @@ void Juego::detener(){
 void Juego::reiniciarPartida(){
     gestorObstaculos.vaciar();
     soltarTeclas();
-    helicoptero->reiniciar(150, 250);
+    // El helicoptero empieza apoyado en el suelo, listo para despegar
+    helicoptero->reiniciar(150, 0);
+    helicoptero->aterrizar(alturaSuelo);
     fondo.cargar(":/fondos/map1_city.png");
 
     estado = JUGANDO;
@@ -90,6 +92,11 @@ void Juego::revisarLimites(){
         helicoptero->tocarTecho(altoHud);
     }
     if(helicoptero->y() + helicoptero->pixmap().height() > alturaSuelo){
+        // Tolerancia de velocidad: si llega al suelo muy rapido, el golpe lo dana
+        bool llegoMuyRapido = helicoptero->getVelocidadY() > velocidadAterrizajeSegura;
+        if(estado == JUGANDO && llegoMuyRapido && !helicoptero->esInvulnerable()){
+            recibirDanio("Aterrizaje brusco");
+        }
         helicoptero->aterrizar(alturaSuelo);
     }
 }
