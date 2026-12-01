@@ -128,6 +128,14 @@ void Helicoptero::aterrizar(double alturaDelSuelo){
     velocidadY = 0;
 }
 
+// No deja que suba mas alla del techo
+void Helicoptero::tocarTecho(double alturaDelTecho){
+    setY(alturaDelTecho);
+    if(velocidadY < 0){
+        velocidadY = 0;
+    }
+}
+
 void Helicoptero::setImpulso(bool estaActivo){
     impulsoActivo = estaActivo;
 }

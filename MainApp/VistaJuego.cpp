@@ -9,6 +9,8 @@ VistaJuego::VistaJuego(Juego *juego, QWidget *widgetPadre)
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setFrameShape(QFrame::NoFrame);
+    // El fondo se mueve en cada cuadro, asi que se redibuja toda la vista de una vez
+    setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
 }
 
 void VistaJuego::keyPressEvent(QKeyEvent *eventoTeclado){

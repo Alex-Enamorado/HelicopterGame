@@ -1,13 +1,16 @@
 #include "Juego.h"
-#include <QPixmap>
+#include "Constantes.h"
 
 using namespace std;
 
 Juego::Juego(QObject *objetoPadre)
-    : QGraphicsScene(0, 0, 1024, 600, objetoPadre){
-    QPixmap imagenFondo(":/img/fondo.png");
-    QGraphicsPixmapItem *itemImagenFondo = addPixmap(imagenFondo.scaled(1024, 600));
-    itemImagenFondo->setZValue(0);
+    : QGraphicsScene(0, 0, anchoEscena, altoEscena, objetoPadre), fondo(this){
+    // Casi todo se mueve en cada cuadro, asi que no conviene que la escena indexe los items
+    setItemIndexMethod(QGraphicsScene::NoIndex);
+    // Color de la franja de arriba, donde va el HUD
+    setBackgroundBrush(QColor(16, 24, 56));
+
+    fondo.cargar(":/fondos/map1_city.png");
 
     // La escena se encarga de borrar el helicoptero cuando se destruye
     helicoptero = new Helicoptero();
@@ -29,12 +32,38 @@ void Juego::detener(){
 
 // Se ejecuta cada 16 ms aproximadamente
 void Juego::actualizarCuadro(){
-    const double alturaDelSuelo = 540;
     double segundosTranscurridos = relojEntreCuadros.restart() / 1000.0;
-    helicoptero->actualizar(segundosTranscurridos);
-    if(helicoptero->y() + helicoptero->pixmap().height() > alturaDelSuelo){
-        helicoptero->aterrizar(alturaDelSuelo);
+    // Si la ventana se congela un momento, se evita un salto muy grande
+    if(segundosTranscurridos > 0.05){
+        segundosTranscurridos = 0.05;
     }
+
+    helicoptero->actualizar(segundosTranscurridos);
+    revisarLimites();
+
+    double avance = moverCamara();
+    fondo.desplazar(avance);
+}
+
+// El techo es la franja del HUD y el suelo es la calle del fondo
+void Juego::revisarLimites(){
+    if(helicoptero->y() < altoHud){
+        helicoptero->tocarTecho(altoHud);
+    }
+    if(helicoptero->y() + helicoptero->pixmap().height() > alturaSuelo){
+        helicoptero->aterrizar(alturaSuelo);
+    }
+}
+
+// Si el helicoptero pasa el limite de la camara, se queda ahi y avanza el mundo.
+// Devuelve cuantos pixeles se movio el mundo en este cuadro.
+double Juego::moverCamara(){
+    double avance = 0;
+    if(helicoptero->x() > limiteCamara){
+        avance = helicoptero->x() - limiteCamara;
+        helicoptero->setX(limiteCamara);
+    }
+    return avance;
 }
 
 void Juego::procesarTecla(int codigoTecla, bool estaPresionada){

@@ -9,6 +9,7 @@ class Helicoptero : public QGraphicsPixmapItem{
 
         void actualizar(double segundosTranscurridos);
         void aterrizar(double alturaDelSuelo);
+        void tocarTecho(double alturaDelTecho);
 
         void setImpulso(bool estaActivo);
         void setAbajo(bool estaActivo);

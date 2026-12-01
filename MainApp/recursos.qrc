@@ -1,8 +1,5 @@
 <!DOCTYPE RCC>
 <RCC version="1.0">
-    <qresource prefix="/img">
-        <file alias="fondo.png">../Recursos/02_Fondo_Montanas.png</file>
-    </qresource>
     <qresource prefix="/ui">
         <file alias="logo_00.png">../Recursos/HelicopterRescue/ui/logo_00.png</file>
         <file alias="btn_play_00.png">../Recursos/HelicopterRescue/ui/btn_play_00.png</file>
