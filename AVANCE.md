@@ -47,5 +47,5 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [ ] Informe de avance en Word (`Informe_Avance_Helicopter_Rescue.docx`)
 - [ ] Manual de usuario en Word (`Documentos/`)
 - [ ] Manual técnico en Word (`Documentos/`)
-- [ ] Diagrama de clases (`Documentos/`)
+- [x] Diagrama de clases (`Documentos/Diagrama_de_Clases.png`)
 - [ ] Documento de fuentes de investigación en Word (`Documentos/`)
