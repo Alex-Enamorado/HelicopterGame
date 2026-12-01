@@ -3,6 +3,7 @@
 #include <QGraphicsScene>
 #include <QTimer>
 #include <QElapsedTimer>
+#include <QThread>
 #include <QString>
 #include "Helicoptero.h"
 #include "Fondo.h"
@@ -13,6 +14,7 @@
 #include "ListaProyectiles.h"
 #include "PilaEventos.h"
 #include "Nivel.h"
+#include "CalculadorAmbiente.h"
 
 enum EstadoJuego { JUGANDO, GANADO, PERDIDO, PAUSADO };
 
@@ -32,9 +34,11 @@ class Juego : public QGraphicsScene{
 
     signals:
         void salirAlMenu();
+        void configurarAmbiente(double vientoX, double vientoY, double turbulencia);
 
     private slots:
         void actualizarCuadro();
+        void recibirViento(double vientoX, double vientoY);
 
     private:
         void reiniciarPartida();
@@ -69,6 +73,12 @@ class Juego : public QGraphicsScene{
         QTimer temporizadorJuego;
         QElapsedTimer relojEntreCuadros;
         qint64 nanosegundosAnteriores = 0;
+
+        // Hilo secundario del viento; el calculador vive en ese hilo
+        QThread hiloAmbiente;
+        CalculadorAmbiente *calculadorAmbiente;
+        double vientoActualX = 0;
+        double vientoActualY = 0;
 
         EstadoJuego estado = JUGANDO;
         int vidas = vidasMaximas;

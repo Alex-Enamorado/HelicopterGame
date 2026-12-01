@@ -55,7 +55,11 @@ void Helicoptero::actualizar(double segundosTranscurridos){
         derechaActiva = false;
     }
 
-    double aceleracionY = gravedad;
+    // aterrizar() lo marca como apoyado; si en este cuadro no vuelve a tocar el suelo, ya no lo esta
+    bool estabaApoyado = apoyado;
+    apoyado = false;
+
+    double aceleracionY = gravedad + vientoY;
 
     if(impulsoActivo){
         aceleracionY -= empuje;
@@ -103,7 +107,11 @@ void Helicoptero::actualizar(double segundosTranscurridos){
     if(velocidadX < -velocidadMaximaX){
         velocidadX = -velocidadMaximaX;
     }
-    setX(x() + velocidadX * segundosTranscurridos);
+    double corrienteDeViento = vientoX;
+    if(estabaApoyado){
+        corrienteDeViento = 0;
+    }
+    setX(x() + (velocidadX + corrienteDeViento) * segundosTranscurridos);
 
     double anguloObjetivo = velocidadY / 25.0;
 
@@ -195,6 +203,7 @@ void Helicoptero::elegirAnimacion(){
 void Helicoptero::aterrizar(double alturaDelSuelo){
     setY(alturaDelSuelo - pixmap().height());
     velocidadY = 0;
+    apoyado = true;
 }
 
 // No deja que suba mas alla del techo
@@ -219,5 +228,10 @@ void Helicoptero::setIzquierda(bool estaActivo){
 
 void Helicoptero::setDerecha(bool estaActivo){
     derechaActiva = estaActivo;
+}
+
+void Helicoptero::setViento(double vientoHorizontal, double vientoVertical){
+    vientoX = vientoHorizontal;
+    vientoY = vientoVertical;
 }
 

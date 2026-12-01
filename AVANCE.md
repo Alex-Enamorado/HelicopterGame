@@ -27,7 +27,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 
 ## Fase final (≈40%)
 
-- [ ] Hilo secundario con `QThread` para viento, turbulencias y trayectoria de misiles (señales y slots)
+- [x] Hilo secundario con `QThread` (`CalculadorAmbiente`) que calcula el viento y las turbulencias y las manda con señales y slots
 - [ ] Reglas especiales del nivel 2 (viento constante, combustible limitado y repostaje)
 - [ ] Reglas especiales del nivel 3 (turbulencias, artillería, tolerancia cero al aterrizar)
 - [ ] Enemigos que disparan y oleadas de misiles con una cola (`NodoMisil`)

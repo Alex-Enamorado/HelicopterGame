@@ -17,6 +17,7 @@ class Hud{
         void ocultarMensaje();
         void mostrarNivel(const QString &rutaBanner, const QString &nombreNivel);
         void ocultarNivel();
+        void mostrarViento(double vientoX, double vientoY);
 
         static QString formatearTiempo(double segundos);
 
@@ -28,6 +29,7 @@ class Hud{
         QGraphicsTextItem *textoRescatados;
         QGraphicsTextItem *textoNivel;
         QGraphicsTextItem *textoTiempo;
+        QGraphicsTextItem *textoViento;
         QPixmap corazonLleno;
         QPixmap corazonVacio;
 

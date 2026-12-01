@@ -19,6 +19,10 @@ void Nivel::cargar(int numeroNivel){
         separacionMinima = 450;
         separacionMaxima = 700;
         probabilidadDron = 30;
+        // Viento en calma
+        vientoX = 0;
+        vientoY = 0;
+        turbulencia = 0;
     } else if(numero == 2){
         nombre = "Valle de Conflicto";
         rutaFondo = ":/fondos/map2_jungle.png";
@@ -28,6 +32,10 @@ void Nivel::cargar(int numeroNivel){
         separacionMinima = 400;
         separacionMaxima = 620;
         probabilidadDron = 45;
+        // Viento constante que empuja hacia los obstaculos y un poco hacia abajo
+        vientoX = 70;
+        vientoY = 120;
+        turbulencia = 0;
     } else {
         nombre = "Base Enemiga bajo Tormenta";
         rutaFondo = ":/fondos/map3_snow.png";
@@ -37,6 +45,10 @@ void Nivel::cargar(int numeroNivel){
         separacionMinima = 350;
         separacionMaxima = 550;
         probabilidadDron = 60;
+        // Tormenta: poco viento de fondo, pero rafagas fuertes que cambian al azar
+        vientoX = 30;
+        vientoY = 0;
+        turbulencia = 450;
     }
 }
 
@@ -78,4 +90,16 @@ int Nivel::getSeparacionMaxima() const{
 
 int Nivel::getProbabilidadDron() const{
     return probabilidadDron;
+}
+
+double Nivel::getVientoX() const{
+    return vientoX;
+}
+
+double Nivel::getVientoY() const{
+    return vientoY;
+}
+
+double Nivel::getTurbulencia() const{
+    return turbulencia;
 }

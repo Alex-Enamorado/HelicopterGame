@@ -17,6 +17,9 @@ class Nivel{
         int getSeparacionMinima() const;
         int getSeparacionMaxima() const;
         int getProbabilidadDron() const;
+        double getVientoX() const;
+        double getVientoY() const;
+        double getTurbulencia() const;
 
     private:
         int numero = 1;
@@ -28,6 +31,9 @@ class Nivel{
         int separacionMinima = 450;    // distancia entre obstaculos, en pixeles
         int separacionMaxima = 700;
         int probabilidadDron = 30;     // porcentaje de obstaculos que son drones
+        double vientoX = 0;            // corriente constante hacia adelante, en px/s
+        double vientoY = 0;            // empuje vertical constante, en px/s2 (positivo = hacia abajo)
+        double turbulencia = 0;        // fuerza de las rafagas al azar (0 = sin tormenta)
 };
 
 #endif

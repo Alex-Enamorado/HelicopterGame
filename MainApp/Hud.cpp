@@ -25,6 +25,12 @@ Hud::Hud(QGraphicsScene *escena){
     textoNivel = crearTexto(escena, 450, 13);
     textoTiempo = crearTexto(escena, 800, 13);
 
+    // Indicador del viento, debajo de la franja; solo se ve en los niveles con viento
+    textoViento = crearTexto(escena, 16, 62);
+    textoViento->setFont(QFont("Consolas", 13, QFont::Bold));
+    textoViento->setDefaultTextColor(QColor(170, 225, 255));
+    textoViento->hide();
+
     // Panel del mensaje de fin de mision, escondido al inicio
     panelMensaje = escena->addRect(212, 100, 600, 420, QPen(QColor(240, 192, 48), 6), QBrush(QColor(16, 24, 56, 230)));
     panelMensaje->setZValue(20);
@@ -97,6 +103,38 @@ void Hud::mostrarNivel(const QString &rutaBanner, const QString &nombreNivel){
 void Hud::ocultarNivel(){
     bannerNivel->hide();
     textoNombreNivel->hide();
+}
+
+// Flechas segun la direccion y la fuerza del viento; en calma no se muestra nada
+void Hud::mostrarViento(double vientoX, double vientoY){
+    QString flechas = "";
+    if(vientoX > 10 || vientoX < -10){
+        double fuerza = vientoX;
+        if(fuerza < 0){
+            fuerza = -fuerza;
+        }
+        int cantidad = 1 + (int)(fuerza / 50);
+        if(cantidad > 3){
+            cantidad = 3;
+        }
+        QString flecha = ">";
+        if(vientoX < 0){
+            flecha = "<";
+        }
+        flechas += flecha.repeated(cantidad);
+    }
+    if(vientoY > 80){
+        flechas += " v";
+    } else if(vientoY < -80){
+        flechas += " ^";
+    }
+
+    if(flechas.isEmpty()){
+        textoViento->hide();
+        return;
+    }
+    textoViento->setPlainText("VIENTO " + flechas);
+    textoViento->show();
 }
 
 QGraphicsTextItem *Hud::crearTexto(QGraphicsScene *escena, double x, double y){

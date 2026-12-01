@@ -35,6 +35,7 @@ add_executable(HelicopterRescue WIN32
     Nivel.h Nivel.cpp
     Efecto.h Efecto.cpp
     GestorEfectos.h GestorEfectos.cpp
+    CalculadorAmbiente.h CalculadorAmbiente.cpp
 )
 
 target_link_libraries(HelicopterRescue PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)

@@ -18,10 +18,22 @@ Juego::Juego(QObject *objetoPadre)
     addItem(helicoptero);
 
     connect(&temporizadorJuego, &QTimer::timeout, this, &Juego::actualizarCuadro);
+
+    // El calculador se mueve al hilo secundario y solo habla con Juego por senales
+    calculadorAmbiente = new CalculadorAmbiente();
+    calculadorAmbiente->moveToThread(&hiloAmbiente);
+    connect(&hiloAmbiente, &QThread::started, calculadorAmbiente, &CalculadorAmbiente::iniciar);
+    connect(&hiloAmbiente, &QThread::finished, calculadorAmbiente, &QObject::deleteLater);
+    connect(this, &Juego::configurarAmbiente, calculadorAmbiente, &CalculadorAmbiente::configurar);
+    connect(calculadorAmbiente, &CalculadorAmbiente::vientoCalculado, this, &Juego::recibirViento);
+    hiloAmbiente.start();
 }
 
 // El punto de rescate se creo con new, asi que se libera aqui
 Juego::~Juego(){
+    // Primero se detiene el hilo y se espera a que termine; el calculador se borra con deleteLater
+    hiloAmbiente.quit();
+    hiloAmbiente.wait();
     borrarPuntoRescate();
 }
 
@@ -49,6 +61,13 @@ void Juego::reiniciarPartida(){
     helicoptero->reiniciar(150, 0);
     helicoptero->aterrizar(alturaSuelo);
     fondo.cargar(nivel.getRutaFondo());
+
+    // El hilo recibe el viento del nivel; mientras llega el primer calculo no hay viento
+    emit configurarAmbiente(nivel.getVientoX(), nivel.getVientoY(), nivel.getTurbulencia());
+    vientoActualX = 0;
+    vientoActualY = 0;
+    helicoptero->setViento(0, 0);
+    hud.mostrarViento(0, 0);
 
     estado = JUGANDO;
     vidas = vidasMaximas;
@@ -129,6 +148,18 @@ void Juego::actualizarCuadro(){
     }
 
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
+    hud.mostrarViento(vientoActualX, vientoActualY);
+}
+
+// Slot que recibe el viento calculado en el hilo secundario (se ejecuta en el hilo principal)
+void Juego::recibirViento(double vientoX, double vientoY){
+    vientoActualX = vientoX;
+    vientoActualY = vientoY;
+    if(estado == JUGANDO){
+        helicoptero->setViento(vientoX, vientoY);
+    } else {
+        helicoptero->setViento(0, 0);
+    }
 }
 
 // El techo es la franja del HUD. El suelo es la calle, o el helipad si esta encima de el
@@ -334,6 +365,7 @@ double Juego::centroHelicopteroY() const{
 void Juego::perder(const QString &causa){
     estado = PERDIDO;
     soltarTeclas();
+    hud.mostrarViento(0, 0);
     hud.ocultarNivel();
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
     hud.mostrarMensaje(":/ui/banner_game_over_00.png",
@@ -343,6 +375,7 @@ void Juego::perder(const QString &causa){
 void Juego::ganar(){
     estado = GANADO;
     soltarTeclas();
+    hud.mostrarViento(0, 0);
     hud.ocultarNivel();
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
 
