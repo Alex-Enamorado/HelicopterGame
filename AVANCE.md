@@ -56,6 +56,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Manual de usuario en Word (`Documentos/Manual_de_Usuario.docx`)
 - [x] Manual técnico en Word (`Documentos/Manual_Tecnico.docx`)
 - [x] Documento de fuentes de investigación en Word (`Documentos/Fuentes_de_Investigacion.docx`)
+- [x] README, manuales, informe y presentación actualizados con los botones nuevos del menú
 
 ## Datos por completar a mano
 

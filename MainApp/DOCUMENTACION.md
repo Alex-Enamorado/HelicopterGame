@@ -18,7 +18,7 @@ y los sonidos (`../Recursos/Sonidos`) se declaran en `recursos.qrc` y quedan den
 |---|---|
 | `MainApp.cpp` | `main()`: crea la aplicación y la `VentanaPrincipal` |
 | `VentanaPrincipal` | `QStackedWidget` de 1024×600 que cambia entre menú, instrucciones, niveles, récords y juego |
-| `MenuPrincipal` | Nombre del piloto y botones PLAY, CONTINUE, NIVELES, RECORDS, INSTRUCCIONES y EXIT |
+| `MenuPrincipal` | Nombre del piloto y botones PLAY, CONTINUE, LEVELS, RECORDS, INSTRUCTIONS y EXIT (imágenes del pack) |
 | `PantallaInstrucciones` | Controles, objetivo y reglas de cada nivel |
 | `PantallaNiveles` | Selección de niveles; los no ganados aparecen bloqueados |
 | `PantallaRecords` | Top 10, mejores tiempos y buscador de pilotos |
@@ -101,7 +101,7 @@ En `%APPDATA%\HelicopterRescue`: `records.txt` (nombre;puntaje;nivel), `tiempos.
 
 | Prueba | Resultado |
 |---|---|
-| Menú, nombre del piloto, NIVELES, RECORDS, INSTRUCCIONES | Correcto |
+| Menú, nombre del piloto, LEVELS, RECORDS, INSTRUCTIONS | Correcto |
 | Nivel 1 completo con piloto automático (5 civiles en 25 s) | Correcto |
 | Nivel 2: viento, combustible, repostaje (un evento por visita), misiles | Correcto |
 | Nivel 3: turbulencias, artillería, helicóptero enemigo, tolerancia cero | Correcto |

@@ -73,8 +73,8 @@ medio de `MainApp/recursos.qrc` y quedan incrustados dentro del ejecutable.
 
 ## Qué hay implementado
 
-- Menú con nombre del piloto, PLAY, CONTINUE (partida guardada), NIVELES, RECORDS,
-  INSTRUCCIONES y EXIT, todo en una sola ventana (`QStackedWidget`).
+- Menú con nombre del piloto y los botones del pack: PLAY, CONTINUE (partida guardada), LEVELS,
+  RECORDS, INSTRUCTIONS y EXIT, todo en una sola ventana (`QStackedWidget`).
 - Física del helicóptero: gravedad, empuje, inercia, fricción lateral, rotación suave y viento.
 - Fondo que se desplaza (una sola imagen, sin parallax) y obstáculos propios de cada escenario.
 - Obstáculos en un **arreglo dinámico de punteros** (`Obstaculo**`): torres y casas (estáticos),
