@@ -27,7 +27,7 @@ class Juego : public QGraphicsScene{
         explicit Juego(QObject *objetoPadre = nullptr);
         ~Juego();
 
-        void iniciar(int numeroNivel);
+        void iniciar(int numeroNivel, int puntajeInicial = 0);
         void detener();
         void procesarTecla(int codigoTecla, bool estaPresionada);
         void soltarTeclas();
@@ -93,6 +93,8 @@ class Juego : public QGraphicsScene{
         double vientoActualY = 0;
 
         EstadoJuego estado = JUGANDO;
+        int puntaje = 0;              // se acumula de un nivel al siguiente
+        int puntajeInicioNivel = 0;   // al reintentar un nivel se vuelve a este valor
         int vidas = vidasMaximas;
         int rescatados = 0;
         int metaRescatados = 5;

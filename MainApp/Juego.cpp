@@ -41,7 +41,9 @@ Juego::~Juego(){
     borrarPuntoRepostaje();
 }
 
-void Juego::iniciar(int numeroNivel){
+void Juego::iniciar(int numeroNivel, int puntajeInicial){
+    puntaje = puntajeInicial;
+    puntajeInicioNivel = puntajeInicial;
     nivel.cargar(numeroNivel);
     reiniciarPartida();
     relojEntreCuadros.start();
@@ -98,7 +100,7 @@ void Juego::reiniciarPartida(){
     hud.ocultarAlerta();
     hud.mostrarNivel(nivel.getRutaBanner(), nivel.getNombre());
     tiempoBannerNivel = 2.5;
-    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
+    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);
     hud.mostrarCombustible(nivel.getUsaCombustible(), combustible);
 }
 
@@ -173,7 +175,7 @@ void Juego::actualizarCuadro(){
         }
     }
 
-    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
+    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);
     // El radar del hilo secundario recibe donde esta el helicoptero (para la artilleria)
     emit radarActualizado(centroHelicopteroX(), centroHelicopteroY(), helicoptero->getVelocidadX(), helicoptero->getVelocidadY());
 
@@ -386,6 +388,7 @@ void Juego::actualizarRescate(double segundosTranscurridos){
         tiempoAbordaje = 0;
         puntoRescate->subirCivil();
         rescatados++;
+        puntaje += 100;
         efectos.crear(BRILLO, centroHelicopteroX(), helicoptero->y());
         registrarEvento("Civil rescatado");
         if(rescatados >= metaRescatados){
@@ -497,6 +500,7 @@ void Juego::procesarDerribos(){
             double centroY = obstaculo->y() + obstaculo->pixmap().height() / 2.0;
             efectos.crear(EXPLOSION_GRANDE, centroX, centroY);
             if(obstaculo->fueDerribadoPorJugador()){
+                puntaje += obstaculo->getPuntos();
                 registrarEvento(obstaculo->descripcionDerribo());
             }
             gestorObstaculos.destruir(i);
@@ -510,6 +514,7 @@ void Juego::procesarDerribos(){
         double centroY = misil->y() + misil->pixmap().height() / 2.0;
         efectos.crear(EXPLOSION_PEQUENA, centroX, centroY);
         if(misil->fueDerribadoPorJugador()){
+            puntaje += 75;
             registrarEvento("Misil derribado");
         }
         misil->terminar();
@@ -588,18 +593,28 @@ void Juego::perder(const QString &causa){
     hud.mostrarViento(0, 0);
     hud.ocultarAlerta();
     hud.ocultarNivel();
-    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
+    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);
     hud.mostrarMensaje(":/ui/banner_game_over_00.png",
-                       causa + "\n\n" + textoBitacora() + "\n\nENTER: reintentar   ESC: menu");
+                       causa + "\nPuntaje: " + QString::number(puntaje) + "\n\n" + textoBitacora()
+                       + "\n\nENTER: reintentar   ESC: menu");
 }
 
 void Juego::ganar(){
     estado = GANADO;
     soltarTeclas();
+
+    // Bono por terminar: lo que sobro de tiempo, vidas y combustible
+    int bonoTiempo = (int)tiempoRestante * 5;
+    int bonoVidas = vidas * 100;
+    int bonoCombustible = 0;
+    if(nivel.getUsaCombustible()){
+        bonoCombustible = (int)combustible;
+    }
+    puntaje += bonoTiempo + bonoVidas + bonoCombustible;
     hud.mostrarViento(0, 0);
     hud.ocultarAlerta();
     hud.ocultarNivel();
-    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
+    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);
 
     QString siguientePaso = "ENTER: siguiente nivel   ESC: menu";
     if(nivel.esUltimo()){
@@ -607,7 +622,10 @@ void Juego::ganar(){
                         "ENTER: empezar de nuevo   ESC: menu";
     }
     hud.mostrarMensaje(":/ui/banner_mission_complete_00.png",
-                       "Rescataste a los " + QString::number(metaRescatados) + " civiles\n\n"
+                       "Rescataste a los " + QString::number(metaRescatados) + " civiles\n"
+                       + "Bono: tiempo +" + QString::number(bonoTiempo) + "  vidas +" + QString::number(bonoVidas)
+                       + "  combustible +" + QString::number(bonoCombustible) + "\n"
+                       + "Puntaje: " + QString::number(puntaje) + "\n\n"
                        + textoBitacora() + "\n\n" + siguientePaso);
 }
 
@@ -616,11 +634,17 @@ void Juego::ganar(){
 void Juego::continuar(){
     if(estado == GANADO){
         if(nivel.esUltimo()){
+            // Despues del ultimo nivel empieza una partida nueva
             nivel.cargar(1);
+            puntaje = 0;
         } else {
             nivel.cargar(nivel.getNumero() + 1);
         }
+    } else {
+        // Al reintentar se pierde lo que se gano en el intento fallido
+        puntaje = puntajeInicioNivel;
     }
+    puntajeInicioNivel = puntaje;
     reiniciarPartida();
 }
 

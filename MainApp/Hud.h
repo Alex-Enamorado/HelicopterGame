@@ -12,7 +12,7 @@ class Hud{
     public:
         Hud(QGraphicsScene *escena);
 
-        void actualizar(int vidas, int rescatados, int metaRescatados, double segundosRestantes, int numeroNivel);
+        void actualizar(int vidas, int rescatados, int metaRescatados, double segundosRestantes, int numeroNivel, int puntaje);
         void mostrarMensaje(const QString &rutaBanner, const QString &texto);
         void ocultarMensaje();
         void mostrarNivel(const QString &rutaBanner, const QString &nombreNivel);
@@ -33,6 +33,7 @@ class Hud{
         QGraphicsTextItem *textoRescatados;
         QGraphicsTextItem *textoNivel;
         QGraphicsTextItem *textoTiempo;
+        QGraphicsTextItem *textoPuntaje;
         QGraphicsTextItem *textoViento;
         QGraphicsPixmapItem *indicadorCombustible;
         QGraphicsRectItem *barraCombustible;

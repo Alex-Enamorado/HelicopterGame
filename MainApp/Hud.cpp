@@ -25,6 +25,15 @@ Hud::Hud(QGraphicsScene *escena){
     textoNivel = crearTexto(escena, 450, 13);
     textoTiempo = crearTexto(escena, 800, 13);
 
+    // Panel SCORE del pack (sin agrandar) con el numero en su parte oscura
+    QGraphicsPixmapItem *panelPuntaje = escena->addPixmap(cargarSprite(":/ui/hud_score_panel_00.png", 1));
+    panelPuntaje->setPos(285, 14);
+    panelPuntaje->setZValue(10);
+    textoPuntaje = crearTexto(escena, 285 + 44, 14);
+    textoPuntaje->setFont(QFont("Consolas", 13, QFont::Bold));
+    textoPuntaje->setDefaultTextColor(QColor(255, 220, 90));
+    textoPuntaje->setZValue(11);
+
     // Indicador del viento, debajo de la franja; solo se ve en los niveles con viento
     textoViento = crearTexto(escena, 16, 62);
     textoViento->setFont(QFont("Consolas", 13, QFont::Bold));
@@ -73,7 +82,7 @@ Hud::Hud(QGraphicsScene *escena){
     ocultarNivel();
 }
 
-void Hud::actualizar(int vidas, int rescatados, int metaRescatados, double segundosRestantes, int numeroNivel){
+void Hud::actualizar(int vidas, int rescatados, int metaRescatados, double segundosRestantes, int numeroNivel, int puntaje){
     for(int i = 0; i < vidasMaximas; i++){
         if(i < vidas){
             corazones[i]->setPixmap(corazonLleno);
@@ -84,6 +93,7 @@ void Hud::actualizar(int vidas, int rescatados, int metaRescatados, double segun
 
     textoRescatados->setPlainText(QString::number(rescatados) + "/" + QString::number(metaRescatados));
     textoNivel->setPlainText("NIVEL " + QString::number(numeroNivel));
+    textoPuntaje->setPlainText(QString::number(puntaje));
     textoTiempo->setPlainText("TIEMPO " + formatearTiempo(segundosRestantes));
 
     // En los ultimos 20 segundos el tiempo se pinta de rojo

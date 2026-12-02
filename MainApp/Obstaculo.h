@@ -27,6 +27,7 @@ class Obstaculo : public QGraphicsPixmapItem{
         bool fueDerribadoPorJugador() const;
         QString descripcionDerribo() const;
         QString descripcionChoque() const;
+        int getPuntos() const;
 
     private:
         TipoObstaculo tipo;

@@ -156,6 +156,17 @@ bool Obstaculo::fueDerribadoPorJugador() const{
     return derribadoPorJugador;
 }
 
+// Puntos que gana el jugador si lo derriba con una bala
+int Obstaculo::getPuntos() const{
+    if(tipo == HELI_ENEMIGO){
+        return 150;
+    }
+    if(tipo == DRON){
+        return 50;
+    }
+    return 0;
+}
+
 QString Obstaculo::descripcionChoque() const{
     if(tipo == RAFAGA){
         return "Impacto de artilleria";
