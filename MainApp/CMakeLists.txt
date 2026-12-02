@@ -39,6 +39,7 @@ add_executable(HelicopterRescue WIN32
     PuntoRepostaje.h PuntoRepostaje.cpp
     Misil.h Misil.cpp
     ColaMisiles.h ColaMisiles.cpp
+    GestorArchivos.h GestorArchivos.cpp
 )
 
 target_link_libraries(HelicopterRescue PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)

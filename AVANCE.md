@@ -33,7 +33,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Enemigos que disparan: drones y helicópteros enemigos, con sus balas en otra lista enlazada
 - [x] Oleadas de misiles con una cola FIFO (`ColaMisiles` con `NodoMisil`)
 - [x] Puntaje: civiles, drones, helicópteros, misiles y bono al terminar cada nivel
-- [ ] Manejo de archivos: nombre del jugador, puntajes, mejores tiempos y partida guardada
+- [x] Manejo de archivos con `fstream` (`GestorArchivos`): nombre del jugador, top 10 de puntajes (ordenamiento por inserción), mejor tiempo por nivel y partida guardada
 - [ ] Pantalla de selección de niveles y pantalla de récords
 - [x] Pausa con la tecla P (y automática si la ventana pierde el foco)
 - [ ] Sonido y música

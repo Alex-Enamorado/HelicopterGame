@@ -3,15 +3,16 @@
 
 using namespace std;
 
-QPixmap cargarSprite(const QString &ruta, int escala){
+QPixmap cargarSprite(const QString &ruta, double escala){
     QPixmap imagen(ruta);
     // FastTransformation copia cada pixel sin mezclarlo, asi no se ve borroso
-    return imagen.scaled(imagen.width() * escala, imagen.height() * escala,
-                         Qt::IgnoreAspectRatio, Qt::FastTransformation);
+    int ancho = (int)(imagen.width() * escala);
+    int alto = (int)(imagen.height() * escala);
+    return imagen.scaled(ancho, alto, Qt::IgnoreAspectRatio, Qt::FastTransformation);
 }
 
-QPushButton *crearBotonConImagen(const QString &rutaImagen, QWidget *widgetPadre){
-    QPixmap imagenBoton = cargarSprite(rutaImagen);
+QPushButton *crearBotonConImagen(const QString &rutaImagen, QWidget *widgetPadre, double escala){
+    QPixmap imagenBoton = cargarSprite(rutaImagen, escala);
 
     QPushButton *nuevoBoton = new QPushButton(widgetPadre);
     nuevoBoton->setIcon(QIcon(imagenBoton));

@@ -51,6 +51,11 @@ void Juego::iniciar(int numeroNivel, int puntajeInicial){
     temporizadorJuego.start(16);
 }
 
+// El nombre que se escribio en el menu; se usa en los records y en la partida guardada
+void Juego::setJugador(const QString &nombre){
+    nombreJugador = GestorArchivos::limpiarNombre(nombre);
+}
+
 void Juego::detener(){
     temporizadorJuego.stop();
 }
@@ -594,8 +599,15 @@ void Juego::perder(const QString &causa){
     hud.ocultarAlerta();
     hud.ocultarNivel();
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);
+
+    // El puntaje de esta partida se guarda en records.txt
+    int puesto = archivos.guardarRecord(nombreJugador, puntaje, nivel.getNumero());
+    QString textoPuntaje = "Puntaje: " + QString::number(puntaje);
+    if(puesto > 0){
+        textoPuntaje += "  (puesto " + QString::number(puesto) + " en records)";
+    }
     hud.mostrarMensaje(":/ui/banner_game_over_00.png",
-                       causa + "\nPuntaje: " + QString::number(puntaje) + "\n\n" + textoBitacora()
+                       causa + "\n" + textoPuntaje + "\n\n" + textoBitacora()
                        + "\n\nENTER: reintentar   ESC: menu");
 }
 
@@ -616,16 +628,32 @@ void Juego::ganar(){
     hud.ocultarNivel();
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);
 
+    // Archivos: mejor tiempo del nivel y, segun el caso, partida guardada o record final
+    double tiempoUsado = tiempoLimite - tiempoRestante;
+    QString textoTiempo = "";
+    if(archivos.registrarTiempo(nivel.getNumero(), nombreJugador, tiempoUsado)){
+        textoTiempo = "Nuevo mejor tiempo del nivel\n";
+    }
+
     QString siguientePaso = "ENTER: siguiente nivel   ESC: menu";
     if(nivel.esUltimo()){
-        siguientePaso = "Completaste los " + QString::number(cantidadNiveles) + " niveles!\n"
-                        "ENTER: empezar de nuevo   ESC: menu";
+        int puesto = archivos.guardarRecord(nombreJugador, puntaje, nivel.getNumero());
+        archivos.borrarPartida();
+        siguientePaso = "Completaste los " + QString::number(cantidadNiveles) + " niveles!";
+        if(puesto > 0){
+            siguientePaso += "  Puesto " + QString::number(puesto) + " en records";
+        }
+        siguientePaso += "\nENTER: empezar de nuevo   ESC: menu";
+    } else {
+        // Se guarda la partida en el nivel que sigue, para poder continuarla desde el menu
+        archivos.guardarPartida(nombreJugador, nivel.getNumero() + 1, puntaje);
+        archivos.desbloquearNivel(nivel.getNumero() + 1);
     }
     hud.mostrarMensaje(":/ui/banner_mission_complete_00.png",
-                       "Rescataste a los " + QString::number(metaRescatados) + " civiles\n"
-                       + "Bono: tiempo +" + QString::number(bonoTiempo) + "  vidas +" + QString::number(bonoVidas)
-                       + "  combustible +" + QString::number(bonoCombustible) + "\n"
-                       + "Puntaje: " + QString::number(puntaje) + "\n\n"
+                       "Rescataste a los " + QString::number(metaRescatados) + " civiles en "
+                       + Hud::formatearTiempo(tiempoUsado) + "\n" + textoTiempo
+                       + "Bono +" + QString::number(bonoTiempo + bonoVidas + bonoCombustible)
+                       + "   Puntaje: " + QString::number(puntaje) + "\n\n"
                        + textoBitacora() + "\n\n" + siguientePaso);
 }
 

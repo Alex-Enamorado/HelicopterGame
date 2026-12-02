@@ -3,12 +3,16 @@
 #include <QWidget>
 #include <QPixmap>
 #include <QColor>
+#include <QLineEdit>
 
 class MenuPrincipal : public QWidget{
     Q_OBJECT
 
     public:
         explicit MenuPrincipal(QWidget *widgetPadre = nullptr);
+
+        QString getNombreJugador() const;
+        void setNombreJugador(const QString &nombre);
 
     signals:
         void jugar();
@@ -21,6 +25,7 @@ class MenuPrincipal : public QWidget{
     private:
         QPixmap imagenFondo;
         QColor colorCielo;
+        QLineEdit *campoNombre;
 };
 
 #endif

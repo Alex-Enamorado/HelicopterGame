@@ -16,6 +16,7 @@
 #include "PilaEventos.h"
 #include "Nivel.h"
 #include "CalculadorAmbiente.h"
+#include "GestorArchivos.h"
 
 enum EstadoJuego { JUGANDO, GANADO, PERDIDO, PAUSADO };
 
@@ -32,6 +33,7 @@ class Juego : public QGraphicsScene{
         void procesarTecla(int codigoTecla, bool estaPresionada);
         void soltarTeclas();
         void pausar();
+        void setJugador(const QString &nombre);
 
     signals:
         void salirAlMenu();
@@ -95,6 +97,8 @@ class Juego : public QGraphicsScene{
         EstadoJuego estado = JUGANDO;
         int puntaje = 0;              // se acumula de un nivel al siguiente
         int puntajeInicioNivel = 0;   // al reintentar un nivel se vuelve a este valor
+        QString nombreJugador = "PILOTO";
+        GestorArchivos archivos;
         int vidas = vidasMaximas;
         int rescatados = 0;
         int metaRescatados = 5;

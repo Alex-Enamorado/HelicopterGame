@@ -18,6 +18,9 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     setFixedSize(1024, 600);
     setWindowTitle("Helicopter Rescue");
 
+    // El menu aparece con el ultimo nombre que se uso (jugador.txt)
+    menuPrincipal->setNombreJugador(archivos.leerUltimoJugador());
+
     connect(menuPrincipal, &MenuPrincipal::jugar, this, &VentanaPrincipal::iniciarJuego);
     connect(menuPrincipal, &MenuPrincipal::instrucciones, this, &VentanaPrincipal::mostrarInstrucciones);
     connect(menuPrincipal, &MenuPrincipal::salir, this, &VentanaPrincipal::close);
@@ -34,7 +37,16 @@ void VentanaPrincipal::mostrarInstrucciones(){
     setCurrentWidget(pantallaInstrucciones);
 }
 
+// Toma el nombre del menu, lo limpia, lo guarda y se lo pasa al juego
+void VentanaPrincipal::prepararJugador(){
+    QString nombre = GestorArchivos::limpiarNombre(menuPrincipal->getNombreJugador());
+    menuPrincipal->setNombreJugador(nombre);
+    archivos.guardarUltimoJugador(nombre);
+    juego->setJugador(nombre);
+}
+
 void VentanaPrincipal::iniciarJuego(){
+    prepararJugador();
     setCurrentWidget(vistaJuego);
     vistaJuego->setFocus();
     juego->iniciar(1);

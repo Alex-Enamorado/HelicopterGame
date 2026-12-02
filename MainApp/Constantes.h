@@ -10,6 +10,7 @@ const double limiteCamara = 380;  // si el helicoptero pasa de aqui, se mueve el
 
 const int cantidadNiveles = 3;
 const int vidasMaximas = 3;
+const int maximoRecords = 10;   // renglones de la tabla de records
 const double velocidadAterrizajeSegura = 300;  // px/s; si toca el suelo mas rapido se dana
 
 #endif

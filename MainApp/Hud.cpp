@@ -61,12 +61,12 @@ Hud::Hud(QGraphicsScene *escena){
     textoAlerta->hide();
 
     // Panel del mensaje de fin de mision, escondido al inicio
-    panelMensaje = escena->addRect(212, 100, 600, 420, QPen(QColor(240, 192, 48), 6), QBrush(QColor(16, 24, 56, 230)));
+    panelMensaje = escena->addRect(212, 80, 600, 480, QPen(QColor(240, 192, 48), 6), QBrush(QColor(16, 24, 56, 230)));
     panelMensaje->setZValue(20);
     bannerMensaje = escena->addPixmap(QPixmap());
     bannerMensaje->setZValue(21);
-    textoMensaje = crearTexto(escena, 232, 210);
-    textoMensaje->setFont(QFont("Consolas", 14, QFont::Bold));
+    textoMensaje = crearTexto(escena, 232, 185);
+    textoMensaje->setFont(QFont("Consolas", 13, QFont::Bold));
     textoMensaje->setTextWidth(560);
     textoMensaje->document()->setDefaultTextOption(QTextOption(Qt::AlignHCenter));
     textoMensaje->setZValue(21);
@@ -107,7 +107,7 @@ void Hud::actualizar(int vidas, int rescatados, int metaRescatados, double segun
 void Hud::mostrarMensaje(const QString &rutaBanner, const QString &texto){
     QPixmap imagenBanner = cargarSprite(rutaBanner);
     bannerMensaje->setPixmap(imagenBanner);
-    bannerMensaje->setPos(512 - imagenBanner.width() / 2, 115);
+    bannerMensaje->setPos(512 - imagenBanner.width() / 2, 95);
     textoMensaje->setPlainText(texto);
 
     panelMensaje->show();
