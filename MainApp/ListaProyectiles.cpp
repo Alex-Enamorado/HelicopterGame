@@ -58,6 +58,23 @@ int ListaProyectiles::revisarImpactos(GestorObstaculos &gestorObstaculos){
     return derribados;
 }
 
+// Las balas del jugador tambien derriban misiles; la bala que pega desaparece
+int ListaProyectiles::revisarImpactosMisiles(ColaMisiles &misiles){
+    int derribados = 0;
+    NodoProyectil *anterior = nullptr;
+    NodoProyectil *actual = cabeza;
+    while(actual != nullptr){
+        if(misiles.recibirDisparo(actual->proyectil)){
+            derribados++;
+            actual = eliminarNodo(anterior, actual);
+        } else {
+            anterior = actual;
+            actual = actual->siguiente;
+        }
+    }
+    return derribados;
+}
+
 // Busca la primera bala que toca al objetivo (por ejemplo el helicoptero), la borra y avisa
 bool ListaProyectiles::revisarImpactoCon(QGraphicsItem *objetivo){
     NodoProyectil *anterior = nullptr;

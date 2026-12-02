@@ -2,6 +2,7 @@
 #define LISTAPROYECTILES_H
 #include "Proyectil.h"
 #include "GestorObstaculos.h"
+#include "ColaMisiles.h"
 
 // Nodo de la lista: guarda una bala y apunta a la siguiente
 struct NodoProyectil{
@@ -19,6 +20,7 @@ class ListaProyectiles{
         void actualizar(double segundosTranscurridos, double avance);
         int revisarImpactos(GestorObstaculos &gestorObstaculos);
         bool revisarImpactoCon(QGraphicsItem *objetivo);
+        int revisarImpactosMisiles(ColaMisiles &misiles);
         void vaciar();
         int getCantidad() const;
 

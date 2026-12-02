@@ -23,6 +23,8 @@ class Nivel{
         bool getUsaCombustible() const;
         int getProbabilidadHeli() const;
         double getIntervaloDisparoEnemigo() const;
+        int getMisilesPorOleada() const;
+        double getIntervaloOleada() const;
 
     private:
         int numero = 1;
@@ -40,6 +42,8 @@ class Nivel{
         bool usaCombustible = false;   // en los niveles 2 y 3 hay que repostar
         int probabilidadHeli = 0;      // porcentaje de obstaculos que son helicopteros enemigos
         double intervaloDisparoEnemigo = 4;   // segundos entre disparos de cada enemigo
+        int misilesPorOleada = 0;      // 0 = sin misiles
+        double intervaloOleada = 20;   // segundos entre una oleada y la siguiente
 };
 
 #endif

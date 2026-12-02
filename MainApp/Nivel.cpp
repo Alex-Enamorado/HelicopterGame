@@ -27,6 +27,7 @@ void Nivel::cargar(int numeroNivel){
         // Fuego leve: los drones disparan poco
         probabilidadHeli = 0;
         intervaloDisparoEnemigo = 4;
+        misilesPorOleada = 0;
     } else if(numero == 2){
         nombre = "Valle de Conflicto";
         rutaFondo = ":/fondos/map2_jungle.png";
@@ -44,6 +45,9 @@ void Nivel::cargar(int numeroNivel){
         usaCombustible = true;
         probabilidadHeli = 10;
         intervaloDisparoEnemigo = 3;
+        // Oleadas pequenas de misiles
+        misilesPorOleada = 2;
+        intervaloOleada = 20;
     } else {
         nombre = "Base Enemiga bajo Tormenta";
         rutaFondo = ":/fondos/map3_snow.png";
@@ -60,6 +64,9 @@ void Nivel::cargar(int numeroNivel){
         usaCombustible = true;
         probabilidadHeli = 20;
         intervaloDisparoEnemigo = 2.2;
+        // Misiles moviles mas seguidos
+        misilesPorOleada = 3;
+        intervaloOleada = 14;
     }
 }
 
@@ -125,4 +132,12 @@ int Nivel::getProbabilidadHeli() const{
 
 double Nivel::getIntervaloDisparoEnemigo() const{
     return intervaloDisparoEnemigo;
+}
+
+int Nivel::getMisilesPorOleada() const{
+    return misilesPorOleada;
+}
+
+double Nivel::getIntervaloOleada() const{
+    return intervaloOleada;
 }

@@ -37,6 +37,8 @@ add_executable(HelicopterRescue WIN32
     GestorEfectos.h GestorEfectos.cpp
     CalculadorAmbiente.h CalculadorAmbiente.cpp
     PuntoRepostaje.h PuntoRepostaje.cpp
+    Misil.h Misil.cpp
+    ColaMisiles.h ColaMisiles.cpp
 )
 
 target_link_libraries(HelicopterRescue PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)

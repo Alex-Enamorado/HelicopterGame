@@ -31,7 +31,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Reglas especiales del nivel 2: viento constante, combustible limitado y plataformas de repostaje (`PuntoRepostaje`)
 - [ ] Reglas especiales del nivel 3 (turbulencias, artillería, tolerancia cero al aterrizar)
 - [x] Enemigos que disparan: drones y helicópteros enemigos, con sus balas en otra lista enlazada
-- [ ] Oleadas de misiles con una cola (`NodoMisil`)
+- [x] Oleadas de misiles con una cola FIFO (`ColaMisiles` con `NodoMisil`)
 - [ ] Manejo de archivos: nombre del jugador, puntajes, mejores tiempos y partida guardada
 - [ ] Pantalla de selección de niveles y pantalla de récords
 - [x] Pausa con la tecla P (y automática si la ventana pierde el foco)

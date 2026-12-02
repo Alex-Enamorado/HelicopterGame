@@ -1,0 +1,76 @@
+#include "Misil.h"
+#include "Constantes.h"
+#include <cmath>
+
+using namespace std;
+
+const double rapidezMisil = 300;            // px/s hacia la izquierda
+const double giroMisil = 260;               // px/s2: que tan rapido corrige su altura
+const double velocidadVerticalMaxima = 160;
+const double pi = 3.14159265358979;
+
+Misil::Misil(double centroX, double centroY){
+    // El sprite mira a la derecha; se refleja para que vuele hacia la izquierda
+    animacion.cargar(":/misiles/missile", 2, 0.06, true, true);
+    setPixmap(animacion.frameActual());
+    setTransformOriginPoint(pixmap().width() / 2.0, pixmap().height() / 2.0);
+    setPos(centroX - pixmap().width() / 2.0, centroY - pixmap().height() / 2.0);
+}
+
+void Misil::actualizar(double segundosTranscurridos, double avance, double objetivoX, double objetivoY){
+    if(estado != VOLANDO){
+        return;
+    }
+
+    // Mientras el helicoptero esta delante, el misil acelera hacia su altura
+    double centroY = y() + pixmap().height() / 2.0;
+    if(x() > objetivoX){
+        if(objetivoY > centroY){
+            velocidadY += giroMisil * segundosTranscurridos;
+        } else {
+            velocidadY -= giroMisil * segundosTranscurridos;
+        }
+    }
+    if(velocidadY > velocidadVerticalMaxima){
+        velocidadY = velocidadVerticalMaxima;
+    }
+    if(velocidadY < -velocidadVerticalMaxima){
+        velocidadY = -velocidadVerticalMaxima;
+    }
+
+    setPos(x() - rapidezMisil * segundosTranscurridos - avance, y() + velocidadY * segundosTranscurridos);
+    // Se inclina hacia donde va; el angulo es negativo porque la imagen mira a la izquierda
+    setRotation(-atan2(velocidadY, rapidezMisil) * 180.0 / pi);
+
+    // Si baja hasta el suelo, explota ahi
+    if(y() + pixmap().height() > alturaSuelo){
+        derribar(false);
+    }
+
+    animacion.actualizar(segundosTranscurridos);
+    setPixmap(animacion.frameActual());
+}
+
+bool Misil::salioDePantalla() const{
+    return x() + pixmap().width() < 0;
+}
+
+// Queda marcado para que Juego haga la explosion
+void Misil::derribar(bool porJugador){
+    estado = DERRIBADO;
+    derribadoPorJugador = porJugador;
+}
+
+// Ya exploto o se fue: se esconde y espera a salir por el frente de la cola
+void Misil::terminar(){
+    estado = TERMINADO;
+    hide();
+}
+
+EstadoMisil Misil::getEstado() const{
+    return estado;
+}
+
+bool Misil::fueDerribadoPorJugador() const{
+    return derribadoPorJugador;
+}

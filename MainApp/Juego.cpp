@@ -57,6 +57,7 @@ void Juego::reiniciarPartida(){
     efectos.vaciar();
     proyectiles.vaciar();
     balasEnemigas.vaciar();
+    misiles.vaciar();
     bitacora.vaciar();
     borrarPuntoRescate();
     borrarPuntoRepostaje();
@@ -87,6 +88,9 @@ void Juego::reiniciarPartida(){
     combustible = 100;
     repostando = false;
     tocaRepostaje = false;
+    tiempoParaOleada = nivel.getIntervaloOleada();
+    misilesPorLanzar = 0;
+    tiempoEntreMisiles = 0;
 
     hud.ocultarMensaje();
     hud.ocultarAlerta();
@@ -134,7 +138,9 @@ void Juego::actualizarCuadro(){
     efectos.actualizar(segundosTranscurridos, avance);
     proyectiles.actualizar(segundosTranscurridos, avance);
     balasEnemigas.actualizar(segundosTranscurridos, avance);
+    actualizarMisiles(segundosTranscurridos, avance);
     proyectiles.revisarImpactos(gestorObstaculos);
+    proyectiles.revisarImpactosMisiles(misiles);
     procesarDerribos();
     tiempoDesdeDisparo += segundosTranscurridos;
     if(puntoRescate != nullptr){
@@ -166,7 +172,10 @@ void Juego::actualizarCuadro(){
     }
 
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
-    hud.mostrarViento(vientoActualX, vientoActualY);
+    // Si se perdio o se gano en este cuadro, el indicador de viento ya no se muestra
+    if(estado == JUGANDO){
+        hud.mostrarViento(vientoActualX, vientoActualY);
+    }
     hud.mostrarCombustible(nivel.getUsaCombustible(), combustible);
     hud.actualizarAlerta(segundosTranscurridos);
 }
@@ -281,6 +290,14 @@ void Juego::revisarColisiones(){
             recibirDanio("Choque con un obstaculo");
             return;
         }
+    }
+
+    // Un misil que toca al helicoptero explota y quita una vida
+    Misil *misilQueToca = misiles.buscarImpacto(helicoptero);
+    if(misilQueToca != nullptr){
+        misilQueToca->derribar(false);
+        recibirDanio("Impacto de misil");
+        return;
     }
 
     // La bala enemiga que toca al helicoptero se borra de su lista y quita una vida
@@ -452,6 +469,58 @@ void Juego::procesarDerribos(){
             gestorObstaculos.destruir(i);
         }
     }
+
+    // Los misiles que explotaron (por una bala, contra el helicoptero o contra el suelo)
+    Misil *misil = misiles.buscarDerribado();
+    while(misil != nullptr){
+        double centroX = misil->x() + misil->pixmap().width() / 2.0;
+        double centroY = misil->y() + misil->pixmap().height() / 2.0;
+        efectos.crear(EXPLOSION_PEQUENA, centroX, centroY);
+        if(misil->fueDerribadoPorJugador()){
+            registrarEvento("Misil derribado");
+        }
+        misil->terminar();
+        misil = misiles.buscarDerribado();
+    }
+}
+
+// Oleadas: cada cierto tiempo hay un aviso y se lanzan varios misiles, uno detras de otro
+void Juego::actualizarMisiles(double segundosTranscurridos, double avance){
+    if(nivel.getMisilesPorOleada() > 0){
+        tiempoParaOleada -= segundosTranscurridos;
+        if(tiempoParaOleada <= 0){
+            tiempoParaOleada = nivel.getIntervaloOleada();
+            misilesPorLanzar = nivel.getMisilesPorOleada();
+            tiempoEntreMisiles = 1.0;   // un segundo de aviso antes del primero
+            hud.mostrarAlerta("ALERTA: MISILES", 2);
+        }
+    }
+
+    if(misilesPorLanzar > 0){
+        tiempoEntreMisiles -= segundosTranscurridos;
+        if(tiempoEntreMisiles <= 0){
+            lanzarMisil();
+            misilesPorLanzar--;
+            tiempoEntreMisiles = 0.7;
+        }
+    }
+
+    misiles.actualizar(segundosTranscurridos, avance, centroHelicopteroX(), centroHelicopteroY());
+}
+
+// El misil sale por la derecha, cerca de la altura a la que va el helicoptero
+void Juego::lanzarMisil(){
+    double alturaY = centroHelicopteroY() + QRandomGenerator::global()->bounded(-70, 71);
+    if(alturaY < altoHud + 20){
+        alturaY = altoHud + 20;
+    }
+    if(alturaY > alturaSuelo - 40){
+        alturaY = alturaSuelo - 40;
+    }
+    Misil *misil = new Misil(anchoEscena + 20, alturaY);
+    misil->setZValue(2);
+    addItem(misil);
+    misiles.encolar(misil);
 }
 
 // Mientras esta danado sale humo seguido; con una sola vida, de vez en cuando

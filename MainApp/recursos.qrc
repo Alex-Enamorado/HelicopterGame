@@ -102,4 +102,8 @@
         <file alias="sparkle_collect_02.png">../Recursos/HelicopterRescue/effects/sparkle_collect_02.png</file>
         <file alias="sparkle_collect_03.png">../Recursos/HelicopterRescue/effects/sparkle_collect_03.png</file>
     </qresource>
+    <qresource prefix="/misiles">
+        <file alias="missile_00.png">../Recursos/HelicopterRescue/enemies/missile_00.png</file>
+        <file alias="missile_01.png">../Recursos/HelicopterRescue/enemies/missile_01.png</file>
+    </qresource>
 </RCC>

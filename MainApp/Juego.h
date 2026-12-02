@@ -50,6 +50,8 @@ class Juego : public QGraphicsScene{
         void procesarDerribos();
         void dispararEnemigos(double segundosTranscurridos);
         void crearBalaEnemiga(Obstaculo *tirador);
+        void actualizarMisiles(double segundosTranscurridos, double avance);
+        void lanzarMisil();
         void soltarHumo(double segundosTranscurridos);
         double centroHelicopteroX() const;
         double centroHelicopteroY() const;
@@ -72,6 +74,7 @@ class Juego : public QGraphicsScene{
         GestorEfectos efectos;
         ListaProyectiles proyectiles;
         ListaProyectiles balasEnemigas;
+        ColaMisiles misiles;
         PilaEventos bitacora;
         Hud hud;
         Helicoptero *helicoptero;
@@ -105,6 +108,10 @@ class Juego : public QGraphicsScene{
         double combustible = 100;     // porcentaje; solo se usa en los niveles 2 y 3
         bool repostando = false;
         bool tocaRepostaje = false;   // para alternar rescate y repostaje
+
+        double tiempoParaOleada = 20;
+        int misilesPorLanzar = 0;
+        double tiempoEntreMisiles = 0;
 
         bool teclaEspacioPresionada = false;
         bool teclaFlechaArribaPresionada = false;
