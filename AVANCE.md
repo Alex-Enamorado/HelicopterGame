@@ -39,7 +39,8 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Sonido y música (`Sonidos` con QSoundEffect y QMediaPlayer; los WAV los genera `Herramientas/generar_sonidos.js`); M y N los apagan
 - [x] Efectos (explosiones, humo, polvo al aterrizar y brillo al rescatar) en un arreglo dinámico de punteros (`Efecto**`)
 - [x] Obstáculos propios de cada escenario (ciudad, selva y nieve)
-- [ ] Ejecutable con `windeployqt`, instalador y publicación (GitHub Releases o itch.io)
+- [x] Versión portable para Windows con `windeployqt` (`Herramientas/empaquetar.ps1` arma el .zip; se eligió .zip en lugar de instalador)
+- [ ] Publicación en GitHub Releases
 - [ ] Presentación para la defensa
 
 ## Documentos
