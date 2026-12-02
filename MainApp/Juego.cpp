@@ -1,6 +1,7 @@
 #include "Juego.h"
 #include "Constantes.h"
 #include <QRandomGenerator>
+#include <cmath>
 
 using namespace std;
 
@@ -55,6 +56,7 @@ void Juego::reiniciarPartida(){
     gestorObstaculos.vaciar();
     efectos.vaciar();
     proyectiles.vaciar();
+    balasEnemigas.vaciar();
     bitacora.vaciar();
     borrarPuntoRescate();
     borrarPuntoRepostaje();
@@ -128,8 +130,10 @@ void Juego::actualizarCuadro(){
     double avance = moverCamara();
     fondo.desplazar(avance);
     gestorObstaculos.actualizar(segundosTranscurridos, avance);
+    dispararEnemigos(segundosTranscurridos);
     efectos.actualizar(segundosTranscurridos, avance);
     proyectiles.actualizar(segundosTranscurridos, avance);
+    balasEnemigas.actualizar(segundosTranscurridos, avance);
     proyectiles.revisarImpactos(gestorObstaculos);
     procesarDerribos();
     tiempoDesdeDisparo += segundosTranscurridos;
@@ -254,7 +258,7 @@ void Juego::generarElementos(double avance){
         // Se deja espacio libre para que se pueda aterrizar sin chocar
         distanciaParaSiguiente = 700;
     } else {
-        gestorObstaculos.crearObstaculo(nivel.getProbabilidadDron(), nivel.getNumero());
+        gestorObstaculos.crearObstaculo(nivel.getProbabilidadDron(), nivel.getProbabilidadHeli(), nivel.getNumero());
         obstaculosDesdeRescate++;
         distanciaParaSiguiente = QRandomGenerator::global()->bounded(nivel.getSeparacionMinima(),
                                                                      nivel.getSeparacionMaxima());
@@ -278,6 +282,46 @@ void Juego::revisarColisiones(){
             return;
         }
     }
+
+    // La bala enemiga que toca al helicoptero se borra de su lista y quita una vida
+    if(balasEnemigas.revisarImpactoCon(helicoptero)){
+        recibirDanio("Impacto de bala enemiga");
+    }
+}
+
+// Los drones y helicopteros enemigos que ya estan en pantalla, delante del jugador, le disparan
+void Juego::dispararEnemigos(double segundosTranscurridos){
+    double intervalo = nivel.getIntervaloDisparoEnemigo();
+    for(int i = 0; i < gestorObstaculos.getCapacidad(); i++){
+        Obstaculo *obstaculo = gestorObstaculos.getObstaculo(i);
+        if(obstaculo == nullptr || !obstaculo->puedeDisparar() || obstaculo->estaDerribado()){
+            continue;
+        }
+        bool enPantalla = obstaculo->x() + obstaculo->pixmap().width() < anchoEscena;
+        bool estaDelante = obstaculo->x() > helicoptero->x() + helicoptero->pixmap().width();
+        if(enPantalla && estaDelante && obstaculo->listoParaDisparar(segundosTranscurridos, intervalo)){
+            crearBalaEnemiga(obstaculo);
+        }
+    }
+}
+
+// La bala sale del centro del enemigo hacia donde esta el helicoptero en ese momento
+void Juego::crearBalaEnemiga(Obstaculo *tirador){
+    double origenX = tirador->x() + tirador->pixmap().width() / 2.0;
+    double origenY = tirador->y() + tirador->pixmap().height() / 2.0;
+    double distanciaX = centroHelicopteroX() - origenX;
+    double distanciaY = centroHelicopteroY() - origenY;
+    double distancia = sqrt(distanciaX * distanciaX + distanciaY * distanciaY);
+    if(distancia < 1){
+        return;
+    }
+    // Se divide entre la distancia para que la rapidez sea siempre 260 px/s
+    double rapidez = 260;
+    Proyectil *bala = new Proyectil(origenX, origenY, distanciaX / distancia * rapidez,
+                                    distanciaY / distancia * rapidez, true);
+    bala->setZValue(2);
+    addItem(bala);
+    balasEnemigas.insertar(bala);
 }
 
 // Mientras el helicoptero esta aterrizado en el helipad, sube un civil cada 0.8 segundos
@@ -354,7 +398,7 @@ void Juego::disparar(){
 
     double puntaX = helicoptero->x() + helicoptero->pixmap().width() - 16;
     double centroY = helicoptero->y() + helicoptero->pixmap().height() / 2.0 + 8;
-    Proyectil *bala = new Proyectil(puntaX, centroY);
+    Proyectil *bala = new Proyectil(puntaX, centroY, 700, 0, false);
     bala->setZValue(2);
     addItem(bala);
     proyectiles.insertar(bala);
@@ -403,7 +447,7 @@ void Juego::procesarDerribos(){
             double centroY = obstaculo->y() + obstaculo->pixmap().height() / 2.0;
             efectos.crear(EXPLOSION_GRANDE, centroX, centroY);
             if(obstaculo->fueDerribadoPorJugador()){
-                registrarEvento("Dron destruido");
+                registrarEvento(obstaculo->descripcionDerribo());
             }
             gestorObstaculos.destruir(i);
         }

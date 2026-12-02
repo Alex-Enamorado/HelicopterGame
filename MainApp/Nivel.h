@@ -21,6 +21,8 @@ class Nivel{
         double getVientoY() const;
         double getTurbulencia() const;
         bool getUsaCombustible() const;
+        int getProbabilidadHeli() const;
+        double getIntervaloDisparoEnemigo() const;
 
     private:
         int numero = 1;
@@ -36,6 +38,8 @@ class Nivel{
         double vientoY = 0;            // empuje vertical constante, en px/s2 (positivo = hacia abajo)
         double turbulencia = 0;        // fuerza de las rafagas al azar (0 = sin tormenta)
         bool usaCombustible = false;   // en los niveles 2 y 3 hay que repostar
+        int probabilidadHeli = 0;      // porcentaje de obstaculos que son helicopteros enemigos
+        double intervaloDisparoEnemigo = 4;   // segundos entre disparos de cada enemigo
 };
 
 #endif

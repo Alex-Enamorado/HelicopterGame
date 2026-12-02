@@ -58,6 +58,21 @@ int ListaProyectiles::revisarImpactos(GestorObstaculos &gestorObstaculos){
     return derribados;
 }
 
+// Busca la primera bala que toca al objetivo (por ejemplo el helicoptero), la borra y avisa
+bool ListaProyectiles::revisarImpactoCon(QGraphicsItem *objetivo){
+    NodoProyectil *anterior = nullptr;
+    NodoProyectil *actual = cabeza;
+    while(actual != nullptr){
+        if(actual->proyectil->collidesWithItem(objetivo)){
+            eliminarNodo(anterior, actual);
+            return true;
+        }
+        anterior = actual;
+        actual = actual->siguiente;
+    }
+    return false;
+}
+
 void ListaProyectiles::vaciar(){
     while(cabeza != nullptr){
         eliminarNodo(nullptr, cabeza);

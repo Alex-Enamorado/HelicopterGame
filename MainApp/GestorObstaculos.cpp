@@ -20,15 +20,19 @@ GestorObstaculos::~GestorObstaculos(){
 }
 
 // Reserva un obstaculo nuevo con new y lo pone a la derecha, fuera de la pantalla
-void GestorObstaculos::crearObstaculo(int probabilidadDron, int tema){
+void GestorObstaculos::crearObstaculo(int probabilidadDron, int probabilidadHeli, int tema){
     int espacioLibre = buscarEspacioLibre();
     if(espacioLibre == -1){
         return;
     }
 
+    // Un solo sorteo de 0 a 99: primero el porcentaje de drones, despues el de helicopteros
     TipoObstaculo tipo = CASA;
-    if(QRandomGenerator::global()->bounded(100) < probabilidadDron){
+    int sorteo = QRandomGenerator::global()->bounded(100);
+    if(sorteo < probabilidadDron){
         tipo = DRON;
+    } else if(sorteo < probabilidadDron + probabilidadHeli){
+        tipo = HELI_ENEMIGO;
     } else if(QRandomGenerator::global()->bounded(2) == 0){
         tipo = TORRE;
     }

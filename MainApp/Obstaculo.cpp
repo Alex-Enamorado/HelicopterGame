@@ -25,17 +25,30 @@ Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema)
         } else {
             animacion.cargar(":/obstaculos/ruined_house", 1, 1.0);
         }
-    } else {
+    } else if(tipo == DRON){
         animacion.cargar(":/obstaculos/drone_hover", 2, 0.1);
         velocidadX = -60;
-        velocidadY = velocidadDron;
+        rapidezVertical = velocidadDron;
+    } else {
+        animacion.cargar(":/obstaculos/enemy_heli_fly", 4, 0.06);
+        velocidadX = -110;
+        rapidezVertical = 40;
     }
+    velocidadY = rapidezVertical;
     setPixmap(animacion.frameActual());
 
-    // Los estaticos van apoyados en el suelo; el dron aparece a una altura al azar
+    // Los estaticos van apoyados en el suelo; los que vuelan aparecen a una altura al azar
     if(tipo == DRON){
+        limiteArriba = altoHud + 10;
+        limiteAbajo = alturaSuelo - pixmap().height() - 40;
         int alturaInicial = QRandomGenerator::global()->bounded(altoHud + 10, 340);
         setPos(posicionX, alturaInicial);
+    } else if(tipo == HELI_ENEMIGO){
+        // El helicoptero enemigo se mece poco: 30 pixeles arriba y abajo de su altura
+        int alturaBase = QRandomGenerator::global()->bounded(110, 300);
+        limiteArriba = alturaBase - 30;
+        limiteAbajo = alturaBase + 30;
+        setPos(posicionX, alturaBase);
     } else {
         setPos(posicionX, alturaSuelo - pixmap().height());
     }
@@ -45,21 +58,19 @@ void Obstaculo::actualizar(double segundosTranscurridos, double avance){
     // Todo el mundo se corre a la izquierda lo que avanzo el helicoptero
     setX(x() - avance + velocidadX * segundosTranscurridos);
 
-    if(tipo != DRON){
+    if(tipo == TORRE || tipo == CASA){
         return;
     }
 
-    // El dron sube y baja rebotando entre el techo y un poco arriba del suelo
+    // Los que vuelan suben y bajan rebotando entre sus dos limites
     setY(y() + velocidadY * segundosTranscurridos);
-    double limiteArriba = altoHud + 10;
-    double limiteAbajo = alturaSuelo - pixmap().height() - 40;
     if(y() < limiteArriba){
         setY(limiteArriba);
-        velocidadY = velocidadDron;
+        velocidadY = rapidezVertical;
     }
     if(y() > limiteAbajo){
         setY(limiteAbajo);
-        velocidadY = -velocidadDron;
+        velocidadY = -rapidezVertical;
     }
 
     animacion.actualizar(segundosTranscurridos);
@@ -71,7 +82,25 @@ bool Obstaculo::salioDePantalla() const{
 }
 
 bool Obstaculo::esDestructible() const{
-    return tipo == DRON;
+    return tipo == DRON || tipo == HELI_ENEMIGO;
+}
+
+bool Obstaculo::puedeDisparar() const{
+    return tipo == DRON || tipo == HELI_ENEMIGO;
+}
+
+// Cuenta el tiempo hasta el siguiente disparo; el helicoptero enemigo dispara mas seguido
+bool Obstaculo::listoParaDisparar(double segundosTranscurridos, double intervalo){
+    tiempoParaDisparar -= segundosTranscurridos;
+    if(tiempoParaDisparar > 0){
+        return false;
+    }
+    double variacion = 0.8 + QRandomGenerator::global()->generateDouble() * 0.4;
+    tiempoParaDisparar = intervalo * variacion;
+    if(tipo == HELI_ENEMIGO){
+        tiempoParaDisparar = tiempoParaDisparar * 0.6;
+    }
+    return true;
 }
 
 // Solo se marca; Juego hace la explosion y lo libera en procesarDerribos()
@@ -86,4 +115,11 @@ bool Obstaculo::estaDerribado() const{
 
 bool Obstaculo::fueDerribadoPorJugador() const{
     return derribadoPorJugador;
+}
+
+QString Obstaculo::descripcionDerribo() const{
+    if(tipo == HELI_ENEMIGO){
+        return "Helicoptero enemigo derribado";
+    }
+    return "Dron destruido";
 }

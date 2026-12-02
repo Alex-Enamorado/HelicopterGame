@@ -24,6 +24,9 @@ void Nivel::cargar(int numeroNivel){
         vientoY = 0;
         turbulencia = 0;
         usaCombustible = false;
+        // Fuego leve: los drones disparan poco
+        probabilidadHeli = 0;
+        intervaloDisparoEnemigo = 4;
     } else if(numero == 2){
         nombre = "Valle de Conflicto";
         rutaFondo = ":/fondos/map2_jungle.png";
@@ -39,6 +42,8 @@ void Nivel::cargar(int numeroNivel){
         turbulencia = 0;
         // Combustible limitado: hay que aterrizar en las plataformas de repostaje
         usaCombustible = true;
+        probabilidadHeli = 10;
+        intervaloDisparoEnemigo = 3;
     } else {
         nombre = "Base Enemiga bajo Tormenta";
         rutaFondo = ":/fondos/map3_snow.png";
@@ -47,12 +52,14 @@ void Nivel::cargar(int numeroNivel){
         tiempoLimite = 200;
         separacionMinima = 350;
         separacionMaxima = 550;
-        probabilidadDron = 60;
+        probabilidadDron = 45;
         // Tormenta: poco viento de fondo, pero rafagas fuertes que cambian al azar
         vientoX = 30;
         vientoY = 0;
         turbulencia = 450;
         usaCombustible = true;
+        probabilidadHeli = 20;
+        intervaloDisparoEnemigo = 2.2;
     }
 }
 
@@ -110,4 +117,12 @@ double Nivel::getTurbulencia() const{
 
 bool Nivel::getUsaCombustible() const{
     return usaCombustible;
+}
+
+int Nivel::getProbabilidadHeli() const{
+    return probabilidadHeli;
+}
+
+double Nivel::getIntervaloDisparoEnemigo() const{
+    return intervaloDisparoEnemigo;
 }

@@ -9,7 +9,7 @@ struct NodoProyectil{
     NodoProyectil *siguiente;
 };
 
-// Lista enlazada simple con las balas que estan volando
+// Lista enlazada simple con las balas que estan volando (se usa una para el jugador y otra para los enemigos)
 class ListaProyectiles{
     public:
         ListaProyectiles();
@@ -18,6 +18,7 @@ class ListaProyectiles{
         void insertar(Proyectil *proyectil);
         void actualizar(double segundosTranscurridos, double avance);
         int revisarImpactos(GestorObstaculos &gestorObstaculos);
+        bool revisarImpactoCon(QGraphicsItem *objetivo);
         void vaciar();
         int getCantidad() const;
 

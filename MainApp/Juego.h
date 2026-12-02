@@ -48,6 +48,8 @@ class Juego : public QGraphicsScene{
         void generarElementos(double avance);
         void revisarColisiones();
         void procesarDerribos();
+        void dispararEnemigos(double segundosTranscurridos);
+        void crearBalaEnemiga(Obstaculo *tirador);
         void soltarHumo(double segundosTranscurridos);
         double centroHelicopteroX() const;
         double centroHelicopteroY() const;
@@ -69,6 +71,7 @@ class Juego : public QGraphicsScene{
         GestorObstaculos gestorObstaculos;
         GestorEfectos efectos;
         ListaProyectiles proyectiles;
+        ListaProyectiles balasEnemigas;
         PilaEventos bitacora;
         Hud hud;
         Helicoptero *helicoptero;
