@@ -42,7 +42,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Obstáculos propios de cada escenario (ciudad, selva y nieve)
 - [x] Versión portable para Windows con `windeployqt` (`Herramientas/empaquetar.ps1` arma el .zip; se eligió .zip en lugar de instalador)
 - [ ] Publicación en GitHub Releases
-- [ ] Presentación para la defensa
+- [x] Presentación para la defensa (`Documentos/Presentacion_Defensa.pptx`, 15 diapositivas con notas del orador)
 
 ## Documentos
 
