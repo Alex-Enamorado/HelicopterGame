@@ -10,8 +10,8 @@
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 </head>
 <body>
-<h1>Helicopter Rescue - Diagrama de clases (avance)</h1>
-<p>Rombo lleno: la clase contiene y libera al objeto. Rombo vacio: lo usa pero lo libera la escena de Qt. Triangulo: herencia. Los atributos que son punteros se muestran sin el *, salvo Obstaculo**.</p>
+<h1>Helicopter Rescue - Diagrama de clases (version final)</h1>
+<p>Rombo lleno: la clase contiene y libera al objeto. Rombo vacio: lo usa pero lo libera la escena de Qt. Triangulo: herencia. Linea punteada: se comunica por senales entre hilos. Los atributos que son punteros se muestran sin el *, salvo los arreglos dinamicos (**).</p>
 <pre class="mermaid">
 classDiagram
     direction TB
@@ -20,204 +20,229 @@ classDiagram
     class QGraphicsView
     class QGraphicsScene
     class QGraphicsPixmapItem
+    class QObject
 
     class VentanaPrincipal {
         -MenuPrincipal menuPrincipal
-        -PantallaInstrucciones pantallaInstrucciones
+        -PantallaNiveles pantallaNiveles
+        -PantallaRecords pantallaRecords
         -Juego juego
-        -VistaJuego vistaJuego
-        -mostrarMenu()
-        -mostrarInstrucciones()
+        -GestorArchivos archivos
         -iniciarJuego()
+        -continuarPartida()
+        -jugarNivel(int)
+        -empezarPartida(int, int)
     }
     class MenuPrincipal {
-        -QPixmap imagenFondo
+        -QLineEdit campoNombre
         +jugar() signal
-        +instrucciones() signal
-        +salir() signal
+        +continuar() signal
+        +niveles() signal
+        +records() signal
+        +setPuedeContinuar(bool)
     }
     class PantallaInstrucciones {
-        -QPixmap imagenFondo
         +volver() signal
     }
+    class PantallaNiveles {
+        -QPushButton botonesNivel[3]
+        +nivelElegido(int) signal
+        +actualizar()
+    }
+    class PantallaRecords {
+        -QLabel tablaRecords
+        +actualizar()
+        -buscar()
+    }
     class VistaJuego {
-        -Juego juego
         #keyPressEvent(QKeyEvent)
         #keyReleaseEvent(QKeyEvent)
         #focusOutEvent(QFocusEvent)
     }
     class Juego {
         -Nivel nivel
-        -Fondo fondo
         -GestorObstaculos gestorObstaculos
+        -GestorEfectos efectos
         -ListaProyectiles proyectiles
+        -ListaProyectiles balasEnemigas
+        -ColaMisiles misiles
         -PilaEventos bitacora
-        -Hud hud
-        -Helicoptero helicoptero
         -PuntoRescate puntoRescate
-        -QTimer temporizadorJuego
+        -PuntoRepostaje puntoRepostaje
+        -QThread hiloAmbiente
         -EstadoJuego estado
-        -int vidas
-        -int rescatados
-        -double tiempoRestante
-        +iniciar(int numeroNivel)
-        +procesarTecla(int, bool)
-        -actualizarCuadro()
-        -revisarColisiones()
-        -actualizarRescate(double)
-        -disparar()
-        -perder(QString)
-        -ganar()
+        -int puntaje
+        -double combustible
+        +iniciar(int, int)
+        -actualizarCuadro() slot
+        -recibirViento(double, double) slot
+        -recibirDisparoArtilleria(double, double) slot
+        +configurarAmbiente() signal
+        +radarActualizado() signal
+    }
+    class CalculadorAmbiente {
+        -QTimer temporizador
+        -double turbulencia
+        +configurar(double, double, double, bool) slot
+        +actualizarRadar(double, double, double, double) slot
+        +vientoCalculado(double, double) signal
+        +disparoArtilleria(double, double) signal
     }
     class Helicoptero {
         -double velocidadX
         -double velocidadY
-        -double gravedad
-        -double empuje
-        -double tiempoInvulnerable
+        -double vientoX
+        -double vientoY
         -Animacion animacionActual
         +actualizar(double)
-        +aterrizar(double)
-        +recibirGolpe()
-        +destruir()
+        +setViento(double, double)
+        +setSinCombustible(bool)
     }
-    class Animacion {
-        -QPixmap frames x8
-        -int cantidadFrames
-        -int indiceActual
-        +cargar(QString, int, double, bool)
-        +actualizar(double)
-        +frameActual() QPixmap
-    }
-    class Fondo {
-        -QGraphicsPixmapItem primeraParte
-        -QGraphicsPixmapItem segundaParte
-        +cargar(QString)
-        +desplazar(double)
-    }
-    class Hud {
-        -QGraphicsPixmapItem corazones x3
-        -QGraphicsTextItem textoTiempo
-        +actualizar(int, int, int, double, int)
-        +mostrarMensaje(QString, QString)
-        +formatearTiempo(double) QString$
-    }
-    class Nivel {
-        -int numero
-        -int metaCiviles
-        -double tiempoLimite
-        -int probabilidadDron
-        +cargar(int)
-        +esUltimo() bool
+    class Obstaculo {
+        -TipoObstaculo tipo
+        -bool derribado
+        +actualizar(double, double)
+        +listoParaDisparar(double, double)
+        +derribar(bool)
     }
     class GestorObstaculos {
         -Obstaculo** obstaculos
         -int capacidad
-        +crearObstaculo(int)
-        +actualizar(double, double)
+        +crearObstaculo(int, int, int)
+        +crearRafaga(double, double)
         +destruir(int)
-        +vaciar()
     }
-    class Obstaculo {
-        -TipoObstaculo tipo
-        -double velocidadY
-        +actualizar(double, double)
-        +salioDePantalla() bool
-        +esDestructible() bool
-    }
-    class ListaProyectiles {
-        -NodoProyectil cabeza
-        -int cantidad
-        +insertar(Proyectil)
-        +actualizar(double, double)
-        +revisarImpactos(GestorObstaculos) int
-        +vaciar()
-    }
-    class NodoProyectil {
-        &lt;&lt;struct&gt;&gt;
-        +Proyectil proyectil
-        +NodoProyectil siguiente
+    class Efecto
+    class GestorEfectos {
+        -Efecto** efectos
+        +crear(TipoEfecto, double, double)
     }
     class Proyectil {
         -double velocidadX
-        +actualizar(double, double)
-        +salioDePantalla() bool
+        -double velocidadY
     }
-    class PuntoRescate {
-        -QGraphicsPixmapItem helipad
-        -ColaRescate civilesEsperando
-        +estaSobreHelipad(QGraphicsPixmapItem) bool
-        +subirCivil()
+    class ListaProyectiles {
+        -NodoProyectil cabeza
+        +insertar(Proyectil)
+        +revisarImpactos(GestorObstaculos)
+        +revisarImpactosMisiles(ColaMisiles)
     }
+    class Misil {
+        -EstadoMisil estado
+        +derribar(bool)
+        +terminar()
+    }
+    class ColaMisiles {
+        -NodoMisil frente
+        -NodoMisil final
+        +encolar(Misil)
+        +desencolar() Misil
+    }
+    class Civil
     class ColaRescate {
         -NodoRescate frente
         -NodoRescate final
-        -int cantidad
         +encolar(Civil)
         +desencolar() Civil
-        +vaciar()
     }
-    class NodoRescate {
-        &lt;&lt;struct&gt;&gt;
-        +Civil civil
-        +NodoRescate siguiente
+    class PuntoRescate {
+        -ColaRescate civilesEsperando
+        +subirCivil()
     }
-    class Civil {
-        -Animacion animacionSaludar
-        +actualizar(double, double)
+    class PuntoRepostaje {
+        +estaSobrePlataforma(QGraphicsPixmapItem)
     }
     class PilaEventos {
         -NodoEvento tope
-        -int cantidad
         +apilar(QString)
         +desapilar() QString
-        +vaciar()
     }
-    class NodoEvento {
-        &lt;&lt;struct&gt;&gt;
-        +QString descripcion
-        +NodoEvento siguiente
+    class GestorArchivos {
+        +leerRecords(Record[], int) int
+        +guardarRecord(QString, int, int) int
+        +ordenarRecords(Record[], int)$
+        +buscarRecord(Record[], int, QString)$ int
+        +guardarPartida(QString, int, int)
+        +cargarPartida() bool
     }
+    class Record {
+        +QString nombre
+        +int puntaje
+        +int nivel
+    }
+    class Hud {
+        -QGraphicsPixmapItem corazones[3]
+        +actualizar(...)
+        +mostrarCombustible(bool, double)
+        +formatearTiempo(double)$ QString
+    }
+    class Nivel {
+        -int metaCiviles
+        -double vientoX
+        -double turbulencia
+        -bool toleranciaCero
+        +cargar(int)
+    }
+    class Sonidos {
+        -QSoundEffect efectos[8]
+        -QMediaPlayer musica
+        +reproducir(TipoSonido)
+    }
+    class Animacion {
+        -QPixmap frames[8]
+        +cargar(QString, int, double, bool, bool)
+    }
+    class Fondo
 
     QStackedWidget <|-- VentanaPrincipal
     QWidget <|-- MenuPrincipal
     QWidget <|-- PantallaInstrucciones
+    QWidget <|-- PantallaNiveles
+    QWidget <|-- PantallaRecords
     QGraphicsView <|-- VistaJuego
     QGraphicsScene <|-- Juego
+    QObject <|-- CalculadorAmbiente
     QGraphicsPixmapItem <|-- Helicoptero
     QGraphicsPixmapItem <|-- Obstaculo
     QGraphicsPixmapItem <|-- Proyectil
     QGraphicsPixmapItem <|-- Civil
+    QGraphicsPixmapItem <|-- Misil
+    QGraphicsPixmapItem <|-- Efecto
 
     VentanaPrincipal *-- MenuPrincipal
     VentanaPrincipal *-- PantallaInstrucciones
+    VentanaPrincipal *-- PantallaNiveles
+    VentanaPrincipal *-- PantallaRecords
     VentanaPrincipal *-- Juego
     VentanaPrincipal *-- VistaJuego
-    VistaJuego --> Juego : le pasa las teclas
+    VistaJuego --> Juego : teclas
 
     Juego *-- Nivel
     Juego *-- Fondo
     Juego *-- Hud
     Juego *-- GestorObstaculos
+    Juego *-- GestorEfectos
     Juego *-- ListaProyectiles
+    Juego *-- ColaMisiles
     Juego *-- PilaEventos
-    Juego *-- PuntoRescate
+    Juego *-- GestorArchivos
+    Juego *-- Sonidos
     Juego o-- Helicoptero
+    Juego *-- PuntoRescate
+    Juego *-- PuntoRepostaje
+    Juego ..> CalculadorAmbiente : senales entre hilos
 
-    GestorObstaculos "1" *-- "0..12" Obstaculo : arreglo de punteros
-    ListaProyectiles "1" *-- "0..*" NodoProyectil : lista enlazada
-    NodoProyectil --> Proyectil
+    GestorObstaculos *-- Obstaculo
+    GestorEfectos *-- Efecto
+    ListaProyectiles *-- Proyectil : NodoProyectil
+    ColaMisiles *-- Misil : NodoMisil
     PuntoRescate *-- ColaRescate
-    ColaRescate "1" *-- "0..*" NodoRescate : cola FIFO
-    NodoRescate --> Civil
-    PilaEventos "1" *-- "0..*" NodoEvento : pila LIFO
+    ColaRescate *-- Civil : NodoRescate
+    GestorArchivos ..> Record
     Helicoptero *-- Animacion
     Obstaculo *-- Animacion
-    Proyectil *-- Animacion
-    Civil *-- Animacion
+    Misil *-- Animacion
 </pre>
-<script>
-  mermaid.initialize({ startOnLoad: true, theme: 'default', classDiagram: { useMaxWidth: false } });
-</script>
+<script>mermaid.initialize({ startOnLoad: true, theme: "default", classDiagram: { useMaxWidth: false } });</script>
 </body>
 </html>
