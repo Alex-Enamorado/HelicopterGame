@@ -7,6 +7,9 @@
         <file alias="btn_main_menu_00.png">../Recursos/HelicopterRescue/ui/btn_main_menu_00.png</file>
         <file alias="btn_pause_00.png">../Recursos/HelicopterRescue/ui/btn_pause_00.png</file>
         <file alias="btn_continue_00.png">../Recursos/HelicopterRescue/ui/btn_continue_00.png</file>
+        <file alias="btn_levels_00.png">../Recursos/HelicopterRescue/ui/btn_levels_00.png</file>
+        <file alias="btn_records_00.png">../Recursos/HelicopterRescue/ui/btn_records_00.png</file>
+        <file alias="btn_instructions_00.png">../Recursos/HelicopterRescue/ui/btn_instructions_00.png</file>
         <file alias="hud_fuel_gauge_03.png">../Recursos/HelicopterRescue/ui/hud_fuel_gauge_03.png</file>
         <file alias="hud_score_panel_00.png">../Recursos/HelicopterRescue/ui/hud_score_panel_00.png</file>
         <file alias="hud_heart_00.png">../Recursos/HelicopterRescue/ui/hud_heart_00.png</file>

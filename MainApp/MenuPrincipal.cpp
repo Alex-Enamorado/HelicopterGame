@@ -9,31 +9,6 @@
 
 using namespace std;
 
-namespace{
-    // El pack no trae algunos botones, se arman con los mismos colores
-    QPushButton *crearBotonConTexto(const QString &texto, QWidget *widgetPadre){
-        QPushButton *nuevoBoton = new QPushButton(texto, widgetPadre);
-        nuevoBoton->setFixedSize(192, 72);
-        nuevoBoton->setFocusPolicy(Qt::NoFocus);
-        nuevoBoton->setStyleSheet(
-            "QPushButton{"
-            "background-color:#1e3270;"
-            "border:5px solid #f0c030;"
-            "color:#ffffff;"
-            "font-family:Consolas;"
-            "font-size:19px;"
-            "font-weight:bold;"
-            "}"
-            "QPushButton:disabled{"
-            "color:#7080a0;"
-            "border-color:#606878;"
-            "}"
-        );
-        nuevoBoton->setCursor(Qt::PointingHandCursor);
-        return nuevoBoton;
-    }
-}
-
 MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     : QWidget(widgetPadre){
     imagenFondo = cargarSprite(":/fondos/map1_city.png");
@@ -65,9 +40,9 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
 
     QPushButton *botonJugar = crearBotonConImagen(":/ui/btn_play_00.png", this, 1.5);
     botonContinuar = crearBotonConImagen(":/ui/btn_continue_00.png", this, 1.5);
-    QPushButton *botonNiveles = crearBotonConTexto("NIVELES", this);
-    QPushButton *botonRecords = crearBotonConTexto("RECORDS", this);
-    QPushButton *botonInstrucciones = crearBotonConTexto("INSTRUCCIONES", this);
+    QPushButton *botonNiveles = crearBotonConImagen(":/ui/btn_levels_00.png", this, 1.5);
+    QPushButton *botonRecords = crearBotonConImagen(":/ui/btn_records_00.png", this, 1.5);
+    QPushButton *botonInstrucciones = crearBotonConImagen(":/ui/btn_instructions_00.png", this, 1.5);
     QPushButton *botonSalir = crearBotonConImagen(":/ui/btn_exit_00.png", this, 1.5);
 
     connect(botonJugar, &QPushButton::clicked, this, &MenuPrincipal::jugar);
@@ -83,20 +58,26 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     filaNombre->addWidget(campoNombre);
     filaNombre->addStretch(1);
 
-    // Botones en una cuadricula de dos columnas
+    // Los cuatro botones del mismo ancho van en una cuadricula de dos columnas
     QGridLayout *cuadricula = new QGridLayout();
     cuadricula->setSpacing(10);
     cuadricula->addWidget(botonJugar, 0, 0);
     cuadricula->addWidget(botonContinuar, 0, 1);
     cuadricula->addWidget(botonNiveles, 1, 0);
     cuadricula->addWidget(botonRecords, 1, 1);
-    cuadricula->addWidget(botonInstrucciones, 2, 0);
-    cuadricula->addWidget(botonSalir, 2, 1);
 
     QHBoxLayout *filaBotones = new QHBoxLayout();
     filaBotones->addStretch(1);
     filaBotones->addLayout(cuadricula);
     filaBotones->addStretch(1);
+
+    // INSTRUCTIONS es mas ancho que los demas, por eso va en su propia fila junto a EXIT
+    QHBoxLayout *filaFinal = new QHBoxLayout();
+    filaFinal->setSpacing(10);
+    filaFinal->addStretch(1);
+    filaFinal->addWidget(botonInstrucciones);
+    filaFinal->addWidget(botonSalir);
+    filaFinal->addStretch(1);
 
     QVBoxLayout *disposicionVertical = new QVBoxLayout(this);
     disposicionVertical->setContentsMargins(0, 10, 0, 10);
@@ -106,6 +87,8 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     disposicionVertical->addLayout(filaNombre);
     disposicionVertical->addSpacing(6);
     disposicionVertical->addLayout(filaBotones);
+    disposicionVertical->addSpacing(2);
+    disposicionVertical->addLayout(filaFinal);
     disposicionVertical->addStretch(1);
 }
 

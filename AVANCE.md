@@ -40,6 +40,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Sonido y música (`Sonidos` con QSoundEffect y QMediaPlayer; los WAV los genera `Herramientas/generar_sonidos.js`); M y N los apagan
 - [x] Efectos (explosiones, humo, polvo al aterrizar y brillo al rescatar) en un arreglo dinámico de punteros (`Efecto**`)
 - [x] Obstáculos propios de cada escenario (ciudad, selva y nieve)
+- [x] Botones LEVELS, RECORDS e INSTRUCTIONS del pack nuevo en el menú (antes eran botones de texto)
 - [x] Versión portable para Windows con `windeployqt` (`Herramientas/empaquetar.ps1` arma el .zip; se eligió .zip en lugar de instalador)
 - [x] Publicación en GitHub Releases (v1.0 con `HelicopterRescue_Windows.zip`): https://github.com/Alex-Enamorado/HelicopterGame/releases/tag/v1.0
 - [x] Presentación para la defensa (`Documentos/Presentacion_Defensa.pptx`, 15 diapositivas con notas del orador)
