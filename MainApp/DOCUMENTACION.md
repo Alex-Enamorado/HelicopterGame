@@ -1,4 +1,7 @@
-# HELICOPTER RESCUE — Documentación técnica (avance)
+# HELICOPTER RESCUE — Documentación técnica (versión final)
+
+La explicación completa de cada clase está en `Documentos/Manual_Tecnico.docx`. Este archivo es un
+resumen para leer junto al código.
 
 ## Cómo abrirlo en Qt Creator
 
@@ -6,95 +9,102 @@
 2. Elegir el kit *Desktop Qt 6.x MinGW 64-bit* → *Configure Project*.
 3. **Ctrl+R** para compilar y ejecutar.
 
-Probado con Qt 6.12.0 y CMake. Las imágenes se toman de `../Recursos/HelicopterRescue`
-por medio de `recursos.qrc` y quedan dentro del ejecutable.
+Probado con Qt 6.12.0 (módulos Widgets y Multimedia) y CMake. Las imágenes (`../Recursos/HelicopterRescue`)
+y los sonidos (`../Recursos/Sonidos`) se declaran en `recursos.qrc` y quedan dentro del ejecutable.
 
 ## Archivos
 
 | Archivo | Qué hace |
 |---|---|
 | `MainApp.cpp` | `main()`: crea la aplicación y la `VentanaPrincipal` |
-| `VentanaPrincipal` | `QStackedWidget` de 1024×600 que cambia entre menú, instrucciones y juego |
-| `MenuPrincipal` | Logo y botones PLAY, INSTRUCCIONES y EXIT. Emite una señal por botón |
-| `PantallaInstrucciones` | Controles y objetivo del juego; botón MAIN MENU |
+| `VentanaPrincipal` | `QStackedWidget` de 1024×600 que cambia entre menú, instrucciones, niveles, récords y juego |
+| `MenuPrincipal` | Nombre del piloto y botones PLAY, CONTINUE, NIVELES, RECORDS, INSTRUCCIONES y EXIT |
+| `PantallaInstrucciones` | Controles, objetivo y reglas de cada nivel |
+| `PantallaNiveles` | Selección de niveles; los no ganados aparecen bloqueados |
+| `PantallaRecords` | Top 10, mejores tiempos y buscador de pilotos |
 | `VistaJuego` | `QGraphicsView` que muestra la escena y le pasa las teclas al `Juego` |
-| `Juego` | `QGraphicsScene` con el bucle principal (`QTimer`), estados, colisiones, rescate y niveles |
-| `Helicoptero` | Física (gravedad, empuje, inercia, fricción), rotación, animaciones, golpes |
-| `Animacion` | Arreglo fijo de frames (`QPixmap frames[8]`) y cuál mostrar según el tiempo |
+| `Juego` | `QGraphicsScene` con el bucle principal (`QTimer`), estados, reglas y el hilo secundario |
+| `CalculadorAmbiente` | Trabajador del hilo secundario (`QThread`): viento, turbulencias y artillería |
+| `Helicoptero` | Física (gravedad, empuje, inercia, fricción, viento), rotación, animaciones, golpes, combustible |
+| `Animacion` | Arreglo fijo de frames (`QPixmap frames[8]`); puede reflejarlos |
 | `Fondo` | Dos copias de la imagen del nivel que se desplazan juntas |
-| `Obstaculo` | Torre o casa (estáticos) y dron (sube, baja y avanza hacia el jugador) |
-| `GestorObstaculos` | Arreglo dinámico de punteros `Obstaculo**` |
-| `Proyectil` / `ListaProyectiles` | Bala y lista enlazada simple de balas (`NodoProyectil`) |
-| `Civil` / `ColaRescate` / `PuntoRescate` | Civil, cola FIFO de civiles (`NodoRescate`) y helipad |
-| `PilaEventos` | Pila LIFO de la bitácora de eventos (`NodoEvento`) |
-| `Hud` | Vidas, rescatados, nivel, tiempo y mensajes de fin de misión |
-| `Nivel` | Datos de cada uno de los 3 niveles |
-| `Sprites` | `cargarSprite()` (escala ×2 sin suavizar) y `crearBotonConImagen()` |
-| `Constantes.h` | Medidas de la escena, vidas, cantidad de niveles, tolerancia de aterrizaje |
+| `Obstaculo` | Torre o casa (según el escenario), dron, helicóptero enemigo o ráfaga de artillería |
+| `GestorObstaculos` / `GestorEfectos` | Arreglos dinámicos de punteros `Obstaculo**` (12) y `Efecto**` (24) |
+| `Efecto` | Explosión, humo, polvo o brillo que se ve una vez |
+| `Proyectil` / `ListaProyectiles` | Bala del jugador o enemiga y lista enlazada simple (`NodoProyectil`) |
+| `Misil` / `ColaMisiles` | Misil enemigo y cola FIFO de las oleadas (`NodoMisil`) |
+| `Civil` / `ColaRescate` / `PuntoRescate` | Civil, cola FIFO (`NodoRescate`) y helipad |
+| `PuntoRepostaje` | Plataforma con tanques de combustible |
+| `PilaEventos` | Pila LIFO de la bitácora (`NodoEvento`) |
+| `GestorArchivos` | Archivos de texto con `fstream`, ordenamiento por inserción y búsqueda lineal |
+| `Hud` | Vidas, rescatados, puntaje, nivel, combustible, tiempo, viento, avisos y mensajes |
+| `Nivel` | Datos y reglas de cada uno de los 3 niveles |
+| `Sonidos` | Efectos (`QSoundEffect`) y música (`QMediaPlayer`) |
+| `Sprites` | `cargarSprite()` (escala sin suavizar) y `crearBotonConImagen()` |
+| `Constantes.h` | Medidas de la escena, vidas, niveles, récords y tolerancia de aterrizaje |
 
 ## Bucle del juego
 
-`Juego::actualizarCuadro()` se llama cada ~16 ms con un `QTimer`. En cada cuadro:
+`Juego::actualizarCuadro()` se llama cada ~16 ms con un `QTimer` (en pausa el timer está detenido):
 
-1. Calcula `deltaTime` con `QElapsedTimer::nsecsElapsed()` (máximo 0.05 s).
-2. Actualiza el helicóptero y revisa techo, suelo y helipad.
-3. Si se pasó del límite de la cámara (x = 380), el mundo avanza esa distancia:
-   se mueven fondo, obstáculos, balas y punto de rescate.
-4. Genera obstáculos o un punto de rescate según la distancia recorrida.
-5. Revisa colisiones, rescate y cronómetro, y actualiza el HUD.
+1. Calcula el tiempo transcurrido con `QElapsedTimer::nsecsElapsed()` (máximo 0.05 s).
+2. Actualiza el helicóptero y revisa techo, suelo, helipad o plataforma (tolerancia de aterrizaje).
+3. Si la partida terminó, solo terminan las explosiones.
+4. Mueve el mundo (cámara en x = 380): fondo, obstáculos, balas, misiles, puntos de rescate y repostaje.
+5. Disparos enemigos, oleadas de misiles, impactos y `procesarDerribos()` (explosiones, puntos y bitácora).
+6. Genera obstáculos, helipads o plataformas según la distancia recorrida.
+7. Revisa colisiones, rescate, combustible y cronómetro; manda la posición del helicóptero al hilo
+   (radar) y actualiza el HUD.
+
+## Hilo secundario
+
+`CalculadorAmbiente` (QObject) se crea con `new`, se mueve a `hiloAmbiente` (QThread) con `moveToThread`
+y empieza con la señal `started()`; su QTimer de 50 ms se crea dentro del hilo. Recibe los datos del nivel
+y el radar por slots y devuelve `vientoCalculado` y `disparoArtilleria` por señales (conexiones encoladas).
+No comparte variables con el hilo principal. Al destruir `Juego` se llama `quit()` y `wait()`.
 
 ## Física
 
-En Qt el eje Y crece hacia abajo, así que la gravedad es positiva y el empuje se resta:
-
 ```
-aceleracion = gravedad                (900)        sin ESPACIO
-aceleracion = gravedad - empuje       (900 - 1800) con ESPACIO
-aceleracion = gravedad + gravedad                  con FLECHA ABAJO
-
-vy = vy + aceleracion * deltaTime     (limitada a ±450 px/s)
-y  = y  + vy * deltaTime
+aceleracionY = gravedad + vientoY (- empuje con ESPACIO y combustible) (+ gravedad con FLECHA ABAJO)
+vy = vy + aceleracionY * dt          (limitada a ±450 px/s)
+y  = y + vy * dt
+x  = x + (vx + vientoX) * dt         (vientoX = 0 si está apoyado)
+angulo = vy / 25 (máx. 18°), rotacion += (angulo - rotacion) * min(1, 5 * dt)
 ```
 
-* **Movimiento lateral:** con ← o → la `velocidadX` cambia `1500 * deltaTime` por cuadro
-  (máximo ±350 px/s). Al soltar, la `friccion` (1200) la frena hasta 0.
-* **Inclinación:** `anguloObjetivo = vy / 25`, máximo 18°;
-  `rotacion += (anguloObjetivo - rotacion) * min(1, 5 * deltaTime)`.
-* **Aterrizaje:** si toca el suelo o el helipad con `vy > 300 px/s` pierde una vida.
+Aterrizar a más de 300 px/s quita una vida (en el nivel 3, tolerancia cero: destruye el helicóptero).
 
 ## Estructuras de datos (sin contenedores de la biblioteca estándar)
 
 | Estructura | Clase | Uso |
 |---|---|---|
-| Arreglo dinámico de punteros | `GestorObstaculos` (`Obstaculo**`, 12 casillas) | `new` al crear, `delete` y `nullptr` al salir de pantalla |
-| Cola FIFO | `ColaRescate` (`NodoRescate`) | Civiles esperando en el helipad; sube el del frente |
-| Lista enlazada simple | `ListaProyectiles` (`NodoProyectil`) | Balas activas; se borran nodos del medio |
+| Arreglo dinámico de punteros | `GestorObstaculos` (`Obstaculo**`), `GestorEfectos` (`Efecto**`) | `new` al crear, `delete` y `nullptr` al salir o terminar |
+| Cola FIFO | `ColaRescate` (`NodoRescate`), `ColaMisiles` (`NodoMisil`) | Civiles en el helipad; oleadas de misiles (salen solo por el frente) |
+| Lista enlazada simple | `ListaProyectiles` (`NodoProyectil`) | Balas del jugador y balas enemigas |
 | Pila LIFO | `PilaEventos` (`NodoEvento`) | Bitácora; al final se muestran los últimos 5 eventos |
+
+## Archivos de datos
+
+En `%APPDATA%\HelicopterRescue`: `records.txt` (nombre;puntaje;nivel), `tiempos.txt` (nivel;nombre;segundos),
+`partida.txt` (nombre;nivel;puntaje), `progreso.txt` (nivel desbloqueado) y `jugador.txt` (último nombre).
 
 ## Memoria
 
-* Los widgets y la escena tienen un padre en Qt y se borran con él.
-* El helicóptero, el fondo y los textos del HUD los borra la escena al destruirse.
-* Obstáculos, balas, civiles, helipad y nodos se crean con `new` y los libera la clase que los
-  maneja (`delete`). Borrar un `QGraphicsItem` lo saca de la escena automáticamente.
-* Después de cada `delete` el puntero se deja en `nullptr`.
-* `Juego::~Juego()` borra el punto de rescate; los destructores de `GestorObstaculos`,
-  `ListaProyectiles`, `ColaRescate` y `PilaEventos` vacían sus estructuras.
+* Los widgets, la escena y sus items los borra Qt (padre o escena).
+* Obstáculos, efectos, balas, misiles, civiles, helipads, plataformas y nodos se crean con `new` y los
+  libera la clase que los maneja. Borrar un `QGraphicsItem` lo saca de la escena.
+* Después de cada `delete` el puntero queda en `nullptr`.
+* Prueba: 95 s de juego con reintentos, memoria estable entre 55 y 58 MB.
 
-## Pruebas realizadas
+## Pruebas realizadas (versión final)
 
 | Prueba | Resultado |
 |---|---|
-| Menú, instrucciones, EXIT y MAIN MENU | Correcto |
-| Vuelo, techo bajo el HUD y aterrizaje suave | Correcto |
-| El fondo se desplaza al avanzar | Correcto |
-| Aparecen y desaparecen obstáculos | Correcto |
-| Choque con obstáculos: pierde vida, queda invulnerable 1.5 s | Correcto |
-| Aterrizaje brusco: pierde vida | Correcto |
-| 0 vidas: animación de choque y GAME OVER | Correcto |
-| Tiempo en 00:00: GAME OVER "Se acabo el tiempo" | Correcto |
-| Aterrizar en el helipad: suben los civiles en orden (FIFO) | Correcto |
-| Disparo: las balas destruyen drones ("Dron destruido" en la bitácora) | Correcto |
-| Bitácora: los eventos salen del más reciente al más viejo | Correcto |
-| Completar nivel 1 → nivel 2 → nivel 3 → volver al 1 | Correcto |
-| ENTER reintenta, ESC vuelve al menú | Correcto |
+| Menú, nombre del piloto, NIVELES, RECORDS, INSTRUCCIONES | Correcto |
+| Nivel 1 completo con piloto automático (5 civiles en 25 s) | Correcto |
+| Nivel 2: viento, combustible, repostaje (un evento por visita), misiles | Correcto |
+| Nivel 3: turbulencias, artillería, helicóptero enemigo, tolerancia cero | Correcto |
+| Récords con renglones dañados en el archivo | Se ignoran |
+| Pausa (P), música (M), salida con el hilo activo (código 0) | Correcto |
+| Versión portable (.zip) sin Qt en el PATH | Correcto |

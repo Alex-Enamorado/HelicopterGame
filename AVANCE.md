@@ -4,7 +4,8 @@ Proyecto final de Programación 3 (CCC208) · Alex Enamorado y Oscar Canahuati
 
 - **Entrega:** 8 de diciembre (carpeta `Proyecto_Programacion3_C++` con instalador)
 - **Defensa:** a partir del 9 de diciembre
-- **Meta de esta fase:** tener cerca del 60% del juego funcionando y jugable — **terminada**
+- **Fase de avance:** cerca del 60% del juego funcionando y jugable — **terminada**
+- **Fase final:** juego completo y documentado — **terminada**
 
 Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 
@@ -45,13 +46,14 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 
 ## Documentos
 
-- [x] `README.md` con instrucciones de compilación
-- [x] `MainApp/DOCUMENTACION.md` corregido según el código actual
-- [x] Capturas del juego (`Documentos/capturas/`)
-- [x] Informe de avance en Word (`Informe_Avance_Helicopter_Rescue.docx`) y diagramas de lógica (`Documentos/Diagrama_*.png`)
+- [x] `README.md` con instrucciones de compilación, descarga y controles
+- [x] `MainApp/DOCUMENTACION.md` actualizado a la versión final
+- [x] Capturas del juego terminado (`Documentos/capturas/`)
+- [x] Diagrama de clases y diagramas de lógica (`Documentos/Diagrama_*.png`, fuentes en los .html)
+- [x] Informe final en Word (`Documentos/Informe_Final_Helicopter_Rescue.docx`), con el código completo en el anexo
+- [x] Informe de avance en Word (`Informe_Avance_Helicopter_Rescue.docx`), de la fase anterior
 - [x] Manual de usuario en Word (`Documentos/Manual_de_Usuario.docx`)
 - [x] Manual técnico en Word (`Documentos/Manual_Tecnico.docx`)
-- [x] Diagrama de clases (`Documentos/Diagrama_de_Clases.png`)
 - [x] Documento de fuentes de investigación en Word (`Documentos/Fuentes_de_Investigacion.docx`)
 
 ## Datos por completar a mano

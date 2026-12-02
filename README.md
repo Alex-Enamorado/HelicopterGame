@@ -4,15 +4,24 @@ Proyecto final de **Programación 3 (CCC208)** — UNITEC, MSc. Idiáquez G.
 Integrantes: **Alex Enamorado** y **Oscar Canahuati**.
 
 Juego 2D en C++ con Qt (QGraphicsScene / QGraphicsView). El jugador controla el empuje
-de un helicóptero de rescate, esquiva obstáculos, dispara a drones y aterriza en los
-helipads para que suban los civiles antes de que se acabe el tiempo.
+de un helicóptero de rescate, esquiva obstáculos, misiles y artillería, derriba enemigos,
+reposta combustible y aterriza en los helipads para que suban los civiles antes de que se
+acabe el tiempo.
 
-> Estado actual: **avance de aproximadamente 60 %**. La lista de lo hecho y lo que falta
-> está en [`AVANCE.md`](AVANCE.md).
+> Estado: **juego completo**. La lista de lo hecho está en [`AVANCE.md`](AVANCE.md).
 
-## Requisitos
+## Descargar y jugar (Windows)
 
-- Qt 6 con el módulo **Widgets** (probado con **Qt 6.12.0, kit MinGW 64-bit**).
+En la sección **Releases** del repositorio está el archivo `HelicopterRescue_Windows.zip`.
+Se descomprime en cualquier carpeta y se abre `HelicopterRescue.exe`. No necesita instalar
+nada: la carpeta ya trae las DLL de Qt (se preparó con `windeployqt`).
+
+Los récords, los mejores tiempos y la partida guardada se escriben en
+`%APPDATA%\HelicopterRescue\` (archivos de texto).
+
+## Requisitos para compilar
+
+- Qt 6 con los módulos **Widgets** y **Multimedia** (probado con **Qt 6.12.0, kit MinGW 64-bit**).
 - CMake 3.16 o superior (viene con Qt en `C:\Qt\Tools\CMake_64`).
 - Qt Creator (opcional, recomendado).
 
@@ -37,11 +46,17 @@ cmake --build build
 .\build\HelicopterRescue.exe
 ```
 
-Para ejecutar el `.exe` fuera de esa consola hay que copiar las DLL de Qt junto a él, por
-ejemplo con `windeployqt build\HelicopterRescue.exe`.
+### Carpeta para distribuir
 
-Las imágenes se cargan desde `Recursos/HelicopterRescue/` por medio de `MainApp/recursos.qrc`
-y quedan incrustadas dentro del ejecutable.
+`Herramientas/empaquetar.ps1` compila en Release, copia las DLL con `windeployqt` y arma
+`dist/HelicopterRescue_Windows.zip`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File Herramientas\empaquetar.ps1
+```
+
+Las imágenes (`Recursos/HelicopterRescue/`) y los sonidos (`Recursos/Sonidos/`) se cargan por
+medio de `MainApp/recursos.qrc` y quedan incrustados dentro del ejecutable.
 
 ## Controles
 
@@ -51,33 +66,54 @@ y quedan incrustadas dentro del ejecutable.
 | ↓ | Bajar más rápido |
 | ← / → | Moverse hacia atrás / avanzar (al avanzar se desplaza el escenario) |
 | X | Disparar |
+| P | Pausa |
+| M / N | Apagar o prender la música / los efectos de sonido |
 | ENTER | Al terminar: siguiente nivel o reintentar |
 | ESC | Volver al menú |
 
 ## Qué hay implementado
 
-- Menú principal, pantalla de instrucciones y cambio de pantallas en una sola ventana.
-- Física del helicóptero: gravedad, empuje, inercia, fricción lateral y rotación suave.
-- Fondo que se desplaza cuando el helicóptero avanza (una sola imagen, sin parallax).
-- Obstáculos en un **arreglo dinámico de punteros** (`Obstaculo**`): torres y casas (estáticos)
-  y drones (dinámicos). Se crean con `new` al entrar y se liberan con `delete` al salir.
+- Menú con nombre del piloto, PLAY, CONTINUE (partida guardada), NIVELES, RECORDS,
+  INSTRUCCIONES y EXIT, todo en una sola ventana (`QStackedWidget`).
+- Física del helicóptero: gravedad, empuje, inercia, fricción lateral, rotación suave y viento.
+- Fondo que se desplaza (una sola imagen, sin parallax) y obstáculos propios de cada escenario.
+- Obstáculos en un **arreglo dinámico de punteros** (`Obstaculo**`): torres y casas (estáticos),
+  drones y helicópteros enemigos (dinámicos, disparan) y ráfagas de artillería. Se crean con
+  `new` y se liberan con `delete` al salir de la pantalla.
+- Efectos visuales (explosiones, humo, polvo, brillo) en otro arreglo de punteros (`Efecto**`).
 - Colisiones con la forma real de los sprites, 3 vidas e invulnerabilidad después de un golpe.
-- Tolerancia de velocidad al aterrizar (un aterrizaje brusco quita una vida).
-- Rescate: helipad con civiles guardados en una **cola FIFO** (`NodoRescate`).
-- Disparo con una **lista enlazada** de proyectiles (`NodoProyectil`).
+- Tolerancia de velocidad al aterrizar (en el nivel 3, tolerancia cero).
+- Rescate: helipad con civiles en una **cola FIFO** (`NodoRescate`).
+- Disparo con una **lista enlazada** de proyectiles (`NodoProyectil`); las balas enemigas usan otra.
+- Oleadas de misiles en una **cola FIFO** (`NodoMisil`).
 - Bitácora de eventos con una **pila** (`NodoEvento`), mostrada al terminar la misión.
-- HUD con vidas, rescatados, nivel y cronómetro con límite de tiempo.
-- 3 niveles (5, 10 y 15 civiles) con fondo, tiempo y dificultad distintos.
+- **Hilo secundario con `QThread`** (`CalculadorAmbiente`): calcula el viento, las turbulencias
+  y la puntería de la artillería, y se comunica con el juego solo por señales y slots.
+- Combustible con plataformas de repostaje en los niveles 2 y 3.
+- Puntaje, top 10 de récords (ordenamiento por inserción y búsqueda lineal hechos a mano),
+  mejor tiempo por nivel y partida guardada en **archivos de texto con `fstream`**.
+- Pausa (P y automática al perder el foco), sonido y música (`QSoundEffect`, `QMediaPlayer`).
+- 3 niveles (5, 10 y 15 civiles) con escenario, tiempo, viento y enemigos distintos.
+
+## Niveles
+
+| Nivel | Escenario | Civiles | Tiempo | Reglas |
+|---|---|---|---|---|
+| 1 | Zona Urbana Sitiada (ciudad) | 5 | 2:00 | Viento en calma, fuego leve |
+| 2 | Valle de Conflicto (selva) | 10 | 2:50 | Viento constante, combustible y repostaje, misiles |
+| 3 | Base Enemiga bajo Tormenta (nieve) | 15 | 3:20 | Turbulencias, artillería, más misiles, tolerancia cero |
 
 ## Estructura
 
 ```
 HelicopterGame/
-├── MainApp/                 código fuente (.h y .cpp), CMakeLists.txt y recursos.qrc
+├── MainApp/                    código fuente (.h y .cpp), CMakeLists.txt y recursos.qrc
 ├── Recursos/HelicopterRescue/  sprites y fondos de pixel art que usa el juego
-├── Documentos/              manuales, diagrama de clases, fuentes y capturas
-├── Informe_Avance_Helicopter_Rescue.docx
-├── AVANCE.md                lo hecho y lo que falta
+├── Recursos/Sonidos/           efectos y música (.wav generados con Herramientas/generar_sonidos.js)
+├── Herramientas/               scripts: generar sonidos y empaquetar la versión para Windows
+├── Documentos/                 manuales, informe final, presentación, diagramas, fuentes y capturas
+├── Informe_Avance_Helicopter_Rescue.docx   informe de la fase de avance (60 %)
+├── AVANCE.md                   lo hecho, por fase
 └── README.md
 ```
 
@@ -86,21 +122,30 @@ ya no los usa el código.
 
 ## Diagrama de clases
 
+Versión completa: `Documentos/Diagrama_de_Clases.png`.
+
 ```mermaid
 classDiagram
     direction LR
     QStackedWidget <|-- VentanaPrincipal
     QWidget <|-- MenuPrincipal
     QWidget <|-- PantallaInstrucciones
+    QWidget <|-- PantallaNiveles
+    QWidget <|-- PantallaRecords
     QGraphicsView <|-- VistaJuego
     QGraphicsScene <|-- Juego
+    QObject <|-- CalculadorAmbiente
     QGraphicsPixmapItem <|-- Helicoptero
     QGraphicsPixmapItem <|-- Obstaculo
     QGraphicsPixmapItem <|-- Proyectil
     QGraphicsPixmapItem <|-- Civil
+    QGraphicsPixmapItem <|-- Misil
+    QGraphicsPixmapItem <|-- Efecto
 
     VentanaPrincipal *-- MenuPrincipal
     VentanaPrincipal *-- PantallaInstrucciones
+    VentanaPrincipal *-- PantallaNiveles
+    VentanaPrincipal *-- PantallaRecords
     VentanaPrincipal *-- Juego
     VentanaPrincipal *-- VistaJuego
     VistaJuego --> Juego : teclas
@@ -109,31 +154,38 @@ classDiagram
     Juego *-- Fondo
     Juego *-- Hud
     Juego *-- GestorObstaculos
+    Juego *-- GestorEfectos
     Juego *-- ListaProyectiles
+    Juego *-- ColaMisiles
     Juego *-- PilaEventos
+    Juego *-- GestorArchivos
+    Juego *-- Sonidos
     Juego o-- Helicoptero
     Juego *-- PuntoRescate
+    Juego *-- PuntoRepostaje
+    Juego ..> CalculadorAmbiente : señales (QThread)
 
     GestorObstaculos *-- Obstaculo : Obstaculo**
+    GestorEfectos *-- Efecto : Efecto**
     ListaProyectiles *-- NodoProyectil
     NodoProyectil --> Proyectil
+    ColaMisiles *-- NodoMisil
+    NodoMisil --> Misil
     PuntoRescate *-- ColaRescate
     ColaRescate *-- NodoRescate
     NodoRescate --> Civil
     PilaEventos *-- NodoEvento
-    Helicoptero *-- Animacion
-    Obstaculo *-- Animacion
-    Proyectil *-- Animacion
-    Civil *-- Animacion
 ```
 
 ## Documentos
 
 | Documento | Ubicación |
 |---|---|
+| Informe final | `Documentos/Informe_Final_Helicopter_Rescue.docx` |
 | Informe de avance | `Informe_Avance_Helicopter_Rescue.docx` |
 | Manual de usuario | `Documentos/Manual_de_Usuario.docx` |
 | Manual técnico | `Documentos/Manual_Tecnico.docx` |
+| Presentación para la defensa | `Documentos/Presentacion_Defensa.pptx` |
 | Diagrama de clases | `Documentos/Diagrama_de_Clases.png` |
 | Fuentes de investigación | `Documentos/Fuentes_de_Investigacion.docx` |
 | Capturas del juego | `Documentos/capturas/` |
