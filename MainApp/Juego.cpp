@@ -49,6 +49,8 @@ void Juego::iniciar(int numeroNivel, int puntajeInicial){
     relojEntreCuadros.start();
     nanosegundosAnteriores = 0;
     temporizadorJuego.start(16);
+    sonidos.detenerMusica();
+    sonidos.iniciarMusica();
 }
 
 // El nombre que se escribio en el menu; se usa en los records y en la partida guardada
@@ -58,6 +60,7 @@ void Juego::setJugador(const QString &nombre){
 
 void Juego::detener(){
     temporizadorJuego.stop();
+    sonidos.detenerMusica();
 }
 
 // Deja todo como al principio del nivel
@@ -395,6 +398,7 @@ void Juego::actualizarRescate(double segundosTranscurridos){
         rescatados++;
         puntaje += 100;
         efectos.crear(BRILLO, centroHelicopteroX(), helicoptero->y());
+        sonidos.reproducir(SONIDO_RESCATE);
         registrarEvento("Civil rescatado");
         if(rescatados >= metaRescatados){
             ganar();
@@ -423,6 +427,7 @@ void Juego::actualizarCombustible(double segundosTranscurridos){
         if(!repostando){
             repostando = true;
             registrarEvento("Repostaje");
+            sonidos.reproducir(SONIDO_REPOSTAJE);
         }
         combustible += 35 * segundosTranscurridos;
         if(combustible > 100){
@@ -460,6 +465,7 @@ void Juego::disparar(){
     bala->setZValue(2);
     addItem(bala);
     proyectiles.insertar(bala);
+    sonidos.reproducir(SONIDO_DISPARO);
 }
 
 // Guarda el evento en la pila con el tiempo de juego en que ocurrio
@@ -484,6 +490,7 @@ QString Juego::textoBitacora(){
 
 void Juego::recibirDanio(const QString &causa){
     registrarEvento(causa);
+    sonidos.reproducir(SONIDO_GOLPE);
     vidas--;
     if(vidas <= 0){
         vidas = 0;
@@ -504,6 +511,7 @@ void Juego::procesarDerribos(){
             double centroX = obstaculo->x() + obstaculo->pixmap().width() / 2.0;
             double centroY = obstaculo->y() + obstaculo->pixmap().height() / 2.0;
             efectos.crear(EXPLOSION_GRANDE, centroX, centroY);
+            sonidos.reproducir(SONIDO_EXPLOSION);
             if(obstaculo->fueDerribadoPorJugador()){
                 puntaje += obstaculo->getPuntos();
                 registrarEvento(obstaculo->descripcionDerribo());
@@ -518,6 +526,7 @@ void Juego::procesarDerribos(){
         double centroX = misil->x() + misil->pixmap().width() / 2.0;
         double centroY = misil->y() + misil->pixmap().height() / 2.0;
         efectos.crear(EXPLOSION_PEQUENA, centroX, centroY);
+        sonidos.reproducir(SONIDO_EXPLOSION);
         if(misil->fueDerribadoPorJugador()){
             puntaje += 75;
             registrarEvento("Misil derribado");
@@ -536,6 +545,7 @@ void Juego::actualizarMisiles(double segundosTranscurridos, double avance){
             misilesPorLanzar = nivel.getMisilesPorOleada();
             tiempoEntreMisiles = 1.0;   // un segundo de aviso antes del primero
             hud.mostrarAlerta("ALERTA: MISILES", 2);
+            sonidos.reproducir(SONIDO_ALARMA);
         }
     }
 
@@ -594,6 +604,8 @@ double Juego::centroHelicopteroY() const{
 
 void Juego::perder(const QString &causa){
     estado = PERDIDO;
+    sonidos.pausarMusica();
+    sonidos.reproducir(SONIDO_DERROTA);
     soltarTeclas();
     hud.mostrarViento(0, 0);
     hud.ocultarAlerta();
@@ -613,6 +625,8 @@ void Juego::perder(const QString &causa){
 
 void Juego::ganar(){
     estado = GANADO;
+    sonidos.pausarMusica();
+    sonidos.reproducir(SONIDO_VICTORIA);
     soltarTeclas();
 
     // Bono por terminar: lo que sobro de tiempo, vidas y combustible
@@ -674,6 +688,7 @@ void Juego::continuar(){
     }
     puntajeInicioNivel = puntaje;
     reiniciarPartida();
+    sonidos.iniciarMusica();
 }
 
 void Juego::procesarTecla(int codigoTecla, bool estaPresionada){
@@ -683,6 +698,23 @@ void Juego::procesarTecla(int codigoTecla, bool estaPresionada){
     }
     if(codigoTecla == Qt::Key_Return && estaPresionada && (estado == GANADO || estado == PERDIDO)){
         continuar();
+        return;
+    }
+    // M y N apagan o prenden la musica y los efectos en cualquier momento de la partida
+    if(codigoTecla == Qt::Key_M && estaPresionada){
+        if(sonidos.alternarMusica()){
+            hud.mostrarAlerta("MUSICA: SI", 1.2);
+        } else {
+            hud.mostrarAlerta("MUSICA: NO", 1.2);
+        }
+        return;
+    }
+    if(codigoTecla == Qt::Key_N && estaPresionada){
+        if(sonidos.alternarEfectos()){
+            hud.mostrarAlerta("SONIDOS: SI", 1.2);
+        } else {
+            hud.mostrarAlerta("SONIDOS: NO", 1.2);
+        }
         return;
     }
     if(codigoTecla == Qt::Key_P && estaPresionada && (estado == JUGANDO || estado == PAUSADO)){
@@ -733,6 +765,7 @@ void Juego::alternarPausa(){
         estado = PAUSADO;
         soltarTeclas();
         temporizadorJuego.stop();
+        sonidos.pausarMusica();
         hud.ocultarNivel();
         tiempoBannerNivel = 0;
         hud.mostrarMensaje(":/ui/btn_pause_00.png", "Juego en pausa\n\nP: continuar   ESC: menu");
@@ -742,6 +775,7 @@ void Juego::alternarPausa(){
         // Se toma la hora actual para que el tiempo en pausa no cuente como un cuadro
         nanosegundosAnteriores = relojEntreCuadros.nsecsElapsed();
         temporizadorJuego.start(16);
+        sonidos.iniciarMusica();
     }
 }
 

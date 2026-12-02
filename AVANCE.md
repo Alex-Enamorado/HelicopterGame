@@ -36,7 +36,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Manejo de archivos con `fstream` (`GestorArchivos`): nombre del jugador, top 10 de puntajes (ordenamiento por inserción), mejor tiempo por nivel y partida guardada
 - [x] Pantalla de selección de niveles (con niveles bloqueados), pantalla de récords con buscador y botón CONTINUE
 - [x] Pausa con la tecla P (y automática si la ventana pierde el foco)
-- [ ] Sonido y música
+- [x] Sonido y música (`Sonidos` con QSoundEffect y QMediaPlayer; los WAV los genera `Herramientas/generar_sonidos.js`); M y N los apagan
 - [x] Efectos (explosiones, humo, polvo al aterrizar y brillo al rescatar) en un arreglo dinámico de punteros (`Efecto**`)
 - [x] Obstáculos propios de cada escenario (ciudad, selva y nieve)
 - [ ] Ejecutable con `windeployqt`, instalador y publicación (GitHub Releases o itch.io)

@@ -17,6 +17,7 @@
 #include "Nivel.h"
 #include "CalculadorAmbiente.h"
 #include "GestorArchivos.h"
+#include "Sonidos.h"
 
 enum EstadoJuego { JUGANDO, GANADO, PERDIDO, PAUSADO };
 
@@ -99,6 +100,7 @@ class Juego : public QGraphicsScene{
         int puntajeInicioNivel = 0;   // al reintentar un nivel se vuelve a este valor
         QString nombreJugador = "PILOTO";
         GestorArchivos archivos;
+        Sonidos sonidos;
         int vidas = vidasMaximas;
         int rescatados = 0;
         int metaRescatados = 5;
