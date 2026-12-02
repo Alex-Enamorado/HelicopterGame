@@ -40,6 +40,8 @@ add_executable(HelicopterRescue WIN32
     Misil.h Misil.cpp
     ColaMisiles.h ColaMisiles.cpp
     GestorArchivos.h GestorArchivos.cpp
+    PantallaNiveles.h PantallaNiveles.cpp
+    PantallaRecords.h PantallaRecords.cpp
 )
 
 target_link_libraries(HelicopterRescue PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)

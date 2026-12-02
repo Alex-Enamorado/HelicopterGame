@@ -64,10 +64,16 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     );
 
     QPushButton *botonJugar = crearBotonConImagen(":/ui/btn_play_00.png", this, 1.5);
+    botonContinuar = crearBotonConImagen(":/ui/btn_continue_00.png", this, 1.5);
+    QPushButton *botonNiveles = crearBotonConTexto("NIVELES", this);
+    QPushButton *botonRecords = crearBotonConTexto("RECORDS", this);
     QPushButton *botonInstrucciones = crearBotonConTexto("INSTRUCCIONES", this);
     QPushButton *botonSalir = crearBotonConImagen(":/ui/btn_exit_00.png", this, 1.5);
 
     connect(botonJugar, &QPushButton::clicked, this, &MenuPrincipal::jugar);
+    connect(botonContinuar, &QPushButton::clicked, this, &MenuPrincipal::continuar);
+    connect(botonNiveles, &QPushButton::clicked, this, &MenuPrincipal::niveles);
+    connect(botonRecords, &QPushButton::clicked, this, &MenuPrincipal::records);
     connect(botonInstrucciones, &QPushButton::clicked, this, &MenuPrincipal::instrucciones);
     connect(botonSalir, &QPushButton::clicked, this, &MenuPrincipal::salir);
 
@@ -81,8 +87,11 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     QGridLayout *cuadricula = new QGridLayout();
     cuadricula->setSpacing(10);
     cuadricula->addWidget(botonJugar, 0, 0);
-    cuadricula->addWidget(botonInstrucciones, 0, 1);
-    cuadricula->addWidget(botonSalir, 1, 0);
+    cuadricula->addWidget(botonContinuar, 0, 1);
+    cuadricula->addWidget(botonNiveles, 1, 0);
+    cuadricula->addWidget(botonRecords, 1, 1);
+    cuadricula->addWidget(botonInstrucciones, 2, 0);
+    cuadricula->addWidget(botonSalir, 2, 1);
 
     QHBoxLayout *filaBotones = new QHBoxLayout();
     filaBotones->addStretch(1);
@@ -106,6 +115,11 @@ QString MenuPrincipal::getNombreJugador() const{
 
 void MenuPrincipal::setNombreJugador(const QString &nombre){
     campoNombre->setText(nombre);
+}
+
+// CONTINUE solo se puede usar si hay una partida guardada (Qt lo dibuja gris si no)
+void MenuPrincipal::setPuedeContinuar(bool hayPartida){
+    botonContinuar->setEnabled(hayPartida);
 }
 
 void MenuPrincipal::paintEvent(QPaintEvent *){

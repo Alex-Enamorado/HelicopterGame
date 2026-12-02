@@ -34,7 +34,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Oleadas de misiles con una cola FIFO (`ColaMisiles` con `NodoMisil`)
 - [x] Puntaje: civiles, drones, helicópteros, misiles y bono al terminar cada nivel
 - [x] Manejo de archivos con `fstream` (`GestorArchivos`): nombre del jugador, top 10 de puntajes (ordenamiento por inserción), mejor tiempo por nivel y partida guardada
-- [ ] Pantalla de selección de niveles y pantalla de récords
+- [x] Pantalla de selección de niveles (con niveles bloqueados), pantalla de récords con buscador y botón CONTINUE
 - [x] Pausa con la tecla P (y automática si la ventana pierde el foco)
 - [ ] Sonido y música
 - [x] Efectos (explosiones, humo, polvo al aterrizar y brillo al rescatar) en un arreglo dinámico de punteros (`Efecto**`)

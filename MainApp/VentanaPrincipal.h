@@ -3,11 +3,13 @@
 #include <QStackedWidget>
 #include "MenuPrincipal.h"
 #include "PantallaInstrucciones.h"
+#include "PantallaNiveles.h"
+#include "PantallaRecords.h"
 #include "Juego.h"
 #include "VistaJuego.h"
 #include "GestorArchivos.h"
 
-// Ventana de 1024x600 que cambia entre el menu, las instrucciones y el juego
+// Ventana de 1024x600 que cambia entre el menu, las instrucciones, los niveles, los records y el juego
 class VentanaPrincipal : public QStackedWidget{
     Q_OBJECT
 
@@ -18,12 +20,20 @@ class VentanaPrincipal : public QStackedWidget{
         void mostrarMenu();
         void mostrarInstrucciones();
         void iniciarJuego();
+        void continuarPartida();
+        void mostrarNiveles();
+        void mostrarRecords();
+        void jugarNivel(int numeroNivel);
 
     private:
         void prepararJugador();
+        void empezarPartida(int numeroNivel, int puntajeInicial);
+        void revisarPartidaGuardada();
 
         MenuPrincipal *menuPrincipal;
         PantallaInstrucciones *pantallaInstrucciones;
+        PantallaNiveles *pantallaNiveles;
+        PantallaRecords *pantallaRecords;
         Juego *juego;
         VistaJuego *vistaJuego;
         GestorArchivos archivos;

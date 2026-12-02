@@ -4,6 +4,7 @@
 #include <QPixmap>
 #include <QColor>
 #include <QLineEdit>
+#include <QPushButton>
 
 class MenuPrincipal : public QWidget{
     Q_OBJECT
@@ -13,9 +14,13 @@ class MenuPrincipal : public QWidget{
 
         QString getNombreJugador() const;
         void setNombreJugador(const QString &nombre);
+        void setPuedeContinuar(bool hayPartida);
 
     signals:
         void jugar();
+        void continuar();
+        void niveles();
+        void records();
         void instrucciones();
         void salir();
 
@@ -26,6 +31,7 @@ class MenuPrincipal : public QWidget{
         QPixmap imagenFondo;
         QColor colorCielo;
         QLineEdit *campoNombre;
+        QPushButton *botonContinuar;
 };
 
 #endif
