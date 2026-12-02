@@ -25,6 +25,8 @@ class Nivel{
         double getIntervaloDisparoEnemigo() const;
         int getMisilesPorOleada() const;
         double getIntervaloOleada() const;
+        bool getTieneArtilleria() const;
+        bool getToleranciaCero() const;
 
     private:
         int numero = 1;
@@ -44,6 +46,8 @@ class Nivel{
         double intervaloDisparoEnemigo = 4;   // segundos entre disparos de cada enemigo
         int misilesPorOleada = 0;      // 0 = sin misiles
         double intervaloOleada = 20;   // segundos entre una oleada y la siguiente
+        bool tieneArtilleria = false;  // el hilo secundario calcula hacia donde dispara
+        bool toleranciaCero = false;   // un aterrizaje brusco destruye el helicoptero
 };
 
 #endif

@@ -27,6 +27,8 @@ Juego::Juego(QObject *objetoPadre)
     connect(&hiloAmbiente, &QThread::finished, calculadorAmbiente, &QObject::deleteLater);
     connect(this, &Juego::configurarAmbiente, calculadorAmbiente, &CalculadorAmbiente::configurar);
     connect(calculadorAmbiente, &CalculadorAmbiente::vientoCalculado, this, &Juego::recibirViento);
+    connect(this, &Juego::radarActualizado, calculadorAmbiente, &CalculadorAmbiente::actualizarRadar);
+    connect(calculadorAmbiente, &CalculadorAmbiente::disparoArtilleria, this, &Juego::recibirDisparoArtilleria);
     hiloAmbiente.start();
 }
 
@@ -68,7 +70,7 @@ void Juego::reiniciarPartida(){
     fondo.cargar(nivel.getRutaFondo());
 
     // El hilo recibe el viento del nivel; mientras llega el primer calculo no hay viento
-    emit configurarAmbiente(nivel.getVientoX(), nivel.getVientoY(), nivel.getTurbulencia());
+    emit configurarAmbiente(nivel.getVientoX(), nivel.getVientoY(), nivel.getTurbulencia(), nivel.getTieneArtilleria());
     vientoActualX = 0;
     vientoActualY = 0;
     helicoptero->setViento(0, 0);
@@ -172,6 +174,9 @@ void Juego::actualizarCuadro(){
     }
 
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero());
+    // El radar del hilo secundario recibe donde esta el helicoptero (para la artilleria)
+    emit radarActualizado(centroHelicopteroX(), centroHelicopteroY(), helicoptero->getVelocidadX(), helicoptero->getVelocidadY());
+
     // Si se perdio o se gano en este cuadro, el indicador de viento ya no se muestra
     if(estado == JUGANDO){
         hud.mostrarViento(vientoActualX, vientoActualY);
@@ -189,6 +194,27 @@ void Juego::recibirViento(double vientoX, double vientoY){
     } else {
         helicoptero->setViento(0, 0);
     }
+}
+
+// Slot que recibe del hilo secundario el punto donde va a caer un disparo de artilleria
+void Juego::recibirDisparoArtilleria(double objetivoX, double objetivoY){
+    if(estado != JUGANDO){
+        return;
+    }
+    // Se mantiene dentro de la zona de juego
+    if(objetivoY < altoHud + 30){
+        objetivoY = altoHud + 30;
+    }
+    if(objetivoY > alturaSuelo - 40){
+        objetivoY = alturaSuelo - 40;
+    }
+    if(objetivoX < 40){
+        objetivoX = 40;
+    }
+    if(objetivoX > anchoEscena - 40){
+        objetivoX = anchoEscena - 40;
+    }
+    gestorObstaculos.crearRafaga(objetivoX, objetivoY);
 }
 
 // El techo es la franja del HUD. El suelo es la calle, o la plataforma si esta encima de una
@@ -213,7 +239,13 @@ void Juego::revisarLimites(){
         // Tolerancia de velocidad: si llega al suelo muy rapido, el golpe lo dana
         bool llegoMuyRapido = helicoptero->getVelocidadY() > velocidadAterrizajeSegura;
         if(estado == JUGANDO && llegoMuyRapido && !helicoptero->esInvulnerable()){
-            recibirDanio("Aterrizaje brusco");
+            // En el nivel 3 hay tolerancia cero: se pierden todas las vidas que quedaban
+            if(nivel.getToleranciaCero()){
+                vidas = 1;
+                recibirDanio("Aterrizaje brusco (tolerancia cero)");
+            } else {
+                recibirDanio("Aterrizaje brusco");
+            }
         }
         // Polvo solo cuando llega desde el aire (apoyado, la velocidad es casi 0)
         if(estado == JUGANDO && helicoptero->getVelocidadY() > 120){
@@ -282,12 +314,13 @@ void Juego::revisarColisiones(){
 
     for(int i = 0; i < gestorObstaculos.getCapacidad(); i++){
         Obstaculo *obstaculo = gestorObstaculos.getObstaculo(i);
-        if(obstaculo != nullptr && !obstaculo->estaDerribado() && helicoptero->collidesWithItem(obstaculo)){
+        if(obstaculo != nullptr && !obstaculo->estaDerribado() && obstaculo->esPeligroso()
+           && helicoptero->collidesWithItem(obstaculo)){
             // El dron se destruye al chocar; la torre y la casa se quedan
             if(obstaculo->esDestructible()){
                 obstaculo->derribar(false);
             }
-            recibirDanio("Choque con un obstaculo");
+            recibirDanio(obstaculo->descripcionChoque());
             return;
         }
     }

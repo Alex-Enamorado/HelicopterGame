@@ -35,11 +35,13 @@ class Juego : public QGraphicsScene{
 
     signals:
         void salirAlMenu();
-        void configurarAmbiente(double vientoX, double vientoY, double turbulencia);
+        void configurarAmbiente(double vientoX, double vientoY, double turbulencia, bool artilleria);
+        void radarActualizado(double posicionX, double posicionY, double velocidadX, double velocidadY);
 
     private slots:
         void actualizarCuadro();
         void recibirViento(double vientoX, double vientoY);
+        void recibirDisparoArtilleria(double objetivoX, double objetivoY);
 
     private:
         void reiniciarPartida();

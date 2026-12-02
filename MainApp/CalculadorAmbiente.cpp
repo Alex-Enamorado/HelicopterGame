@@ -18,15 +18,25 @@ void CalculadorAmbiente::iniciar(){
 }
 
 // El hilo principal manda los datos del nivel con una senal (conexion encolada)
-void CalculadorAmbiente::configurar(double vientoX, double vientoY, double nuevaTurbulencia){
+void CalculadorAmbiente::configurar(double vientoX, double vientoY, double nuevaTurbulencia, bool conArtilleria){
     vientoBaseX = vientoX;
     vientoBaseY = vientoY;
     turbulencia = nuevaTurbulencia;
+    artilleria = conArtilleria;
+    tiempoParaArtilleria = 5;   // el primer disparo llega cuando ya se escondio el cartel del nivel
     rafagaX = 0;
     rafagaY = 0;
     objetivoRafagaX = 0;
     objetivoRafagaY = 0;
     tiempoCambioRafaga = 0;
+}
+
+// El hilo principal manda en cada cuadro donde esta el helicoptero y a que velocidad va
+void CalculadorAmbiente::actualizarRadar(double posicionX, double posicionY, double velocidadX, double velocidadY){
+    radarX = posicionX;
+    radarY = posicionY;
+    radarVelocidadX = velocidadX;
+    radarVelocidadY = velocidadY;
 }
 
 // Se ejecuta cada 50 ms dentro del hilo secundario
@@ -49,6 +59,17 @@ void CalculadorAmbiente::calcular(){
     rafagaY += (objetivoRafagaY - rafagaY) * 0.2;
 
     emit vientoCalculado(vientoBaseX + rafagaX, vientoBaseY + rafagaY);
+
+    // Artilleria: apunta adonde va a estar el helicoptero en 0.6 s, con un poco de error
+    if(artilleria){
+        tiempoParaArtilleria -= pasoAmbiente;
+        if(tiempoParaArtilleria <= 0){
+            tiempoParaArtilleria = numeroAlAzar(3.0, 5.0);
+            double objetivoX = radarX + radarVelocidadX * 0.6 + numeroAlAzar(-80, 80);
+            double objetivoY = radarY + radarVelocidadY * 0.6 + numeroAlAzar(-80, 80);
+            emit disparoArtilleria(objetivoX, objetivoY);
+        }
+    }
 }
 
 // QRandomGenerator::global() se puede usar desde cualquier hilo

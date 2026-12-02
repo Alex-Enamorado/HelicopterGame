@@ -42,12 +42,24 @@ void GestorObstaculos::crearObstaculo(int probabilidadDron, int probabilidadHeli
     escena->addItem(obstaculos[espacioLibre]);
 }
 
-// Mueve los obstaculos y libera los que ya salieron por la izquierda
+// La artilleria tambien usa una casilla del arreglo; si esta lleno, ese disparo no aparece
+void GestorObstaculos::crearRafaga(double centroX, double centroY){
+    int espacioLibre = buscarEspacioLibre();
+    if(espacioLibre == -1){
+        return;
+    }
+    obstaculos[espacioLibre] = new Obstaculo(RAFAGA, 0, 0);
+    obstaculos[espacioLibre]->colocarCentro(centroX, centroY);
+    obstaculos[espacioLibre]->setZValue(4);
+    escena->addItem(obstaculos[espacioLibre]);
+}
+
+// Mueve los obstaculos y libera los que ya salieron por la izquierda o ya terminaron
 void GestorObstaculos::actualizar(double segundosTranscurridos, double avance){
     for(int i = 0; i < capacidad; i++){
         if(obstaculos[i] != nullptr){
             obstaculos[i]->actualizar(segundosTranscurridos, avance);
-            if(obstaculos[i]->salioDePantalla()){
+            if(obstaculos[i]->salioDePantalla() || obstaculos[i]->termino()){
                 destruir(i);
             }
         }

@@ -176,6 +176,10 @@ double Helicoptero::getVelocidadY() const{
     return velocidadY;
 }
 
+double Helicoptero::getVelocidadX() const{
+    return velocidadX;
+}
+
 // Escoge la animacion segun las teclas y la velocidad
 void Helicoptero::elegirAnimacion(){
     Animacion *nuevaAnimacion = &animacionQuieto;

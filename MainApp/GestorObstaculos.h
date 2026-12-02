@@ -10,6 +10,7 @@ class GestorObstaculos{
         ~GestorObstaculos();
 
         void crearObstaculo(int probabilidadDron, int probabilidadHeli, int tema);
+        void crearRafaga(double centroX, double centroY);
         void actualizar(double segundosTranscurridos, double avance);
         void destruir(int indice);
         void vaciar();

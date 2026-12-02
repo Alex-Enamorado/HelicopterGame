@@ -27,6 +27,7 @@ class Helicoptero : public QGraphicsPixmapItem{
         bool esInvulnerable() const;
         bool estaDestruido() const;
         double getVelocidadY() const;
+        double getVelocidadX() const;
 
     private:
         double velocidadY = 0;

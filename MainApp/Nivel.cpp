@@ -28,6 +28,8 @@ void Nivel::cargar(int numeroNivel){
         probabilidadHeli = 0;
         intervaloDisparoEnemigo = 4;
         misilesPorOleada = 0;
+        tieneArtilleria = false;
+        toleranciaCero = false;
     } else if(numero == 2){
         nombre = "Valle de Conflicto";
         rutaFondo = ":/fondos/map2_jungle.png";
@@ -48,6 +50,8 @@ void Nivel::cargar(int numeroNivel){
         // Oleadas pequenas de misiles
         misilesPorOleada = 2;
         intervaloOleada = 20;
+        tieneArtilleria = false;
+        toleranciaCero = false;
     } else {
         nombre = "Base Enemiga bajo Tormenta";
         rutaFondo = ":/fondos/map3_snow.png";
@@ -67,6 +71,9 @@ void Nivel::cargar(int numeroNivel){
         // Misiles moviles mas seguidos
         misilesPorOleada = 3;
         intervaloOleada = 14;
+        // Artilleria pesada y tolerancia cero a los aterrizajes bruscos
+        tieneArtilleria = true;
+        toleranciaCero = true;
     }
 }
 
@@ -140,4 +147,12 @@ int Nivel::getMisilesPorOleada() const{
 
 double Nivel::getIntervaloOleada() const{
     return intervaloOleada;
+}
+
+bool Nivel::getTieneArtilleria() const{
+    return tieneArtilleria;
+}
+
+bool Nivel::getToleranciaCero() const{
+    return toleranciaCero;
 }

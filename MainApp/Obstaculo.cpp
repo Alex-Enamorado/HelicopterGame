@@ -5,6 +5,7 @@
 using namespace std;
 
 const double velocidadDron = 120;
+const double avisoRafaga = 0.7;   // segundos que la rafaga solo avisa antes de explotar
 
 // El tema es el numero de nivel: cada escenario tiene su propio obstaculo alto y bajo
 Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema)
@@ -25,6 +26,10 @@ Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema)
         } else {
             animacion.cargar(":/obstaculos/ruined_house", 1, 1.0);
         }
+    } else if(tipo == RAFAGA){
+        // Dos frames: el aviso y la explosion, cada uno dura avisoRafaga; no se repite
+        animacion.cargar(":/obstaculos/flak_burst", 2, avisoRafaga, false);
+        setOpacity(0.55);
     } else if(tipo == DRON){
         animacion.cargar(":/obstaculos/drone_hover", 2, 0.1);
         velocidadX = -60;
@@ -62,6 +67,17 @@ void Obstaculo::actualizar(double segundosTranscurridos, double avance){
         return;
     }
 
+    // La rafaga no se mueve sola: primero avisa transparente y luego explota
+    if(tipo == RAFAGA){
+        tiempoVida += segundosTranscurridos;
+        if(esPeligroso()){
+            setOpacity(1.0);
+        }
+        animacion.actualizar(segundosTranscurridos);
+        setPixmap(animacion.frameActual());
+        return;
+    }
+
     // Los que vuelan suben y bajan rebotando entre sus dos limites
     setY(y() + velocidadY * segundosTranscurridos);
     if(y() < limiteArriba){
@@ -79,6 +95,29 @@ void Obstaculo::actualizar(double segundosTranscurridos, double avance){
 
 bool Obstaculo::salioDePantalla() const{
     return x() + pixmap().width() < 0;
+}
+
+// La artilleria marca el punto donde va a explotar con su centro
+void Obstaculo::colocarCentro(double centroX, double centroY){
+    setPos(centroX - pixmap().width() / 2.0, centroY - pixmap().height() / 2.0);
+}
+
+// Solo la rafaga termina sola, cuando ya se vio su explosion
+bool Obstaculo::termino() const{
+    return tipo == RAFAGA && animacion.termino();
+}
+
+// Durante el aviso la rafaga todavia no hace dano
+bool Obstaculo::esPeligroso() const{
+    if(tipo == RAFAGA){
+        return tiempoVida >= avisoRafaga;
+    }
+    return true;
+}
+
+// Las balas atraviesan la explosion de la artilleria
+bool Obstaculo::detieneBalas() const{
+    return tipo != RAFAGA;
 }
 
 bool Obstaculo::esDestructible() const{
@@ -115,6 +154,13 @@ bool Obstaculo::estaDerribado() const{
 
 bool Obstaculo::fueDerribadoPorJugador() const{
     return derribadoPorJugador;
+}
+
+QString Obstaculo::descripcionChoque() const{
+    if(tipo == RAFAGA){
+        return "Impacto de artilleria";
+    }
+    return "Choque con un obstaculo";
 }
 
 QString Obstaculo::descripcionDerribo() const{

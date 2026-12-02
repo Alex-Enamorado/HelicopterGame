@@ -120,7 +120,8 @@ int ListaProyectiles::buscarImpacto(Proyectil *proyectil, GestorObstaculos &gest
     for(int i = 0; i < gestorObstaculos.getCapacidad(); i++){
         Obstaculo *obstaculo = gestorObstaculos.getObstaculo(i);
         // Un obstaculo ya derribado no puede volver a recibir una bala
-        if(obstaculo != nullptr && !obstaculo->estaDerribado() && proyectil->collidesWithItem(obstaculo)){
+        if(obstaculo != nullptr && obstaculo->detieneBalas() && !obstaculo->estaDerribado()
+           && proyectil->collidesWithItem(obstaculo)){
             return i;
         }
     }
