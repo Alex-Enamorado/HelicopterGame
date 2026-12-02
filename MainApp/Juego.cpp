@@ -437,7 +437,10 @@ void Juego::actualizarCombustible(double segundosTranscurridos){
         return;
     }
 
-    repostando = false;
+    // Un rebote sobre la plataforma no cuenta como otro repostaje: solo al alejarse de ella
+    if(puntoRepostaje == nullptr || !puntoRepostaje->estaSobrePlataforma(helicoptero)){
+        repostando = false;
+    }
     double gasto = 1.5;
     if(helicoptero->estaEmpujando()){
         gasto += 3.5;

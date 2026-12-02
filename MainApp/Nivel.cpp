@@ -40,7 +40,7 @@ void Nivel::cargar(int numeroNivel){
         separacionMaxima = 620;
         probabilidadDron = 45;
         // Viento constante que empuja hacia los obstaculos y un poco hacia abajo
-        vientoX = 70;
+        vientoX = 45;
         vientoY = 120;
         turbulencia = 0;
         // Combustible limitado: hay que aterrizar en las plataformas de repostaje
