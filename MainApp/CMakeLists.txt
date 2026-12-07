@@ -12,8 +12,8 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Multimedia)
 
 add_executable(HelicopterRescue WIN32
     recursos.qrc
-    mainapp.cpp
-    helicoptero.h helicoptero.cpp
+    MainApp.cpp
+    Helicoptero.h helicoptero.cpp
     MenuPrincipal.h MenuPrincipal.cpp
     VentanaPrincipal.h VentanaPrincipal.cpp
     VistaJuego.h VistaJuego.cpp
