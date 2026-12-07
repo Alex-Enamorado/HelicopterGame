@@ -91,7 +91,7 @@ void Juego::reiniciarPartida(){
     vientoActualX = 0;
     vientoActualY = 0;
     helicoptero->setViento(0, 0);
-    hud.mostrarViento(0, 0);
+    hud.mostrarViento(0, 0, 0);
 
     estado = JUGANDO;
     vidas = vidasMaximas;
@@ -194,9 +194,9 @@ void Juego::actualizarCuadro(){
     // El radar del hilo secundario recibe donde esta el helicoptero (para la artilleria)
     emit radarActualizado(centroHelicopteroX(), centroHelicopteroY(), helicoptero->getVelocidadX(), helicoptero->getVelocidadY());
 
-    // Si se perdio o se gano en este cuadro, el indicador de viento ya no se muestra
+    // Si se perdio o se gano en este cuadro, el panel de viento se queda en calma
     if(estado == JUGANDO){
-        hud.mostrarViento(vientoActualX, vientoActualY);
+        hud.mostrarViento(vientoActualX, vientoActualY, segundosTranscurridos);
     }
     hud.mostrarCombustible(nivel.getUsaCombustible(), combustible);
     hud.mostrarMunicion(municion);
@@ -657,7 +657,7 @@ void Juego::perder(const QString &causa){
     sonidos.pausarMusica();
     sonidos.reproducir(SONIDO_DERROTA);
     soltarTeclas();
-    hud.mostrarViento(0, 0);
+    hud.mostrarViento(0, 0, 0);
     hud.ocultarAlerta();
     hud.ocultarNivel();
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);
@@ -690,7 +690,7 @@ void Juego::ganar(){
         bonoCombustible = (int)combustible;
     }
     puntaje += bonoTiempo + bonoVidas + bonoCombustible;
-    hud.mostrarViento(0, 0);
+    hud.mostrarViento(0, 0, 0);
     hud.ocultarAlerta();
     hud.ocultarNivel();
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);

@@ -82,3 +82,29 @@ BOTONES DE NIVELES Y RÉCORDS (agregados al final de sprites/ui.png)
 - btn_levels, btn_records: 128x48, normal y presionado (mismo tamaño que los demás botones)
 - icon_levels (cuadrícula de niveles), icon_records (trofeo): 32x32, normal y presionado
 Los demás elementos de ui.png conservan exactamente las mismas coordenadas.
+
+INDICADOR DE VIENTO (sprites/wind.png + wind.json)
+- wind_arrow_<dir>: flecha de viento de 32x32 en 8 direcciones (e, ne, n, nw, w, sw, s, se),
+  4 frames: la flecha empuja hacia adelante y las estelas viajan detrás (frames 2 y 4 = smear)
+- windsock_calm / _medium / _strong: manga de viento de 32x48 en su poste, 4 frames de aleteo,
+  sopla hacia la derecha; voltéala horizontalmente para viento hacia la izquierda
+- wind_gust: 64x32, 4 frames, corrientes de aire con una hoja para mostrar el viento dentro
+  del nivel (sopla hacia la derecha; voltéala para la izquierda)
+- hud_wind_panel: 108x44, panel dorado con "WIND"; hueco para la flecha en (67,6) y para
+  las barras en (13,27)
+- hud_wind_strength: 40x12, 4 frames = fuerza 0, 1, 2, 3 (verde, amarillo, rojo)
+- wind_hud_example.png: ejemplo del panel ya armado (flecha NE + fuerza 2)
+
+BOTÓN DE TIENDA (agregado al final de sprites/ui.png)
+- btn_shop: 128x48, normal y presionado
+- icon_shop: 32x32 (carrito con moneda), normal y presionado
+Los demás elementos de ui.png conservan exactamente las mismas coordenadas.
+
+ROSA DE LOS VIENTOS Y ANEMÓMETRO (agregados al final de sprites/wind.png)
+- compass_rose_base: dial de 48x48 sin aguja (marco dorado, N en rojo, E, S, W, estrella de 8 puntas)
+- compass_needle_<dir>: solo la aguja de 48x48 en 8 direcciones, 4 frames de oscilación
+  (frames 2 y 4 = smear); se dibuja encima de compass_rose_base en la misma posición
+- compass_rose_<dir>: dial + aguja ya combinados, 8 direcciones x 4 frames
+- anemometer_spin: anemómetro de cazoletas de 32x32, 4 frames (2 y 4 = smear);
+  reprodúcelo más rápido cuanto más fuerte sea el viento
+Los demás elementos de wind.png conservan exactamente las mismas coordenadas.

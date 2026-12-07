@@ -6,6 +6,7 @@
 #include <QGraphicsRectItem>
 #include <QString>
 #include "Constantes.h"
+#include "Animacion.h"
 
 // Informacion de la partida en la franja de arriba y mensajes de fin de mision
 class Hud{
@@ -17,7 +18,7 @@ class Hud{
         void ocultarMensaje();
         void mostrarNivel(const QString &rutaBanner, const QString &nombreNivel);
         void ocultarNivel();
-        void mostrarViento(double vientoX, double vientoY);
+        void mostrarViento(double vientoX, double vientoY, double segundosTranscurridos);
         void mostrarCombustible(bool visible, double porcentaje);
         void mostrarMunicion(int balas);
         void mostrarMonedas(int monedas);
@@ -26,6 +27,7 @@ class Hud{
         void ocultarAlerta();
 
         static QString formatearTiempo(double segundos);
+        static int fuerzaViento(double vientoX, double vientoY);
 
     private:
         QGraphicsTextItem *crearTexto(QGraphicsScene *escena, double x, double y);
@@ -36,7 +38,11 @@ class Hud{
         QGraphicsTextItem *textoNivel;
         QGraphicsTextItem *textoTiempo;
         QGraphicsTextItem *textoPuntaje;
-        QGraphicsTextItem *textoViento;
+        QGraphicsPixmapItem *flechaViento;
+        QGraphicsPixmapItem *barrasViento;
+        QPixmap imagenesFuerzaViento[4];   // barras de fuerza 0, 1, 2 y 3
+        Animacion animacionFlecha;
+        QString direccionViento;            // direccion de la flecha cargada (vacio = calma)
         QGraphicsPixmapItem *indicadorCombustible;
         QGraphicsRectItem *barraCombustible;
         QGraphicsTextItem *textoMunicion;

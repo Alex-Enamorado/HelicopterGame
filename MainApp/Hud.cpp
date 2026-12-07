@@ -5,6 +5,8 @@
 #include <QBrush>
 #include <QTextOption>
 #include <QTextDocument>
+#include <cmath>
+#include <algorithm>
 
 using namespace std;
 
@@ -34,11 +36,20 @@ Hud::Hud(QGraphicsScene *escena){
     textoPuntaje->setDefaultTextColor(QColor(255, 220, 90));
     textoPuntaje->setZValue(11);
 
-    // Indicador del viento, debajo de la franja; solo se ve en los niveles con viento
-    textoViento = crearTexto(escena, 16, 62);
-    textoViento->setFont(QFont("Consolas", 13, QFont::Bold));
-    textoViento->setDefaultTextColor(QColor(170, 225, 255));
-    textoViento->hide();
+    // Panel WIND del pack debajo de la franja: la flecha va en el hueco (67, 6) y las barras en (13, 27)
+    QGraphicsPixmapItem *panelViento = escena->addPixmap(cargarSprite(":/viento/hud_wind_panel_00.png", 1));
+    panelViento->setPos(10, 63);
+    panelViento->setZValue(10);
+    for(int i = 0; i < 4; i++){
+        imagenesFuerzaViento[i] = cargarSprite(":/viento/hud_wind_strength_0" + QString::number(i) + ".png", 1);
+    }
+    barrasViento = escena->addPixmap(imagenesFuerzaViento[0]);
+    barrasViento->setPos(10 + 13, 63 + 27);
+    barrasViento->setZValue(11);
+    flechaViento = escena->addPixmap(QPixmap());
+    flechaViento->setPos(10 + 67, 63 + 6);
+    flechaViento->setZValue(11);
+    flechaViento->hide();
 
     // Indicador de combustible: el marco vacio del pack y encima una barra que se achica
     indicadorCombustible = escena->addPixmap(cargarSprite(":/ui/hud_fuel_gauge_03.png"));
@@ -151,36 +162,57 @@ void Hud::ocultarNivel(){
     textoNombreNivel->hide();
 }
 
-// Flechas segun la direccion y la fuerza del viento; en calma no se muestra nada
-void Hud::mostrarViento(double vientoX, double vientoY){
-    QString flechas = "";
-    if(vientoX > 10 || vientoX < -10){
-        double fuerza = vientoX;
-        if(fuerza < 0){
-            fuerza = -fuerza;
-        }
-        int cantidad = 1 + (int)(fuerza / 50);
-        if(cantidad > 3){
-            cantidad = 3;
-        }
-        QString flecha = ">";
-        if(vientoX < 0){
-            flecha = "<";
-        }
-        flechas += flecha.repeated(cantidad);
+// Fuerza del viento de 0 (calma) a 3. vientoX es una corriente (px/s) y vientoY una aceleracion (px/s2),
+// por eso cada uno se divide entre su propia medida
+int Hud::fuerzaViento(double vientoX, double vientoY){
+    double fuerzaX = fabs(vientoX);
+    double fuerzaY = fabs(vientoY);
+    if(fuerzaX <= 10 && fuerzaY <= 80){
+        return 0;
     }
-    if(vientoY > 80){
-        flechas += " v";
-    } else if(vientoY < -80){
-        flechas += " ^";
+    int fuerza = 1 + (int)max(fuerzaX / 40, fuerzaY / 150);
+    if(fuerza > 3){
+        fuerza = 3;
     }
+    return fuerza;
+}
 
-    if(flechas.isEmpty()){
-        textoViento->hide();
+// Panel WIND: barras con la fuerza y una flecha animada hacia donde empuja el viento
+void Hud::mostrarViento(double vientoX, double vientoY, double segundosTranscurridos){
+    // Fila segun el viento vertical (en Qt y positivo es hacia abajo) y columna segun el horizontal
+    const char *direcciones[3][3] = { { "nw", "n", "ne" },
+                                      { "w",  "",  "e"  },
+                                      { "sw", "s", "se" } };
+    int fuerza = fuerzaViento(vientoX, vientoY);
+    barrasViento->setPixmap(imagenesFuerzaViento[fuerza]);
+    if(fuerza == 0){
+        flechaViento->hide();
+        direccionViento = "";
         return;
     }
-    textoViento->setPlainText("VIENTO " + flechas);
-    textoViento->show();
+
+    int columna = 1;
+    if(vientoX > 10){
+        columna = 2;
+    } else if(vientoX < -10){
+        columna = 0;
+    }
+    int fila = 1;
+    if(vientoY > 80){
+        fila = 2;
+    } else if(vientoY < -80){
+        fila = 0;
+    }
+
+    // Solo se cargan los frames cuando cambia la direccion
+    QString direccion = direcciones[fila][columna];
+    if(direccion != direccionViento){
+        direccionViento = direccion;
+        animacionFlecha.cargar(":/viento/wind_arrow_" + direccion, 4, 0.1, true, false, 1);
+    }
+    animacionFlecha.actualizar(segundosTranscurridos);
+    flechaViento->setPixmap(animacionFlecha.frameActual());
+    flechaViento->show();
 }
 
 // La barra cambia de largo y de color: verde, amarilla y roja
