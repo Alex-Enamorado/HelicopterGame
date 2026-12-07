@@ -102,6 +102,7 @@ void Juego::reiniciarPartida(){
     combustible = 100;
     distanciaParaRecolectable = 500;
     tocaCombustible = false;
+    municion = municionInicial;
     tiempoParaOleada = nivel.getIntervaloOleada();
     misilesPorLanzar = 0;
     tiempoEntreMisiles = 0;
@@ -112,6 +113,7 @@ void Juego::reiniciarPartida(){
     tiempoBannerNivel = 2.5;
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);
     hud.mostrarCombustible(nivel.getUsaCombustible(), combustible);
+    hud.mostrarMunicion(municion);
 }
 
 // Se ejecuta cada 16 ms aproximadamente
@@ -191,6 +193,7 @@ void Juego::actualizarCuadro(){
         hud.mostrarViento(vientoActualX, vientoActualY);
     }
     hud.mostrarCombustible(nivel.getUsaCombustible(), combustible);
+    hud.mostrarMunicion(municion);
     hud.actualizarAlerta(segundosTranscurridos);
 }
 
@@ -397,18 +400,23 @@ void Juego::borrarPuntoRescate(){
     puntoRescate = nullptr;
 }
 
-// En los niveles con combustible, cada cierta distancia aparece un bidon flotando por la derecha
+// Cada cierta distancia aparece un recolectable flotando por la derecha, a una altura al azar.
+// En el nivel 1 solo hay cajas de balas; en los niveles con combustible se alternan con bidones
+// y, si queda menos de la mitad del tanque, siempre sale un bidon
 void Juego::generarRecolectables(double avance){
-    if(!nivel.getUsaCombustible()){
-        return;
-    }
     distanciaParaRecolectable -= avance;
     if(distanciaParaRecolectable > 0){
         return;
     }
-    distanciaParaRecolectable = QRandomGenerator::global()->bounded(900, 1300);
+    distanciaParaRecolectable = QRandomGenerator::global()->bounded(800, 1200);
+
+    TipoRecolectable tipo = MUNICION;
+    if(nivel.getUsaCombustible() && (tocaCombustible || combustible < 50)){
+        tipo = COMBUSTIBLE;
+    }
+    tocaCombustible = !tocaCombustible;
     double alturaY = QRandomGenerator::global()->bounded(altoHud + 50, 380);
-    recolectables.crear(COMBUSTIBLE, anchoEscena + 30, alturaY);
+    recolectables.crear(tipo, anchoEscena + 30, alturaY);
 }
 
 // El helicoptero recoge lo que toca mientras vuela
@@ -428,6 +436,12 @@ void Juego::revisarRecolectables(){
             helicoptero->setSinCombustible(false);
             registrarEvento("Repostaje en el aire");
             sonidos.reproducir(SONIDO_REPOSTAJE);
+        } else if(tipo == MUNICION){
+            municion += balasPorCaja;
+            if(municion > municionMaxima){
+                municion = municionMaxima;
+            }
+            sonidos.reproducir(SONIDO_RECARGA);
         }
     }
 }
@@ -452,12 +466,17 @@ void Juego::actualizarCombustible(double segundosTranscurridos){
     }
 }
 
-// Crea una bala en la punta del helicoptero; hay que esperar 0.25 s entre disparos
+// Crea una bala en la punta del helicoptero; hay que esperar 0.25 s entre disparos y tener balas
 void Juego::disparar(){
     if(tiempoDesdeDisparo < 0.25 || helicoptero->estaDestruido()){
         return;
     }
+    if(municion <= 0){
+        hud.mostrarAlerta("SIN BALAS: RECOGE UNA CAJA", 1.5);
+        return;
+    }
     tiempoDesdeDisparo = 0;
+    municion--;
 
     double puntaX = helicoptero->x() + helicoptero->pixmap().width() - 16;
     double centroY = helicoptero->y() + helicoptero->pixmap().height() / 2.0 + 8;

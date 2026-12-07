@@ -115,6 +115,9 @@ guardarWav("victoria", concatenar([nota(784, 0.12, cuadrada25, 0.35), nota(1047,
 guardarWav("derrota", concatenar([nota(784, 0.18, triangular, 0.5), nota(659, 0.18, triangular, 0.5),
                                   nota(523, 0.18, triangular, 0.5), nota(392, 0.45, triangular, 0.5)]));
 
+// Caja de balas: un chasquido que sube y un tono corto (no usa ruido, asi la musica no cambia)
+guardarWav("recarga", concatenar([barrido(0.06, 200, 500, cuadrada50, 0.35), nota(880, 0.1, cuadrada25, 0.3)]));
+
 // --- Musica: 8 compases a 120 pulsos por minuto (16 s), se repite sin fin en el juego ---
 const segundosPorPulso = 0.5;
 const compases = 8;

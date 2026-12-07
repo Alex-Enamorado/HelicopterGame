@@ -51,6 +51,16 @@ Hud::Hud(QGraphicsScene *escena){
     indicadorCombustible->hide();
     barraCombustible->hide();
 
+    // Panel debajo de la franja, a la derecha, con las balas que quedan
+    QGraphicsRectItem *panelRecursos = escena->addRect(800, 62, 212, 38, QPen(QColor(240, 192, 48), 3),
+                                                        QBrush(QColor(16, 24, 56, 210)));
+    panelRecursos->setZValue(10);
+    QGraphicsPixmapItem *iconoMunicion = escena->addPixmap(cargarSprite(":/recolectables/ammo_glint_00.png", 1));
+    iconoMunicion->setPos(806, 65);
+    iconoMunicion->setZValue(11);
+    textoMunicion = crearTexto(escena, 840, 62);
+    textoMunicion->setZValue(11);
+
     // Aviso grande debajo de la franja (misiles, sin combustible...)
     textoAlerta = crearTexto(escena, 212, 66);
     textoAlerta->setFont(QFont("Consolas", 20, QFont::Bold));
@@ -187,6 +197,16 @@ void Hud::mostrarCombustible(bool visible, double porcentaje){
     }
     indicadorCombustible->show();
     barraCombustible->show();
+}
+
+// Sin balas el numero se pinta de rojo
+void Hud::mostrarMunicion(int balas){
+    textoMunicion->setPlainText(QString::number(balas));
+    if(balas == 0){
+        textoMunicion->setDefaultTextColor(QColor(255, 80, 80));
+    } else {
+        textoMunicion->setDefaultTextColor(Qt::white);
+    }
 }
 
 void Hud::mostrarAlerta(const QString &texto, double segundos){

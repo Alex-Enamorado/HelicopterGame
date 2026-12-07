@@ -13,6 +13,11 @@ const int vidasMaximas = 3;
 const int maximoRecords = 10;   // renglones de la tabla de records
 const double velocidadAterrizajeSegura = 300;  // px/s; si toca el suelo mas rapido se dana
 
+// Municion: cada disparo gasta una bala y las cajas que flotan en el aire dan mas
+const int municionInicial = 30;
+const int municionMaxima = 60;
+const int balasPorCaja = 15;
+
 // Skins del helicoptero: la 0 es la original y las demas se ganan en la ruleta
 const int cantidadSkins = 7;
 const char *const nombresSkins[cantidadSkins] = { "MILITAR", "DESIERTO", "ARTICO", "MARINA",

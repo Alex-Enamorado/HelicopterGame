@@ -6,7 +6,7 @@ using namespace std;
 Sonidos::Sonidos(){
     // Mismo orden que el enum TipoSonido
     const char *nombres[cantidadSonidos] = { "disparo", "explosion", "golpe", "rescate",
-                                             "repostaje", "alarma", "victoria", "derrota" };
+                                             "repostaje", "alarma", "victoria", "derrota", "recarga" };
     for(int i = 0; i < cantidadSonidos; i++){
         efectos[i].setSource(QUrl(QString("qrc:/sonidos/") + nombres[i] + ".wav"));
         efectos[i].setVolume(0.45);

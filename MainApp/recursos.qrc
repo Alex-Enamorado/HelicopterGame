@@ -303,6 +303,7 @@
         <file alias="alarma.wav">../Recursos/Sonidos/alarma.wav</file>
         <file alias="victoria.wav">../Recursos/Sonidos/victoria.wav</file>
         <file alias="derrota.wav">../Recursos/Sonidos/derrota.wav</file>
+        <file alias="recarga.wav">../Recursos/Sonidos/recarga.wav</file>
         <file alias="musica.wav">../Recursos/Sonidos/musica.wav</file>
     </qresource>
 </RCC>

@@ -117,6 +117,7 @@ class Juego : public QGraphicsScene{
 
         double combustible = 100;     // porcentaje; solo se usa en los niveles 2 y 3
         double distanciaParaRecolectable = 500;
+        int municion = municionInicial;
         bool tocaCombustible = false;   // para alternar bidones y cajas de balas
 
         double tiempoParaOleada = 20;

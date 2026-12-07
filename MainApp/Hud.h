@@ -19,6 +19,7 @@ class Hud{
         void ocultarNivel();
         void mostrarViento(double vientoX, double vientoY);
         void mostrarCombustible(bool visible, double porcentaje);
+        void mostrarMunicion(int balas);
         void mostrarAlerta(const QString &texto, double segundos);
         void actualizarAlerta(double segundosTranscurridos);
         void ocultarAlerta();
@@ -37,6 +38,7 @@ class Hud{
         QGraphicsTextItem *textoViento;
         QGraphicsPixmapItem *indicadorCombustible;
         QGraphicsRectItem *barraCombustible;
+        QGraphicsTextItem *textoMunicion;
         QGraphicsTextItem *textoAlerta;
         double tiempoAlerta = 0;
         QPixmap corazonLleno;
