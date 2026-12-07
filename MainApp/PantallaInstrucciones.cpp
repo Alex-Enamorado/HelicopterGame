@@ -45,38 +45,36 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  ABAJO              Bajar mas rapido\n"
         "  IZQUIERDA          Moverse hacia atras\n"
         "  DERECHA            Avanzar\n"
-        "  X                  Disparar\n"
+        "  X                  Disparar (gasta 1 bala)\n"
         "  P                  Pausa\n"
         "  M / N              Musica / sonidos\n"
         "  ENTER              Seguir o reintentar\n"
         "  ESC                Volver al menu\n"
         "\n"
         "OBJETIVO\n"
-        "Aterriza despacio sobre el helipad y\n"
-        "espera a que suban los civiles.\n"
-        "Cada choque, bala, misil o explosion\n"
-        "quita una vida. Dispara a los drones,\n"
-        "helicopteros enemigos y misiles.",
+        "Aterriza despacio (menos de 300 px/s)\n"
+        "sobre el helipad y espera a que suban\n"
+        "los civiles. Cada choque, bala, misil\n"
+        "o explosion quita una vida.",
         this
     );
 
     QLabel *textoNiveles = crearCuadroDeTexto(
+        "RECOGE EN EL AIRE (tocalos al volar)\n"
+        "  Caja AMMO     +15 balas\n"
+        "  Bidon rojo    +35% de combustible\n"
+        "  Monedas       caen de los enemigos que\n"
+        "                derribas. Gastalas en la\n"
+        "                RULETA para ganar skins.\n"
+        "\n"
         "NIVEL 1  Zona Urbana Sitiada\n"
         "  5 civiles, viento en calma.\n"
-        "\n"
         "NIVEL 2  Valle de Conflicto\n"
-        "  10 civiles, viento constante y\n"
-        "  combustible limitado: recoge los\n"
-        "  bidones rojos que flotan en el\n"
-        "  aire para repostar. Llegan misiles.\n"
-        "\n"
+        "  10 civiles, viento, misiles y\n"
+        "  combustible limitado.\n"
         "NIVEL 3  Base Enemiga bajo Tormenta\n"
-        "  15 civiles, rafagas al azar,\n"
-        "  artilleria (primero se ve el aviso)\n"
-        "  y tolerancia cero: un aterrizaje\n"
-        "  brusco destruye el helicoptero.\n"
-        "\n"
-        "Aterriza a menos de 300 px/s.",
+        "  15 civiles, rafagas, artilleria y\n"
+        "  tolerancia cero al aterrizar.",
         this
     );
 
