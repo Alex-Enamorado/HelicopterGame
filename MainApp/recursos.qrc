@@ -14,6 +14,7 @@
         <file alias="hud_score_panel_00.png">../Recursos/HelicopterRescue/ui/hud_score_panel_00.png</file>
         <file alias="hud_heart_00.png">../Recursos/HelicopterRescue/ui/hud_heart_00.png</file>
         <file alias="hud_heart_02.png">../Recursos/HelicopterRescue/ui/hud_heart_02.png</file>
+        <file alias="hud_coin_00.png">../Recursos/HelicopterRescue/ui/hud_coin_00.png</file>
         <file alias="hud_survivor_00.png">../Recursos/HelicopterRescue/ui/hud_survivor_00.png</file>
         <file alias="banner_game_over_00.png">../Recursos/HelicopterRescue/ui/banner_game_over_00.png</file>
         <file alias="banner_mission_complete_00.png">../Recursos/HelicopterRescue/ui/banner_mission_complete_00.png</file>
@@ -304,6 +305,7 @@
         <file alias="victoria.wav">../Recursos/Sonidos/victoria.wav</file>
         <file alias="derrota.wav">../Recursos/Sonidos/derrota.wav</file>
         <file alias="recarga.wav">../Recursos/Sonidos/recarga.wav</file>
+        <file alias="moneda.wav">../Recursos/Sonidos/moneda.wav</file>
         <file alias="musica.wav">../Recursos/Sonidos/musica.wav</file>
     </qresource>
 </RCC>

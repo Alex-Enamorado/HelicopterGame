@@ -38,6 +38,8 @@ Juego::~Juego(){
     hiloAmbiente.quit();
     hiloAmbiente.wait();
     borrarPuntoRescate();
+    // Si se cierra la ventana en plena partida, las monedas recogidas no se pierden
+    guardarMonedas();
 }
 
 void Juego::iniciar(int numeroNivel, int puntajeInicial){
@@ -47,6 +49,8 @@ void Juego::iniciar(int numeroNivel, int puntajeInicial){
     // El helicoptero usa la skin que el jugador eligio en la ruleta (skins.txt)
     Garaje garaje = archivos.leerGaraje();
     helicoptero->cargarSkin(carpetasSkins[garaje.skinActual]);
+    monedasGuardadas = garaje.monedas;
+    monedasNivel = 0;
     reiniciarPartida();
     relojEntreCuadros.start();
     nanosegundosAnteriores = 0;
@@ -62,6 +66,7 @@ void Juego::setJugador(const QString &nombre){
 
 void Juego::detener(){
     temporizadorJuego.stop();
+    guardarMonedas();
     sonidos.detenerMusica();
 }
 
@@ -114,6 +119,7 @@ void Juego::reiniciarPartida(){
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);
     hud.mostrarCombustible(nivel.getUsaCombustible(), combustible);
     hud.mostrarMunicion(municion);
+    hud.mostrarMonedas(monedasGuardadas + monedasNivel);
 }
 
 // Se ejecuta cada 16 ms aproximadamente
@@ -194,6 +200,7 @@ void Juego::actualizarCuadro(){
     }
     hud.mostrarCombustible(nivel.getUsaCombustible(), combustible);
     hud.mostrarMunicion(municion);
+    hud.mostrarMonedas(monedasGuardadas + monedasNivel);
     hud.actualizarAlerta(segundosTranscurridos);
 }
 
@@ -442,8 +449,31 @@ void Juego::revisarRecolectables(){
                 municion = municionMaxima;
             }
             sonidos.reproducir(SONIDO_RECARGA);
+        } else {
+            monedasNivel++;
+            sonidos.reproducir(SONIDO_MONEDA);
         }
     }
+}
+
+// Al derribar un enemigo caen monedas en fila, centradas donde exploto
+void Juego::soltarMonedas(double centroX, double centroY, int cantidad){
+    for(int i = 0; i < cantidad; i++){
+        double desplazamiento = (i - (cantidad - 1) / 2.0) * 28;
+        recolectables.crear(MONEDA, centroX + desplazamiento, centroY);
+    }
+}
+
+// Suma a skins.txt las monedas recogidas desde la ultima vez (se gastan en la ruleta)
+void Juego::guardarMonedas(){
+    if(monedasNivel == 0){
+        return;
+    }
+    Garaje garaje = archivos.leerGaraje();
+    garaje.monedas += monedasNivel;
+    archivos.guardarGaraje(garaje);
+    monedasGuardadas = garaje.monedas;
+    monedasNivel = 0;
 }
 
 // En los niveles 2 y 3 el rotor gasta combustible; se recupera recogiendo bidones en el aire
@@ -534,6 +564,7 @@ void Juego::procesarDerribos(){
             if(obstaculo->fueDerribadoPorJugador()){
                 puntaje += obstaculo->getPuntos();
                 registrarEvento(obstaculo->descripcionDerribo());
+                soltarMonedas(centroX, centroY, obstaculo->getMonedas());
             }
             gestorObstaculos.destruir(i);
         }
@@ -637,8 +668,11 @@ void Juego::perder(const QString &causa){
     if(puesto > 0){
         textoPuntaje += "  (puesto " + QString::number(puesto) + " en records)";
     }
+    // Las monedas recogidas se guardan aunque se pierda el nivel
+    guardarMonedas();
+    QString textoMonedas = "Monedas: " + QString::number(monedasGuardadas) + " (se usan en la RULETA)";
     hud.mostrarMensaje(":/ui/banner_game_over_00.png",
-                       causa + "\n" + textoPuntaje + "\n\n" + textoBitacora()
+                       causa + "\n" + textoPuntaje + "\n" + textoMonedas + "\n\n" + textoBitacora()
                        + "\n\nENTER: reintentar   ESC: menu");
 }
 
@@ -682,11 +716,13 @@ void Juego::ganar(){
         archivos.guardarPartida(nombreJugador, nivel.getNumero() + 1, puntaje);
         archivos.desbloquearNivel(nivel.getNumero() + 1);
     }
+    guardarMonedas();
     hud.mostrarMensaje(":/ui/banner_mission_complete_00.png",
                        "Rescataste a los " + QString::number(metaRescatados) + " civiles en "
                        + Hud::formatearTiempo(tiempoUsado) + "\n" + textoTiempo
                        + "Bono +" + QString::number(bonoTiempo + bonoVidas + bonoCombustible)
-                       + "   Puntaje: " + QString::number(puntaje) + "\n\n"
+                       + "   Puntaje: " + QString::number(puntaje) + "\n"
+                       + "Monedas: " + QString::number(monedasGuardadas) + " (se usan en la RULETA)\n\n"
                        + textoBitacora() + "\n\n" + siguientePaso);
 }
 

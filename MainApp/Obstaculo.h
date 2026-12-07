@@ -28,6 +28,7 @@ class Obstaculo : public QGraphicsPixmapItem{
         QString descripcionDerribo() const;
         QString descripcionChoque() const;
         int getPuntos() const;
+        int getMonedas() const;
 
     private:
         TipoObstaculo tipo;

@@ -64,6 +64,8 @@ class Juego : public QGraphicsScene{
         void borrarPuntoRescate();
         void generarRecolectables(double avance);
         void revisarRecolectables();
+        void soltarMonedas(double centroX, double centroY, int cantidad);
+        void guardarMonedas();
         void actualizarCombustible(double segundosTranscurridos);
         void disparar();
         void registrarEvento(const QString &descripcion);
@@ -118,6 +120,8 @@ class Juego : public QGraphicsScene{
         double combustible = 100;     // porcentaje; solo se usa en los niveles 2 y 3
         double distanciaParaRecolectable = 500;
         int municion = municionInicial;
+        int monedasGuardadas = 0;   // las que ya estaban en skins.txt al empezar
+        int monedasNivel = 0;       // las recogidas desde la ultima vez que se guardaron
         bool tocaCombustible = false;   // para alternar bidones y cajas de balas
 
         double tiempoParaOleada = 20;

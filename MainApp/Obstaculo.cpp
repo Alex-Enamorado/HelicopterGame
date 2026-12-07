@@ -167,6 +167,17 @@ int Obstaculo::getPuntos() const{
     return 0;
 }
 
+// Monedas que suelta al ser derribado por el jugador
+int Obstaculo::getMonedas() const{
+    if(tipo == HELI_ENEMIGO){
+        return 3;
+    }
+    if(tipo == DRON){
+        return 2;
+    }
+    return 0;
+}
+
 QString Obstaculo::descripcionChoque() const{
     if(tipo == RAFAGA){
         return "Impacto de artilleria";

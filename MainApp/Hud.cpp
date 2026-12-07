@@ -51,7 +51,7 @@ Hud::Hud(QGraphicsScene *escena){
     indicadorCombustible->hide();
     barraCombustible->hide();
 
-    // Panel debajo de la franja, a la derecha, con las balas que quedan
+    // Panel debajo de la franja, a la derecha, con las balas que quedan y las monedas
     QGraphicsRectItem *panelRecursos = escena->addRect(800, 62, 212, 38, QPen(QColor(240, 192, 48), 3),
                                                         QBrush(QColor(16, 24, 56, 210)));
     panelRecursos->setZValue(10);
@@ -60,6 +60,12 @@ Hud::Hud(QGraphicsScene *escena){
     iconoMunicion->setZValue(11);
     textoMunicion = crearTexto(escena, 840, 62);
     textoMunicion->setZValue(11);
+    QGraphicsPixmapItem *iconoMoneda = escena->addPixmap(cargarSprite(":/ui/hud_coin_00.png"));
+    iconoMoneda->setPos(906, 65);
+    iconoMoneda->setZValue(11);
+    textoMonedas = crearTexto(escena, 940, 62);
+    textoMonedas->setDefaultTextColor(QColor(255, 220, 90));
+    textoMonedas->setZValue(11);
 
     // Aviso grande debajo de la franja (misiles, sin combustible...)
     textoAlerta = crearTexto(escena, 212, 66);
@@ -207,6 +213,10 @@ void Hud::mostrarMunicion(int balas){
     } else {
         textoMunicion->setDefaultTextColor(Qt::white);
     }
+}
+
+void Hud::mostrarMonedas(int monedas){
+    textoMonedas->setPlainText(QString::number(monedas));
 }
 
 void Hud::mostrarAlerta(const QString &texto, double segundos){
