@@ -43,8 +43,8 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     QPushButton *botonNiveles = crearBotonConImagen(":/ui/btn_levels_00.png", this, 1.5);
     QPushButton *botonRecords = crearBotonConImagen(":/ui/btn_records_00.png", this, 1.5);
     QPushButton *botonInstrucciones = crearBotonConImagen(":/ui/btn_instructions_00.png", this, 1.5);
-    // El pack no trae boton RULETA: se armo con sus letras (Herramientas/crear_boton_ruleta.ps1)
-    QPushButton *botonRuleta = crearBotonConImagen(":/ui/btn_ruleta_00.png", this, 1.5);
+    // SHOP abre la ruleta de skins
+    QPushButton *botonTienda = crearBotonConImagen(":/ui/btn_shop_00.png", this, 1.5);
     QPushButton *botonSalir = crearBotonConImagen(":/ui/btn_exit_00.png", this, 1.5);
 
     connect(botonJugar, &QPushButton::clicked, this, &MenuPrincipal::jugar);
@@ -52,7 +52,7 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     connect(botonNiveles, &QPushButton::clicked, this, &MenuPrincipal::niveles);
     connect(botonRecords, &QPushButton::clicked, this, &MenuPrincipal::records);
     connect(botonInstrucciones, &QPushButton::clicked, this, &MenuPrincipal::instrucciones);
-    connect(botonRuleta, &QPushButton::clicked, this, &MenuPrincipal::ruleta);
+    connect(botonTienda, &QPushButton::clicked, this, &MenuPrincipal::ruleta);
     connect(botonSalir, &QPushButton::clicked, this, &MenuPrincipal::salir);
 
     QHBoxLayout *filaNombre = new QHBoxLayout();
@@ -74,12 +74,12 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     filaBotones->addLayout(cuadricula);
     filaBotones->addStretch(1);
 
-    // INSTRUCTIONS es mas ancho que los demas, por eso va en su propia fila junto a RULETA y EXIT
+    // INSTRUCTIONS es mas ancho que los demas, por eso va en su propia fila junto a SHOP y EXIT
     QHBoxLayout *filaFinal = new QHBoxLayout();
     filaFinal->setSpacing(10);
     filaFinal->addStretch(1);
     filaFinal->addWidget(botonInstrucciones);
-    filaFinal->addWidget(botonRuleta);
+    filaFinal->addWidget(botonTienda);
     filaFinal->addWidget(botonSalir);
     filaFinal->addStretch(1);
 
