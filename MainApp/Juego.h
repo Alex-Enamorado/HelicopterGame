@@ -58,6 +58,7 @@ class Juego : public QGraphicsScene{
         void actualizarMisiles(double segundosTranscurridos, double avance);
         void lanzarMisil();
         void soltarHumo(double segundosTranscurridos);
+        void soltarCorrientes(double segundosTranscurridos);
         double centroHelicopteroX() const;
         double centroHelicopteroY() const;
         void actualizarRescate(double segundosTranscurridos);
@@ -115,6 +116,7 @@ class Juego : public QGraphicsScene{
         double tiempoDesdeDisparo = 1;
         double tiempoBannerNivel = 0;
         double tiempoHumo = 0;
+        double tiempoCorriente = 0;
         bool aterrizadoEnHelipad = false;
 
         double combustible = 100;     // porcentaje; solo se usa en los niveles 2 y 3

@@ -12,6 +12,14 @@ Efecto::Efecto(TipoEfecto tipoDeEfecto, double centroX, double centroY){
     } else if(tipoDeEfecto == HUMO){
         animacion.cargar(":/efectos/smoke_puff", 4, 0.12, false);
         velocidadY = -45;   // el humo sube
+    } else if(tipoDeEfecto == CORRIENTE_DERECHA){
+        // Corriente de aire que cruza la pantalla con el viento
+        animacion.cargar(":/viento/wind_gust", 4, 0.18, false);
+        velocidadX = 260;
+    } else if(tipoDeEfecto == CORRIENTE_IZQUIERDA){
+        // El sprite sopla a la derecha: se refleja para el viento hacia la izquierda
+        animacion.cargar(":/viento/wind_gust", 4, 0.18, false, true);
+        velocidadX = -260;
     } else {
         animacion.cargar(":/efectos/sparkle_collect", 4, 0.07, false);
     }
@@ -26,7 +34,7 @@ Efecto::Efecto(TipoEfecto tipoDeEfecto, double centroX, double centroY){
 }
 
 void Efecto::actualizar(double segundosTranscurridos, double avance){
-    setPos(x() - avance, y() + velocidadY * segundosTranscurridos);
+    setPos(x() - avance + velocidadX * segundosTranscurridos, y() + velocidadY * segundosTranscurridos);
     animacion.actualizar(segundosTranscurridos);
     setPixmap(animacion.frameActual());
 }

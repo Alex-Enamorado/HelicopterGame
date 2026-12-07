@@ -104,6 +104,7 @@ void Juego::reiniciarPartida(){
     tiempoAbordaje = 0;
     tiempoDesdeDisparo = 1;
     tiempoHumo = 0;
+    tiempoCorriente = 0;
     combustible = 100;
     distanciaParaRecolectable = 500;
     tocaCombustible = false;
@@ -181,6 +182,7 @@ void Juego::actualizarCuadro(){
     actualizarRescate(segundosTranscurridos);
     actualizarCombustible(segundosTranscurridos);
     soltarHumo(segundosTranscurridos);
+    soltarCorrientes(segundosTranscurridos);
 
     if(estado == JUGANDO){
         tiempoRestante -= segundosTranscurridos;
@@ -641,6 +643,26 @@ void Juego::soltarHumo(double segundosTranscurridos){
     if(tiempoHumo <= 0){
         tiempoHumo = intervalo;
         efectos.crear(HUMO, centroHelicopteroX() - 30, centroHelicopteroY() - 10);
+    }
+}
+
+// Con viento horizontal cruzan corrientes de aire; mas fuerte el viento, mas seguido aparecen
+void Juego::soltarCorrientes(double segundosTranscurridos){
+    int fuerza = Hud::fuerzaViento(vientoActualX, vientoActualY);
+    if(fuerza == 0 || (vientoActualX <= 10 && vientoActualX >= -10)){
+        return;
+    }
+    tiempoCorriente -= segundosTranscurridos;
+    if(tiempoCorriente > 0){
+        return;
+    }
+    tiempoCorriente = 0.9 / fuerza;
+    double posicionX = QRandomGenerator::global()->bounded(100, anchoEscena - 100);
+    double posicionY = QRandomGenerator::global()->bounded(altoHud + 60, (int)alturaSuelo - 80);
+    if(vientoActualX > 0){
+        efectos.crear(CORRIENTE_DERECHA, posicionX, posicionY);
+    } else {
+        efectos.crear(CORRIENTE_IZQUIERDA, posicionX, posicionY);
     }
 }
 
