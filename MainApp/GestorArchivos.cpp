@@ -286,6 +286,55 @@ void GestorArchivos::guardarUltimoJugador(const QString &nombre){
     }
 }
 
+// skins.txt tiene tres renglones: las monedas, la skin que se usa
+// y un 1 o un 0 por cada skin, segun si ya se gano (por ejemplo 1001000)
+Garaje GestorArchivos::leerGaraje() const{
+    Garaje garaje;
+    ifstream archivo(rutaDe("skins.txt"));
+    if(!archivo.is_open()){
+        return garaje;   // la primera vez no hay monedas ni skins ganadas
+    }
+    string textoMonedas;
+    string textoSkin;
+    string textoSkins;
+    getline(archivo, textoMonedas);
+    getline(archivo, textoSkin);
+    getline(archivo, textoSkins);
+    archivo.close();
+
+    int monedas = 0;
+    if(convertirEntero(textoMonedas, monedas) && monedas >= 0){
+        garaje.monedas = monedas;
+    }
+    // La skin 0 no se lee: siempre se tiene
+    for(int i = 1; i < cantidadSkins && i < (int)textoSkins.size(); i++){
+        garaje.tieneSkin[i] = textoSkins[i] == '1';
+    }
+    // Solo se usa la skin guardada si existe y ya se gano; si no, la original
+    int skin = 0;
+    if(convertirEntero(textoSkin, skin) && skin >= 0 && skin < cantidadSkins && garaje.tieneSkin[skin]){
+        garaje.skinActual = skin;
+    }
+    return garaje;
+}
+
+void GestorArchivos::guardarGaraje(const Garaje &garaje){
+    ofstream archivo(rutaDe("skins.txt"), ios::out | ios::trunc);
+    if(!archivo.is_open()){
+        return;
+    }
+    archivo << garaje.monedas << '\n' << garaje.skinActual << '\n';
+    for(int i = 0; i < cantidadSkins; i++){
+        if(garaje.tieneSkin[i]){
+            archivo << '1';
+        } else {
+            archivo << '0';
+        }
+    }
+    archivo << '\n';
+    archivo.close();
+}
+
 // Sin espacios en los extremos, sin ; (es el separador de los archivos) y de 12 letras como maximo
 QString GestorArchivos::limpiarNombre(const QString &nombre){
     QString limpio = nombre;

@@ -6,13 +6,18 @@
 using namespace std;
 
 Helicoptero::Helicoptero(){
-    animacionQuieto.cargar(":/helicoptero/idle", 4, 0.06);
-    animacionAvanzar.cargar(":/helicoptero/forward", 4, 0.06);
-    animacionFrenar.cargar(":/helicoptero/brake", 4, 0.06);
-    animacionSubir.cargar(":/helicoptero/climb", 2, 0.06);
-    animacionBajar.cargar(":/helicoptero/descend", 2, 0.06);
-    animacionDanado.cargar(":/helicoptero/damaged", 4, 0.06);
-    animacionChoque.cargar(":/helicoptero/crash", 6, 0.12, false);
+    cargarSkin(":/helicoptero");
+}
+
+// Carga los frames de una skin; todas las skins tienen las mismas animaciones y tamanos
+void Helicoptero::cargarSkin(const QString &carpeta){
+    animacionQuieto.cargar(carpeta + "/idle", 4, 0.06);
+    animacionAvanzar.cargar(carpeta + "/forward", 4, 0.06);
+    animacionFrenar.cargar(carpeta + "/brake", 4, 0.06);
+    animacionSubir.cargar(carpeta + "/climb", 2, 0.06);
+    animacionBajar.cargar(carpeta + "/descend", 2, 0.06);
+    animacionDanado.cargar(carpeta + "/damaged", 4, 0.06);
+    animacionChoque.cargar(carpeta + "/crash", 6, 0.12, false);
     animacionActual = &animacionQuieto;
     setPixmap(animacionActual->frameActual());
 
@@ -21,7 +26,6 @@ Helicoptero::Helicoptero(){
         pixmap().height() / 2.0
     );
 }
-
 
 
 // Lo deja quieto en la posicion indicada, como al empezar una partida

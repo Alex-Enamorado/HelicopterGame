@@ -13,4 +13,13 @@ const int vidasMaximas = 3;
 const int maximoRecords = 10;   // renglones de la tabla de records
 const double velocidadAterrizajeSegura = 300;  // px/s; si toca el suelo mas rapido se dana
 
+// Skins del helicoptero: la 0 es la original y las demas se ganan en la ruleta
+const int cantidadSkins = 7;
+const char *const nombresSkins[cantidadSkins] = { "MILITAR", "DESIERTO", "ARTICO", "MARINA",
+                                                  "RESCATE", "NOCTURNO", "ESPACIAL" };
+// Carpeta de los frames de cada skin dentro de recursos.qrc
+const char *const carpetasSkins[cantidadSkins] = { ":/helicoptero", ":/skins/desert", ":/skins/arctic",
+                                                   ":/skins/navy", ":/skins/civil", ":/skins/stealth",
+                                                   ":/skins/space" };
+
 #endif

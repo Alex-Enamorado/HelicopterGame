@@ -45,6 +45,9 @@ void Juego::iniciar(int numeroNivel, int puntajeInicial){
     puntaje = puntajeInicial;
     puntajeInicioNivel = puntajeInicial;
     nivel.cargar(numeroNivel);
+    // El helicoptero usa la skin que el jugador eligio en la ruleta (skins.txt)
+    Garaje garaje = archivos.leerGaraje();
+    helicoptero->cargarSkin(carpetasSkins[garaje.skinActual]);
     reiniciarPartida();
     relojEntreCuadros.start();
     nanosegundosAnteriores = 0;

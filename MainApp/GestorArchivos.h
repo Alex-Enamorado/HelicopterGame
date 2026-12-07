@@ -2,6 +2,7 @@
 #define GESTORARCHIVOS_H
 #include <QString>
 #include <string>
+#include "Constantes.h"
 
 // Un renglon de la tabla de records
 struct Record{
@@ -10,9 +11,16 @@ struct Record{
     int nivel = 0;     // nivel al que llego
 };
 
+// Monedas del jugador y skins que ya gano en la ruleta
+struct Garaje{
+    int monedas = 0;
+    int skinActual = 0;
+    bool tieneSkin[cantidadSkins] = { true };   // la skin 0 siempre esta; las demas empiezan en false
+};
+
 // Lee y escribe los archivos de texto del juego con fstream:
 // records.txt (top 10), tiempos.txt (mejor tiempo por nivel), partida.txt (partida guardada),
-// progreso.txt (niveles desbloqueados) y jugador.txt (ultimo nombre usado)
+// progreso.txt (niveles desbloqueados), jugador.txt (ultimo nombre usado) y skins.txt (monedas y skins)
 class GestorArchivos{
     public:
         GestorArchivos();
@@ -34,6 +42,9 @@ class GestorArchivos{
 
         QString leerUltimoJugador() const;
         void guardarUltimoJugador(const QString &nombre);
+
+        Garaje leerGaraje() const;
+        void guardarGaraje(const Garaje &garaje);
 
         static QString limpiarNombre(const QString &nombre);
 
