@@ -26,5 +26,7 @@ const char *const nombresSkins[cantidadSkins] = { "MILITAR", "DESIERTO", "ARTICO
 const char *const carpetasSkins[cantidadSkins] = { ":/helicoptero", ":/skins/desert", ":/skins/arctic",
                                                    ":/skins/navy", ":/skins/civil", ":/skins/stealth",
                                                    ":/skins/space" };
+const int precioGiro = 10;          // monedas que cuesta girar la ruleta
+const int devolucionRepetida = 5;   // monedas que se devuelven si sale una skin que ya se tenia
 
 #endif
