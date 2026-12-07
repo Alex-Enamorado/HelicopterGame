@@ -52,18 +52,18 @@ Hud::Hud(QGraphicsScene *escena){
     barraCombustible->hide();
 
     // Panel debajo de la franja, a la derecha, con las balas que quedan y las monedas
-    QGraphicsRectItem *panelRecursos = escena->addRect(800, 62, 212, 38, QPen(QColor(240, 192, 48), 3),
+    QGraphicsRectItem *panelRecursos = escena->addRect(816, 62, 196, 38, QPen(QColor(240, 192, 48), 3),
                                                         QBrush(QColor(16, 24, 56, 210)));
     panelRecursos->setZValue(10);
     QGraphicsPixmapItem *iconoMunicion = escena->addPixmap(cargarSprite(":/recolectables/ammo_glint_00.png", 1));
-    iconoMunicion->setPos(806, 65);
+    iconoMunicion->setPos(822, 65);
     iconoMunicion->setZValue(11);
-    textoMunicion = crearTexto(escena, 840, 62);
+    textoMunicion = crearTexto(escena, 856, 62);
     textoMunicion->setZValue(11);
     QGraphicsPixmapItem *iconoMoneda = escena->addPixmap(cargarSprite(":/ui/hud_coin_00.png"));
-    iconoMoneda->setPos(906, 65);
+    iconoMoneda->setPos(914, 65);
     iconoMoneda->setZValue(11);
-    textoMonedas = crearTexto(escena, 940, 62);
+    textoMonedas = crearTexto(escena, 948, 62);
     textoMonedas->setDefaultTextColor(QColor(255, 220, 90));
     textoMonedas->setZValue(11);
 
