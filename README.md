@@ -5,8 +5,9 @@ Integrantes: **Alex Enamorado** y **Oscar Canahuati**.
 
 Juego 2D en C++ con Qt (QGraphicsScene / QGraphicsView). El jugador controla el empuje
 de un helicóptero de rescate, esquiva obstáculos, misiles y artillería, derriba enemigos,
-reposta combustible y aterriza en los helipads para que suban los civiles antes de que se
-acabe el tiempo.
+recoge en el aire bidones de combustible, cajas de balas y monedas, y aterriza en los helipads
+para que suban los civiles antes de que se acabe el tiempo. Con las monedas se gira una ruleta
+que regala skins para el helicóptero.
 
 > Estado: **juego completo**. La lista de lo hecho está en [`AVANCE.md`](AVANCE.md).
 
@@ -16,7 +17,7 @@ En la sección **Releases** del repositorio está el archivo `HelicopterRescue_W
 Se descomprime en cualquier carpeta y se abre `HelicopterRescue.exe`. No necesita instalar
 nada: la carpeta ya trae las DLL de Qt (se preparó con `windeployqt`).
 
-Los récords, los mejores tiempos y la partida guardada se escriben en
+Los récords, los mejores tiempos, la partida guardada, las monedas y las skins se escriben en
 `%APPDATA%\HelicopterRescue\` (archivos de texto).
 
 ## Requisitos para compilar
@@ -65,7 +66,7 @@ medio de `MainApp/recursos.qrc` y quedan incrustados dentro del ejecutable.
 | ESPACIO o ↑ | Subir (empuje del rotor) |
 | ↓ | Bajar más rápido |
 | ← / → | Moverse hacia atrás / avanzar (al avanzar se desplaza el escenario) |
-| X | Disparar |
+| X | Disparar (cada disparo gasta una bala) |
 | P | Pausa |
 | M / N | Apagar o prender la música / los efectos de sonido |
 | ENTER | Al terminar: siguiente nivel o reintentar |
@@ -74,7 +75,7 @@ medio de `MainApp/recursos.qrc` y quedan incrustados dentro del ejecutable.
 ## Qué hay implementado
 
 - Menú con nombre del piloto y los botones del pack: PLAY, CONTINUE (partida guardada), LEVELS,
-  RECORDS, INSTRUCTIONS y EXIT, todo en una sola ventana (`QStackedWidget`).
+  RECORDS, INSTRUCTIONS, RULETA y EXIT, todo en una sola ventana (`QStackedWidget`).
 - Física del helicóptero: gravedad, empuje, inercia, fricción lateral, rotación suave y viento.
 - Fondo que se desplaza (una sola imagen, sin parallax) y obstáculos propios de cada escenario.
 - Obstáculos en un **arreglo dinámico de punteros** (`Obstaculo**`): torres y casas (estáticos),
@@ -89,7 +90,13 @@ medio de `MainApp/recursos.qrc` y quedan incrustados dentro del ejecutable.
 - Bitácora de eventos con una **pila** (`NodoEvento`), mostrada al terminar la misión.
 - **Hilo secundario con `QThread`** (`CalculadorAmbiente`): calcula el viento, las turbulencias
   y la puntería de la artillería, y se comunica con el juego solo por señales y slots.
-- Combustible con plataformas de repostaje en los niveles 2 y 3.
+- **Recolectables en el aire** en otro arreglo de punteros (`Recolectable**`): bidones de
+  combustible (niveles 2 y 3, +35 %), cajas de balas (+15; se empieza con 30 y cada disparo gasta
+  una) y monedas, que sueltan los drones (2) y helicópteros enemigos (3) al ser derribados.
+- **Ruleta de skins**: cada giro cuesta 10 monedas y da una de las 6 skins del pack (desierto,
+  ártico, marina, rescate civil, nocturno y espacial). La rueda se dibuja con `QPainter` y gira
+  con desaceleración constante; si sale una skin repetida se devuelven 5 monedas. Las monedas y
+  las skins ganadas se guardan en `skins.txt`.
 - Puntaje, top 10 de récords (ordenamiento por inserción y búsqueda lineal hechos a mano),
   mejor tiempo por nivel y partida guardada en **archivos de texto con `fstream`**.
 - Pausa (P y automática al perder el foco), sonido y música (`QSoundEffect`, `QMediaPlayer`).
@@ -100,7 +107,7 @@ medio de `MainApp/recursos.qrc` y quedan incrustados dentro del ejecutable.
 | Nivel | Escenario | Civiles | Tiempo | Reglas |
 |---|---|---|---|---|
 | 1 | Zona Urbana Sitiada (ciudad) | 5 | 2:00 | Viento en calma, fuego leve |
-| 2 | Valle de Conflicto (selva) | 10 | 2:50 | Viento constante, combustible y repostaje, misiles |
+| 2 | Valle de Conflicto (selva) | 10 | 2:50 | Viento constante, combustible (bidones en el aire), misiles |
 | 3 | Base Enemiga bajo Tormenta (nieve) | 15 | 3:20 | Turbulencias, artillería, más misiles, tolerancia cero |
 
 ## Estructura
@@ -110,7 +117,7 @@ HelicopterGame/
 ├── MainApp/                    código fuente (.h y .cpp), CMakeLists.txt y recursos.qrc
 ├── Recursos/HelicopterRescue/  sprites y fondos de pixel art que usa el juego
 ├── Recursos/Sonidos/           efectos y música (.wav generados con Herramientas/generar_sonidos.js)
-├── Herramientas/               scripts: generar sonidos y empaquetar la versión para Windows
+├── Herramientas/               scripts: generar sonidos, armar el botón RULETA y empaquetar
 ├── Documentos/                 manuales, informe final, presentación, diagramas, fuentes y capturas
 ├── Informe_Avance_Helicopter_Rescue.docx   informe de la fase de avance (60 %)
 ├── AVANCE.md                   lo hecho, por fase
@@ -132,6 +139,8 @@ classDiagram
     QWidget <|-- PantallaInstrucciones
     QWidget <|-- PantallaNiveles
     QWidget <|-- PantallaRecords
+    QWidget <|-- PantallaRuleta
+    QWidget <|-- Ruleta
     QGraphicsView <|-- VistaJuego
     QGraphicsScene <|-- Juego
     QObject <|-- CalculadorAmbiente
@@ -141,11 +150,14 @@ classDiagram
     QGraphicsPixmapItem <|-- Civil
     QGraphicsPixmapItem <|-- Misil
     QGraphicsPixmapItem <|-- Efecto
+    QGraphicsPixmapItem <|-- Recolectable
 
     VentanaPrincipal *-- MenuPrincipal
     VentanaPrincipal *-- PantallaInstrucciones
     VentanaPrincipal *-- PantallaNiveles
     VentanaPrincipal *-- PantallaRecords
+    VentanaPrincipal *-- PantallaRuleta
+    PantallaRuleta *-- Ruleta
     VentanaPrincipal *-- Juego
     VentanaPrincipal *-- VistaJuego
     VistaJuego --> Juego : teclas
@@ -155,6 +167,7 @@ classDiagram
     Juego *-- Hud
     Juego *-- GestorObstaculos
     Juego *-- GestorEfectos
+    Juego *-- GestorRecolectables
     Juego *-- ListaProyectiles
     Juego *-- ColaMisiles
     Juego *-- PilaEventos
@@ -162,11 +175,11 @@ classDiagram
     Juego *-- Sonidos
     Juego o-- Helicoptero
     Juego *-- PuntoRescate
-    Juego *-- PuntoRepostaje
     Juego ..> CalculadorAmbiente : señales (QThread)
 
     GestorObstaculos *-- Obstaculo : Obstaculo**
     GestorEfectos *-- Efecto : Efecto**
+    GestorRecolectables *-- Recolectable : Recolectable**
     ListaProyectiles *-- NodoProyectil
     NodoProyectil --> Proyectil
     ColaMisiles *-- NodoMisil

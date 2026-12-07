@@ -29,7 +29,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 ## Fase final (≈40%)
 
 - [x] Hilo secundario con `QThread` (`CalculadorAmbiente`) que calcula el viento y las turbulencias y las manda con señales y slots
-- [x] Reglas especiales del nivel 2: viento constante, combustible limitado y plataformas de repostaje (`PuntoRepostaje`)
+- [x] Reglas especiales del nivel 2: viento constante, combustible limitado y plataformas de repostaje (`PuntoRepostaje`; el 7 de diciembre se cambiaron por bidones en el aire)
 - [x] Reglas especiales del nivel 3: turbulencias, artillería apuntada por el hilo secundario (radar) y tolerancia cero al aterrizar
 - [x] Enemigos que disparan: drones y helicópteros enemigos, con sus balas en otra lista enlazada
 - [x] Oleadas de misiles con una cola FIFO (`ColaMisiles` con `NodoMisil`)
@@ -44,6 +44,17 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Versión portable para Windows con `windeployqt` (`Herramientas/empaquetar.ps1` arma el .zip; se eligió .zip en lugar de instalador)
 - [x] Publicación en GitHub Releases (v1.0 con `HelicopterRescue_Windows.zip`): https://github.com/Alex-Enamorado/HelicopterGame/releases/tag/v1.0
 - [x] Presentación para la defensa (`Documentos/Presentacion_Defensa.pptx`, 15 diapositivas con notas del orador)
+
+## Cambios del 7 de diciembre
+
+- [x] Revisión del pack nuevo (`HELICOPTER_RESCUE_asset_pack.zip`): se copiaron las 5 skins del helicóptero y la nave espacial a `Recursos/HelicopterRescue/`
+- [x] Skins: `Helicoptero::cargarSkin()` carga los frames de la skin elegida
+- [x] Se quitaron las plataformas de repostaje (`PuntoRepostaje`): ahora hay bidones de combustible flotando en el aire (`Recolectable` y `GestorRecolectables` con `Recolectable**`)
+- [x] Munición limitada (30 balas al empezar) y cajas de balas que se recogen en el aire (+15)
+- [x] Monedas: los drones sueltan 2 y los helicópteros enemigos 3 al ser derribados; se recogen en el aire
+- [x] Ruleta de skins (`Ruleta` y `PantallaRuleta`): 10 monedas por giro, monedas y skins guardadas en `skins.txt`
+- [x] Botón RULETA armado con las letras del pack (`Herramientas/crear_boton_ruleta.ps1`) y sonidos nuevos de recarga y moneda
+- [x] Pantalla de instrucciones, README y `MainApp/DOCUMENTACION.md` actualizados
 
 ## Documentos
 

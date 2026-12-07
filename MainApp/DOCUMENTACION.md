@@ -17,43 +17,45 @@ y los sonidos (`../Recursos/Sonidos`) se declaran en `recursos.qrc` y quedan den
 | Archivo | Qué hace |
 |---|---|
 | `MainApp.cpp` | `main()`: crea la aplicación y la `VentanaPrincipal` |
-| `VentanaPrincipal` | `QStackedWidget` de 1024×600 que cambia entre menú, instrucciones, niveles, récords y juego |
-| `MenuPrincipal` | Nombre del piloto y botones PLAY, CONTINUE, LEVELS, RECORDS, INSTRUCTIONS y EXIT (imágenes del pack) |
+| `VentanaPrincipal` | `QStackedWidget` de 1024×600 que cambia entre menú, instrucciones, niveles, récords, ruleta y juego |
+| `MenuPrincipal` | Nombre del piloto y botones PLAY, CONTINUE, LEVELS, RECORDS, INSTRUCTIONS, RULETA y EXIT (imágenes del pack) |
 | `PantallaInstrucciones` | Controles, objetivo y reglas de cada nivel |
 | `PantallaNiveles` | Selección de niveles; los no ganados aparecen bloqueados |
 | `PantallaRecords` | Top 10, mejores tiempos y buscador de pilotos |
+| `PantallaRuleta` | Gasta monedas para girar la ruleta, muestra las skins ganadas y deja elegir con cuál volar (`QButtonGroup`) |
+| `Ruleta` | `QWidget` que dibuja la rueda con `QPainter` (un sector por skin) y la hace girar con desaceleración constante |
 | `VistaJuego` | `QGraphicsView` que muestra la escena y le pasa las teclas al `Juego` |
 | `Juego` | `QGraphicsScene` con el bucle principal (`QTimer`), estados, reglas y el hilo secundario |
 | `CalculadorAmbiente` | Trabajador del hilo secundario (`QThread`): viento, turbulencias y artillería |
-| `Helicoptero` | Física (gravedad, empuje, inercia, fricción, viento), rotación, animaciones, golpes, combustible |
+| `Helicoptero` | Física (gravedad, empuje, inercia, fricción, viento), rotación, animaciones, golpes, combustible y skin (`cargarSkin`) |
 | `Animacion` | Arreglo fijo de frames (`QPixmap frames[8]`); puede reflejarlos |
 | `Fondo` | Dos copias de la imagen del nivel que se desplazan juntas |
 | `Obstaculo` | Torre o casa (según el escenario), dron, helicóptero enemigo o ráfaga de artillería |
-| `GestorObstaculos` / `GestorEfectos` | Arreglos dinámicos de punteros `Obstaculo**` (12) y `Efecto**` (24) |
+| `GestorObstaculos` / `GestorEfectos` / `GestorRecolectables` | Arreglos dinámicos de punteros `Obstaculo**` (12), `Efecto**` (24) y `Recolectable**` (16) |
 | `Efecto` | Explosión, humo, polvo o brillo que se ve una vez |
+| `Recolectable` | Bidón de combustible, caja de balas o moneda que flota en el aire y se recoge al tocarlo |
 | `Proyectil` / `ListaProyectiles` | Bala del jugador o enemiga y lista enlazada simple (`NodoProyectil`) |
 | `Misil` / `ColaMisiles` | Misil enemigo y cola FIFO de las oleadas (`NodoMisil`) |
 | `Civil` / `ColaRescate` / `PuntoRescate` | Civil, cola FIFO (`NodoRescate`) y helipad |
-| `PuntoRepostaje` | Plataforma con tanques de combustible |
 | `PilaEventos` | Pila LIFO de la bitácora (`NodoEvento`) |
-| `GestorArchivos` | Archivos de texto con `fstream`, ordenamiento por inserción y búsqueda lineal |
-| `Hud` | Vidas, rescatados, puntaje, nivel, combustible, tiempo, viento, avisos y mensajes |
+| `GestorArchivos` | Archivos de texto con `fstream`, ordenamiento por inserción, búsqueda lineal y `struct Garaje` (monedas y skins) |
+| `Hud` | Vidas, rescatados, puntaje, nivel, combustible, tiempo, viento, balas, monedas, avisos y mensajes |
 | `Nivel` | Datos y reglas de cada uno de los 3 niveles |
 | `Sonidos` | Efectos (`QSoundEffect`) y música (`QMediaPlayer`) |
 | `Sprites` | `cargarSprite()` (escala sin suavizar) y `crearBotonConImagen()` |
-| `Constantes.h` | Medidas de la escena, vidas, niveles, récords y tolerancia de aterrizaje |
+| `Constantes.h` | Medidas de la escena, vidas, niveles, récords, tolerancia de aterrizaje, munición, skins y precio de la ruleta |
 
 ## Bucle del juego
 
 `Juego::actualizarCuadro()` se llama cada ~16 ms con un `QTimer` (en pausa el timer está detenido):
 
 1. Calcula el tiempo transcurrido con `QElapsedTimer::nsecsElapsed()` (máximo 0.05 s).
-2. Actualiza el helicóptero y revisa techo, suelo, helipad o plataforma (tolerancia de aterrizaje).
+2. Actualiza el helicóptero y revisa techo, suelo o helipad (tolerancia de aterrizaje).
 3. Si la partida terminó, solo terminan las explosiones.
-4. Mueve el mundo (cámara en x = 380): fondo, obstáculos, balas, misiles, puntos de rescate y repostaje.
-5. Disparos enemigos, oleadas de misiles, impactos y `procesarDerribos()` (explosiones, puntos y bitácora).
-6. Genera obstáculos, helipads o plataformas según la distancia recorrida.
-7. Revisa colisiones, rescate, combustible y cronómetro; manda la posición del helicóptero al hilo
+4. Mueve el mundo (cámara en x = 380): fondo, obstáculos, recolectables, balas, misiles y puntos de rescate.
+5. Disparos enemigos, oleadas de misiles, impactos y `procesarDerribos()` (explosiones, puntos, bitácora y monedas).
+6. Genera obstáculos, helipads y recolectables (bidones y cajas de balas) según la distancia recorrida.
+7. Revisa colisiones, recolectables que toca el helicóptero, rescate, combustible y cronómetro; manda la posición del helicóptero al hilo
    (radar) y actualiza el HUD.
 
 ## Hilo secundario
@@ -79,7 +81,7 @@ Aterrizar a más de 300 px/s quita una vida (en el nivel 3, tolerancia cero: des
 
 | Estructura | Clase | Uso |
 |---|---|---|
-| Arreglo dinámico de punteros | `GestorObstaculos` (`Obstaculo**`), `GestorEfectos` (`Efecto**`) | `new` al crear, `delete` y `nullptr` al salir o terminar |
+| Arreglo dinámico de punteros | `GestorObstaculos` (`Obstaculo**`), `GestorEfectos` (`Efecto**`), `GestorRecolectables` (`Recolectable**`) | `new` al crear, `delete` y `nullptr` al salir, terminar o recogerse |
 | Cola FIFO | `ColaRescate` (`NodoRescate`), `ColaMisiles` (`NodoMisil`) | Civiles en el helipad; oleadas de misiles (salen solo por el frente) |
 | Lista enlazada simple | `ListaProyectiles` (`NodoProyectil`) | Balas del jugador y balas enemigas |
 | Pila LIFO | `PilaEventos` (`NodoEvento`) | Bitácora; al final se muestran los últimos 5 eventos |
@@ -87,12 +89,14 @@ Aterrizar a más de 300 px/s quita una vida (en el nivel 3, tolerancia cero: des
 ## Archivos de datos
 
 En `%APPDATA%\HelicopterRescue`: `records.txt` (nombre;puntaje;nivel), `tiempos.txt` (nivel;nombre;segundos),
-`partida.txt` (nombre;nivel;puntaje), `progreso.txt` (nivel desbloqueado) y `jugador.txt` (último nombre).
+`partida.txt` (nombre;nivel;puntaje), `progreso.txt` (nivel desbloqueado), `jugador.txt` (último nombre)
+y `skins.txt` (tres renglones: monedas, skin en uso y un 1 o 0 por cada skin ganada, por ejemplo `1001000`).
+Las monedas se suman al archivo al ganar, al perder, al volver al menú y al cerrar la ventana.
 
 ## Memoria
 
 * Los widgets, la escena y sus items los borra Qt (padre o escena).
-* Obstáculos, efectos, balas, misiles, civiles, helipads, plataformas y nodos se crean con `new` y los
+* Obstáculos, efectos, recolectables, balas, misiles, civiles, helipads y nodos se crean con `new` y los
   libera la clase que los maneja. Borrar un `QGraphicsItem` lo saca de la escena.
 * Después de cada `delete` el puntero queda en `nullptr`.
 * Prueba: 95 s de juego con reintentos, memoria estable entre 55 y 58 MB.
@@ -103,7 +107,11 @@ En `%APPDATA%\HelicopterRescue`: `records.txt` (nombre;puntaje;nivel), `tiempos.
 |---|---|
 | Menú, nombre del piloto, LEVELS, RECORDS, INSTRUCTIONS | Correcto |
 | Nivel 1 completo con piloto automático (5 civiles en 25 s) | Correcto |
-| Nivel 2: viento, combustible, repostaje (un evento por visita), misiles | Correcto |
+| Nivel 2: viento, combustible, bidones en el aire (suben el tanque y se anotan en la bitácora), misiles | Correcto |
+| Cajas de balas: +15 al recogerlas, -1 por disparo, aviso SIN BALAS en 0 | Correcto |
+| Monedas al derribar drones y helicópteros; se guardan en `skins.txt` | Correcto |
+| Ruleta: cobra 10 monedas, la flecha marca la skin ganada, devuelve 5 si es repetida | Correcto |
+| La skin elegida se ve en el helicóptero al empezar el nivel | Correcto |
 | Nivel 3: turbulencias, artillería, helicóptero enemigo, tolerancia cero | Correcto |
 | Récords con renglones dañados en el archivo | Se ignoran |
 | Pausa (P), música (M), salida con el hilo activo (código 0) | Correcto |
