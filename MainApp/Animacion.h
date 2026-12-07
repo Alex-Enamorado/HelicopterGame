@@ -6,7 +6,7 @@
 // Guarda los frames de una animacion y decide cual mostrar segun el tiempo
 class Animacion{
     public:
-        void cargar(const QString &rutaBase, int cantidad, double segundosEntreFrames, bool seRepite = true, bool reflejar = false);
+        void cargar(const QString &rutaBase, int cantidad, double segundosEntreFrames, bool seRepite = true, bool reflejar = false, double escala = 2);
         void actualizar(double segundosTranscurridos);
         void reiniciar();
         QPixmap frameActual() const;

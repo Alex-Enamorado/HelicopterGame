@@ -7,7 +7,7 @@ using namespace std;
 
 Juego::Juego(QObject *objetoPadre)
     : QGraphicsScene(0, 0, anchoEscena, altoEscena, objetoPadre),
-      fondo(this), gestorObstaculos(this), efectos(this), hud(this){
+      fondo(this), gestorObstaculos(this), efectos(this), recolectables(this), hud(this){
     // Casi todo se mueve en cada cuadro, asi que no conviene que la escena indexe los items
     setItemIndexMethod(QGraphicsScene::NoIndex);
     // Color de la franja de arriba, donde va el HUD
@@ -38,7 +38,6 @@ Juego::~Juego(){
     hiloAmbiente.quit();
     hiloAmbiente.wait();
     borrarPuntoRescate();
-    borrarPuntoRepostaje();
 }
 
 void Juego::iniciar(int numeroNivel, int puntajeInicial){
@@ -70,12 +69,12 @@ void Juego::detener(){
 void Juego::reiniciarPartida(){
     gestorObstaculos.vaciar();
     efectos.vaciar();
+    recolectables.vaciar();
     proyectiles.vaciar();
     balasEnemigas.vaciar();
     misiles.vaciar();
     bitacora.vaciar();
     borrarPuntoRescate();
-    borrarPuntoRepostaje();
     soltarTeclas();
     // El helicoptero empieza apoyado en el suelo, listo para despegar
     helicoptero->reiniciar(150, 0);
@@ -101,8 +100,8 @@ void Juego::reiniciarPartida(){
     tiempoDesdeDisparo = 1;
     tiempoHumo = 0;
     combustible = 100;
-    repostando = false;
-    tocaRepostaje = false;
+    distanciaParaRecolectable = 500;
+    tocaCombustible = false;
     tiempoParaOleada = nivel.getIntervaloOleada();
     misilesPorLanzar = 0;
     tiempoEntreMisiles = 0;
@@ -151,6 +150,7 @@ void Juego::actualizarCuadro(){
     gestorObstaculos.actualizar(segundosTranscurridos, avance);
     dispararEnemigos(segundosTranscurridos);
     efectos.actualizar(segundosTranscurridos, avance);
+    recolectables.actualizar(segundosTranscurridos, avance);
     proyectiles.actualizar(segundosTranscurridos, avance);
     balasEnemigas.actualizar(segundosTranscurridos, avance);
     actualizarMisiles(segundosTranscurridos, avance);
@@ -165,14 +165,10 @@ void Juego::actualizarCuadro(){
             borrarPuntoRescate();
         }
     }
-    if(puntoRepostaje != nullptr){
-        puntoRepostaje->actualizar(avance);
-        if(puntoRepostaje->salioDePantalla()){
-            borrarPuntoRepostaje();
-        }
-    }
     generarElementos(avance);
+    generarRecolectables(avance);
     revisarColisiones();
+    revisarRecolectables();
     procesarDerribos();
     actualizarRescate(segundosTranscurridos);
     actualizarCombustible(segundosTranscurridos);
@@ -230,7 +226,7 @@ void Juego::recibirDisparoArtilleria(double objetivoX, double objetivoY){
     gestorObstaculos.crearRafaga(objetivoX, objetivoY);
 }
 
-// El techo es la franja del HUD. El suelo es la calle, o la plataforma si esta encima de una
+// El techo es la franja del HUD. El suelo es la calle, o el helipad si esta encima de uno
 void Juego::revisarLimites(){
     if(helicoptero->y() < altoHud){
         helicoptero->tocarTecho(altoHud);
@@ -238,16 +234,11 @@ void Juego::revisarLimites(){
 
     double superficie = alturaSuelo;
     bool sobreHelipad = puntoRescate != nullptr && puntoRescate->estaSobreHelipad(helicoptero);
-    bool sobreRepostaje = puntoRepostaje != nullptr && puntoRepostaje->estaSobrePlataforma(helicoptero);
     if(sobreHelipad){
         superficie = puntoRescate->getAlturaHelipad();
     }
-    if(sobreRepostaje){
-        superficie = puntoRepostaje->getAlturaPlataforma();
-    }
 
     aterrizadoEnHelipad = false;
-    aterrizadoEnRepostaje = false;
     if(helicoptero->y() + helicoptero->pixmap().height() > superficie){
         // Tolerancia de velocidad: si llega al suelo muy rapido, el golpe lo dana
         bool llegoMuyRapido = helicoptero->getVelocidadY() > velocidadAterrizajeSegura;
@@ -266,9 +257,8 @@ void Juego::revisarLimites(){
         }
         helicoptero->aterrizar(superficie);
         aterrizadoEnHelipad = sobreHelipad;
-        aterrizadoEnRepostaje = sobreRepostaje;
-        // Sin combustible ya no puede despegar: si no cayo en una plataforma de repostaje, pierde
-        if(estado == JUGANDO && combustible <= 0 && !sobreRepostaje){
+        // Sin combustible ya no puede despegar: si toca el suelo antes de recoger un bidon, pierde
+        if(estado == JUGANDO && combustible <= 0){
             perder("Se acabo el combustible");
         }
     }
@@ -293,21 +283,14 @@ void Juego::generarElementos(double avance){
         return;
     }
 
-    // Cada dos obstaculos aparece un punto especial (si no hay otro en pantalla)
-    if(puntoRescate == nullptr && puntoRepostaje == nullptr && obstaculosDesdeRescate >= 2){
-        // Con combustible se alternan rescate y repostaje; si queda poco, toca repostaje
-        if(nivel.getUsaCombustible() && (tocaRepostaje || combustible < 35)){
-            puntoRepostaje = new PuntoRepostaje(this, anchoEscena + 20);
-            tocaRepostaje = false;
-        } else {
-            // Nunca aparecen mas civiles de los que faltan, como maximo 3 por punto
-            int cantidadCiviles = metaRescatados - rescatados;
-            if(cantidadCiviles > 3){
-                cantidadCiviles = 3;
-            }
-            puntoRescate = new PuntoRescate(this, anchoEscena + 20, cantidadCiviles);
-            tocaRepostaje = true;
+    // Cada dos obstaculos aparece un punto de rescate (si no hay otro en pantalla)
+    if(puntoRescate == nullptr && obstaculosDesdeRescate >= 2){
+        // Nunca aparecen mas civiles de los que faltan, como maximo 3 por punto
+        int cantidadCiviles = metaRescatados - rescatados;
+        if(cantidadCiviles > 3){
+            cantidadCiviles = 3;
         }
+        puntoRescate = new PuntoRescate(this, anchoEscena + 20, cantidadCiviles);
         obstaculosDesdeRescate = 0;
         // Se deja espacio libre para que se pueda aterrizar sin chocar
         distanciaParaSiguiente = 700;
@@ -414,36 +397,47 @@ void Juego::borrarPuntoRescate(){
     puntoRescate = nullptr;
 }
 
-void Juego::borrarPuntoRepostaje(){
-    delete puntoRepostaje;
-    puntoRepostaje = nullptr;
+// En los niveles con combustible, cada cierta distancia aparece un bidon flotando por la derecha
+void Juego::generarRecolectables(double avance){
+    if(!nivel.getUsaCombustible()){
+        return;
+    }
+    distanciaParaRecolectable -= avance;
+    if(distanciaParaRecolectable > 0){
+        return;
+    }
+    distanciaParaRecolectable = QRandomGenerator::global()->bounded(900, 1300);
+    double alturaY = QRandomGenerator::global()->bounded(altoHud + 50, 380);
+    recolectables.crear(COMBUSTIBLE, anchoEscena + 30, alturaY);
 }
 
-// En los niveles 2 y 3 el rotor gasta combustible; en la plataforma de repostaje se llena
+// El helicoptero recoge lo que toca mientras vuela
+void Juego::revisarRecolectables(){
+    if(estado != JUGANDO || helicoptero->estaDestruido()){
+        return;
+    }
+    TipoRecolectable tipo = COMBUSTIBLE;
+    while(recolectables.recoger(helicoptero, tipo)){
+        efectos.crear(BRILLO, centroHelicopteroX(), centroHelicopteroY());
+        if(tipo == COMBUSTIBLE){
+            // Repostaje en el aire: cada bidon llena 35% del tanque
+            combustible += 35;
+            if(combustible > 100){
+                combustible = 100;
+            }
+            helicoptero->setSinCombustible(false);
+            registrarEvento("Repostaje en el aire");
+            sonidos.reproducir(SONIDO_REPOSTAJE);
+        }
+    }
+}
+
+// En los niveles 2 y 3 el rotor gasta combustible; se recupera recogiendo bidones en el aire
 void Juego::actualizarCombustible(double segundosTranscurridos){
     if(!nivel.getUsaCombustible() || estado != JUGANDO){
         return;
     }
 
-    if(aterrizadoEnRepostaje){
-        // El evento se guarda una sola vez por cada aterrizaje en la plataforma
-        if(!repostando){
-            repostando = true;
-            registrarEvento("Repostaje");
-            sonidos.reproducir(SONIDO_REPOSTAJE);
-        }
-        combustible += 35 * segundosTranscurridos;
-        if(combustible > 100){
-            combustible = 100;
-        }
-        helicoptero->setSinCombustible(false);
-        return;
-    }
-
-    // Un rebote sobre la plataforma no cuenta como otro repostaje: solo al alejarse de ella
-    if(puntoRepostaje == nullptr || !puntoRepostaje->estaSobrePlataforma(helicoptero)){
-        repostando = false;
-    }
     double gasto = 1.5;
     if(helicoptero->estaEmpujando()){
         gasto += 3.5;

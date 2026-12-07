@@ -27,7 +27,6 @@
     </qresource>
     <qresource prefix="/rescate">
         <file alias="helipad_00.png">../Recursos/HelicopterRescue/buildings/helipad_00.png</file>
-        <file alias="fuel_tanks_00.png">../Recursos/HelicopterRescue/buildings/fuel_tanks_00.png</file>
         <file alias="man_wave_00.png">../Recursos/HelicopterRescue/citizens/man_wave_00.png</file>
         <file alias="man_wave_01.png">../Recursos/HelicopterRescue/citizens/man_wave_01.png</file>
         <file alias="woman_wave_00.png">../Recursos/HelicopterRescue/citizens/woman_wave_00.png</file>
@@ -276,6 +275,20 @@
         <file alias="sparkle_collect_01.png">../Recursos/HelicopterRescue/effects/sparkle_collect_01.png</file>
         <file alias="sparkle_collect_02.png">../Recursos/HelicopterRescue/effects/sparkle_collect_02.png</file>
         <file alias="sparkle_collect_03.png">../Recursos/HelicopterRescue/effects/sparkle_collect_03.png</file>
+    </qresource>
+    <qresource prefix="/recolectables">
+        <file alias="fuel_glint_00.png">../Recursos/HelicopterRescue/pickups/fuel_glint_00.png</file>
+        <file alias="fuel_glint_01.png">../Recursos/HelicopterRescue/pickups/fuel_glint_01.png</file>
+        <file alias="fuel_glint_02.png">../Recursos/HelicopterRescue/pickups/fuel_glint_02.png</file>
+        <file alias="fuel_glint_03.png">../Recursos/HelicopterRescue/pickups/fuel_glint_03.png</file>
+        <file alias="ammo_glint_00.png">../Recursos/HelicopterRescue/pickups/ammo_glint_00.png</file>
+        <file alias="ammo_glint_01.png">../Recursos/HelicopterRescue/pickups/ammo_glint_01.png</file>
+        <file alias="ammo_glint_02.png">../Recursos/HelicopterRescue/pickups/ammo_glint_02.png</file>
+        <file alias="ammo_glint_03.png">../Recursos/HelicopterRescue/pickups/ammo_glint_03.png</file>
+        <file alias="coin_spin_00.png">../Recursos/HelicopterRescue/pickups/coin_spin_00.png</file>
+        <file alias="coin_spin_01.png">../Recursos/HelicopterRescue/pickups/coin_spin_01.png</file>
+        <file alias="coin_spin_02.png">../Recursos/HelicopterRescue/pickups/coin_spin_02.png</file>
+        <file alias="coin_spin_03.png">../Recursos/HelicopterRescue/pickups/coin_spin_03.png</file>
     </qresource>
     <qresource prefix="/misiles">
         <file alias="missile_00.png">../Recursos/HelicopterRescue/enemies/missile_00.png</file>

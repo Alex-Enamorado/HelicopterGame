@@ -4,7 +4,7 @@
 
 using namespace std;
 
-void Animacion::cargar(const QString &rutaBase, int cantidad, double segundosEntreFrames, bool seRepite, bool reflejar){
+void Animacion::cargar(const QString &rutaBase, int cantidad, double segundosEntreFrames, bool seRepite, bool reflejar, double escala){
     if(cantidad > maximoFrames){
         cantidad = maximoFrames;
     }
@@ -12,7 +12,7 @@ void Animacion::cargar(const QString &rutaBase, int cantidad, double segundosEnt
     // Los archivos se llaman, por ejemplo, idle_00.png, idle_01.png, ...
     for(int i = 0; i < cantidad; i++){
         QString ruta = rutaBase + "_0" + QString::number(i) + ".png";
-        frames[i] = cargarSprite(ruta);
+        frames[i] = cargarSprite(ruta, escala);
         // Algunos sprites miran a la derecha y se necesitan mirando a la izquierda
         if(reflejar){
             frames[i] = frames[i].transformed(QTransform().scale(-1, 1));

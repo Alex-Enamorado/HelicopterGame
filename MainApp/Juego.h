@@ -11,7 +11,7 @@
 #include "GestorEfectos.h"
 #include "Hud.h"
 #include "PuntoRescate.h"
-#include "PuntoRepostaje.h"
+#include "GestorRecolectables.h"
 #include "ListaProyectiles.h"
 #include "PilaEventos.h"
 #include "Nivel.h"
@@ -62,7 +62,8 @@ class Juego : public QGraphicsScene{
         double centroHelicopteroY() const;
         void actualizarRescate(double segundosTranscurridos);
         void borrarPuntoRescate();
-        void borrarPuntoRepostaje();
+        void generarRecolectables(double avance);
+        void revisarRecolectables();
         void actualizarCombustible(double segundosTranscurridos);
         void disparar();
         void registrarEvento(const QString &descripcion);
@@ -77,6 +78,7 @@ class Juego : public QGraphicsScene{
         Fondo fondo;
         GestorObstaculos gestorObstaculos;
         GestorEfectos efectos;
+        GestorRecolectables recolectables;
         ListaProyectiles proyectiles;
         ListaProyectiles balasEnemigas;
         ColaMisiles misiles;
@@ -84,7 +86,6 @@ class Juego : public QGraphicsScene{
         Hud hud;
         Helicoptero *helicoptero;
         PuntoRescate *puntoRescate = nullptr;   // solo hay uno a la vez, o ninguno
-        PuntoRepostaje *puntoRepostaje = nullptr;
         QTimer temporizadorJuego;
         QElapsedTimer relojEntreCuadros;
         qint64 nanosegundosAnteriores = 0;
@@ -113,11 +114,10 @@ class Juego : public QGraphicsScene{
         double tiempoBannerNivel = 0;
         double tiempoHumo = 0;
         bool aterrizadoEnHelipad = false;
-        bool aterrizadoEnRepostaje = false;
 
         double combustible = 100;     // porcentaje; solo se usa en los niveles 2 y 3
-        bool repostando = false;
-        bool tocaRepostaje = false;   // para alternar rescate y repostaje
+        double distanciaParaRecolectable = 500;
+        bool tocaCombustible = false;   // para alternar bidones y cajas de balas
 
         double tiempoParaOleada = 20;
         int misilesPorLanzar = 0;

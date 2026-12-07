@@ -43,7 +43,7 @@ void Nivel::cargar(int numeroNivel){
         vientoX = 45;
         vientoY = 120;
         turbulencia = 0;
-        // Combustible limitado: hay que aterrizar en las plataformas de repostaje
+        // Combustible limitado: hay que recoger bidones en el aire para repostar
         usaCombustible = true;
         probabilidadHeli = 10;
         intervaloDisparoEnemigo = 3;
