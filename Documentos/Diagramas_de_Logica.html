@@ -11,39 +11,38 @@
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 </head>
 <body>
-<!-- Abrir con #bucle, #aterrizaje o #hilo para ver cada diagrama por separado -->
+<!-- Abrir con #bucle, #aterrizaje, #recolectables, #ruleta o #hilo para ver cada diagrama por separado -->
 <section id="bucle">
 <h1>Bucle principal: Juego::actualizarCuadro() (cada 16 ms)</h1>
 <pre class="mermaid">
 flowchart TD
   A["QTimer timeout (en pausa el QTimer esta detenido y no llega aqui)"] --> B["Medir dt con nsecsElapsed, maximo 0.05 s"]
   B --> D["helicoptero.actualizar: gravedad, empuje, viento, rotacion"]
-  D --> E["revisarLimites: techo, suelo o plataforma, tolerancia de aterrizaje"]
+  D --> E["revisarLimites: techo, suelo o helipad, tolerancia de aterrizaje"]
   E --> F{"Estado JUGANDO?"}
   F -->|no| G["Solo terminan las explosiones"]
   F -->|si| H["moverCamara: avance del mundo"]
   H --> I["Fondo, obstaculos y disparos enemigos"]
-  I --> J["Balas, balas enemigas y oleadas de misiles"]
-  J --> K["Impactos de balas y procesarDerribos: explosiones, puntos, bitacora"]
-  K --> L["Punto de rescate y de repostaje: moverlos o borrarlos"]
-  L --> M["generarElementos: obstaculo, helipad o repostaje"]
+  I --> J["Recolectables, balas, balas enemigas y oleadas de misiles"]
+  J --> K["Impactos de balas y procesarDerribos: explosiones, puntos, bitacora y monedas"]
+  K --> L["Punto de rescate: moverlo o borrarlo"]
+  L --> M["generarElementos y generarRecolectables: obstaculo, helipad, bidon o caja de balas"]
   M --> N["revisarColisiones: obstaculos, artilleria, misiles y balas"]
-  N --> O["actualizarRescate y actualizarCombustible"]
+  N --> N2["revisarRecolectables: bidones, cajas de balas y monedas"]
+  N2 --> O["actualizarRescate y actualizarCombustible"]
   O --> P["Restar tiempo, en 0 perder"]
   P --> Q["Enviar radar al hilo y actualizar el HUD"]
 </pre>
 </section>
 
 <section id="aterrizaje">
-<h1>Aterrizaje, rescate y repostaje</h1>
+<h1>Aterrizaje y rescate</h1>
 <pre class="mermaid">
 flowchart TD
-  A["revisarLimites"] --> B{"Centro sobre helipad o plataforma?"}
-  B -->|helipad| C["superficie = altura del helipad"]
-  B -->|plataforma| D["superficie = altura de la plataforma"]
-  B -->|ninguna| E["superficie = suelo 540"]
+  A["revisarLimites"] --> B{"Centro sobre el helipad?"}
+  B -->|si| C["superficie = altura del helipad"]
+  B -->|no| E["superficie = suelo 540"]
   C --> F{"Base del helicoptero toca la superficie?"}
-  D --> F
   E --> F
   F -->|no| X["Sigue en el aire"]
   F -->|si| G{"velocidadY mayor a 300 px/s?"}
@@ -53,10 +52,55 @@ flowchart TD
   I --> J
   J --> K{"Donde aterrizo?"}
   K -->|helipad| L["Cada 0.8 s: desencolar civil de la cola FIFO"]
-  K -->|plataforma| M["Combustible +35 por segundo, evento Repostaje"]
   K -->|suelo sin combustible| N["Perder: se acabo el combustible"]
   L --> O{"rescatados = meta?"}
   O -->|si| P["ganar: bono, records y partida guardada"]
+</pre>
+</section>
+
+<section id="recolectables">
+<h1>Recolectables en el aire (Recolectable**)</h1>
+<pre class="mermaid">
+flowchart TD
+  A["generarRecolectables: cada 800 a 1200 px"] --> B{"Nivel con combustible y (toca bidon o tanque menor a 50%)?"}
+  B -->|si| C["new Recolectable COMBUSTIBLE"]
+  B -->|no| D["new Recolectable MUNICION"]
+  E["procesarDerribos: enemigo derribado por el jugador"] --> F["soltarMonedas: 2 del dron, 3 del helicoptero enemigo"]
+  C --> G["GestorRecolectables: primera casilla nullptr del arreglo"]
+  D --> G
+  F --> G
+  G --> H["Cada cuadro: se mueven con el mundo y flotan con un seno"]
+  H --> I{"Salio por la izquierda?"}
+  I -->|si| J["delete y casilla en nullptr"]
+  I -->|no| K{"El helicoptero lo toca? (collidesWithItem)"}
+  K -->|no| H
+  K -->|si| L["recoger: guarda el tipo, delete y casilla en nullptr"]
+  L --> M{"Tipo"}
+  M -->|COMBUSTIBLE| N["combustible + 35, evento Repostaje en el aire"]
+  M -->|MUNICION| O["municion + 15, maximo 60"]
+  M -->|MONEDA| P["monedasNivel + 1"]
+  P --> Q["Al ganar, perder o salir: guardarMonedas suma a skins.txt"]
+</pre>
+</section>
+
+<section id="ruleta">
+<h1>Ruleta de skins</h1>
+<pre class="mermaid">
+flowchart TD
+  A["Clic en GIRAR"] --> B{"monedas mayor o igual a 10?"}
+  B -->|no| C["Aviso: faltan monedas"]
+  B -->|si| D["monedas - 10 y guardar skins.txt"]
+  D --> E["velocidad al azar: 600 a 1099 grados/s"]
+  E --> F["Cada 16 ms: angulo += velocidad * dt, velocidad -= 260 * dt"]
+  F --> G{"velocidad menor o igual a 0?"}
+  G -->|no| F
+  G -->|si| H["sector = (360 - angulo) / 60, skin = sector + 1"]
+  H --> I{"Ya tenia esa skin?"}
+  I -->|si| J["Se devuelven 5 monedas"]
+  I -->|no| K["Gana la skin y queda puesta"]
+  J --> L["guardarGaraje: skins.txt"]
+  K --> L
+  L --> M["Al empezar un nivel: helicoptero.cargarSkin(carpeta de la skin)"]
 </pre>
 </section>
 

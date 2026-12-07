@@ -26,6 +26,7 @@ classDiagram
         -MenuPrincipal menuPrincipal
         -PantallaNiveles pantallaNiveles
         -PantallaRecords pantallaRecords
+        -PantallaRuleta pantallaRuleta
         -Juego juego
         -GestorArchivos archivos
         -iniciarJuego()
@@ -39,6 +40,7 @@ classDiagram
         +continuar() signal
         +niveles() signal
         +records() signal
+        +ruleta() signal
         +setPuedeContinuar(bool)
     }
     class PantallaInstrucciones {
@@ -54,6 +56,25 @@ classDiagram
         +actualizar()
         -buscar()
     }
+    class PantallaRuleta {
+        -Ruleta ruleta
+        -QButtonGroup grupoSkins
+        -Garaje garaje
+        +actualizar()
+        -girar() slot
+        -recibirPremio(int) slot
+        -elegirSkin(int) slot
+    }
+    class Ruleta {
+        -QTimer temporizador
+        -double angulo
+        -double velocidad
+        +girar()
+        -avanzarGiro() slot
+        -sectorEnFlecha() int
+        +premioObtenido(int) signal
+        #paintEvent(QPaintEvent)
+    }
     class VistaJuego {
         #keyPressEvent(QKeyEvent)
         #keyReleaseEvent(QKeyEvent)
@@ -63,16 +84,18 @@ classDiagram
         -Nivel nivel
         -GestorObstaculos gestorObstaculos
         -GestorEfectos efectos
+        -GestorRecolectables recolectables
         -ListaProyectiles proyectiles
         -ListaProyectiles balasEnemigas
         -ColaMisiles misiles
         -PilaEventos bitacora
         -PuntoRescate puntoRescate
-        -PuntoRepostaje puntoRepostaje
         -QThread hiloAmbiente
         -EstadoJuego estado
         -int puntaje
         -double combustible
+        -int municion
+        -int monedasNivel
         +iniciar(int, int)
         -actualizarCuadro() slot
         -recibirViento(double, double) slot
@@ -97,6 +120,7 @@ classDiagram
         +actualizar(double)
         +setViento(double, double)
         +setSinCombustible(bool)
+        +cargarSkin(QString)
     }
     class Obstaculo {
         -TipoObstaculo tipo
@@ -113,6 +137,16 @@ classDiagram
         +destruir(int)
     }
     class Efecto
+    class Recolectable {
+        -TipoRecolectable tipo
+        -double alturaBase
+        +actualizar(double, double)
+    }
+    class GestorRecolectables {
+        -Recolectable** recolectables
+        +crear(TipoRecolectable, double, double)
+        +recoger(QGraphicsItem, TipoRecolectable) bool
+    }
     class GestorEfectos {
         -Efecto** efectos
         +crear(TipoEfecto, double, double)
@@ -149,9 +183,6 @@ classDiagram
         -ColaRescate civilesEsperando
         +subirCivil()
     }
-    class PuntoRepostaje {
-        +estaSobrePlataforma(QGraphicsPixmapItem)
-    }
     class PilaEventos {
         -NodoEvento tope
         +apilar(QString)
@@ -164,6 +195,13 @@ classDiagram
         +buscarRecord(Record[], int, QString)$ int
         +guardarPartida(QString, int, int)
         +cargarPartida() bool
+        +leerGaraje() Garaje
+        +guardarGaraje(Garaje)
+    }
+    class Garaje {
+        +int monedas
+        +int skinActual
+        +bool tieneSkin[7]
     }
     class Record {
         +QString nombre
@@ -174,6 +212,8 @@ classDiagram
         -QGraphicsPixmapItem corazones[3]
         +actualizar(...)
         +mostrarCombustible(bool, double)
+        +mostrarMunicion(int)
+        +mostrarMonedas(int)
         +formatearTiempo(double)$ QString
     }
     class Nivel {
@@ -184,13 +224,13 @@ classDiagram
         +cargar(int)
     }
     class Sonidos {
-        -QSoundEffect efectos[8]
+        -QSoundEffect efectos[10]
         -QMediaPlayer musica
         +reproducir(TipoSonido)
     }
     class Animacion {
         -QPixmap frames[8]
-        +cargar(QString, int, double, bool, bool)
+        +cargar(QString, int, double, bool, bool, double)
     }
     class Fondo
 
@@ -199,6 +239,8 @@ classDiagram
     QWidget <|-- PantallaInstrucciones
     QWidget <|-- PantallaNiveles
     QWidget <|-- PantallaRecords
+    QWidget <|-- PantallaRuleta
+    QWidget <|-- Ruleta
     QGraphicsView <|-- VistaJuego
     QGraphicsScene <|-- Juego
     QObject <|-- CalculadorAmbiente
@@ -208,11 +250,15 @@ classDiagram
     QGraphicsPixmapItem <|-- Civil
     QGraphicsPixmapItem <|-- Misil
     QGraphicsPixmapItem <|-- Efecto
+    QGraphicsPixmapItem <|-- Recolectable
 
     VentanaPrincipal *-- MenuPrincipal
     VentanaPrincipal *-- PantallaInstrucciones
     VentanaPrincipal *-- PantallaNiveles
     VentanaPrincipal *-- PantallaRecords
+    VentanaPrincipal *-- PantallaRuleta
+    PantallaRuleta *-- Ruleta
+    PantallaRuleta ..> Garaje
     VentanaPrincipal *-- Juego
     VentanaPrincipal *-- VistaJuego
     VistaJuego --> Juego : teclas
@@ -222,6 +268,7 @@ classDiagram
     Juego *-- Hud
     Juego *-- GestorObstaculos
     Juego *-- GestorEfectos
+    Juego *-- GestorRecolectables
     Juego *-- ListaProyectiles
     Juego *-- ColaMisiles
     Juego *-- PilaEventos
@@ -229,19 +276,21 @@ classDiagram
     Juego *-- Sonidos
     Juego o-- Helicoptero
     Juego *-- PuntoRescate
-    Juego *-- PuntoRepostaje
     Juego ..> CalculadorAmbiente : senales entre hilos
 
     GestorObstaculos *-- Obstaculo
     GestorEfectos *-- Efecto
+    GestorRecolectables *-- Recolectable
     ListaProyectiles *-- Proyectil : NodoProyectil
     ColaMisiles *-- Misil : NodoMisil
     PuntoRescate *-- ColaRescate
     ColaRescate *-- Civil : NodoRescate
     GestorArchivos ..> Record
+    GestorArchivos ..> Garaje
     Helicoptero *-- Animacion
     Obstaculo *-- Animacion
     Misil *-- Animacion
+    Recolectable *-- Animacion
 </pre>
 <script>mermaid.initialize({ startOnLoad: true, theme: "default", classDiagram: { useMaxWidth: false } });</script>
 </body>
