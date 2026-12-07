@@ -55,6 +55,10 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Ruleta de skins (`Ruleta` y `PantallaRuleta`): 10 monedas por giro, monedas y skins guardadas en `skins.txt`
 - [x] Botón RULETA armado con las letras del pack (`Herramientas/crear_boton_ruleta.ps1`) y sonidos nuevos de recarga y moneda
 - [x] Pantalla de instrucciones, README y `MainApp/DOCUMENTACION.md` actualizados
+- [x] Diagramas (clases, bucle, aterrizaje y los nuevos de recolectables y ruleta) y capturas nuevas (menú, instrucciones, nivel 2, ruleta, skin con monedas, sin balas y ruleta sin monedas)
+- [x] Informe final, manual técnico, manual de usuario, fuentes y presentación (16 diapositivas) actualizados; la investigación del informe sigue la estructura del PDF (qué es, cómo funciona, por qué, dónde y código) y quedan 5 objetivos específicos
+- [x] `CMakeLists.txt` con los nombres exactos de `MainApp.cpp` y `Helicoptero.h` (en Windows daba igual, en Mac o Linux no compilaba)
+- [ ] Publicar en GitHub Releases un .zip nuevo con estos cambios (el v1.0 es de la versión anterior)
 
 ## Documentos
 
