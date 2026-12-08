@@ -101,9 +101,17 @@ void PantallaRecords::actualizar(){
         tabla += "\n Todavia no hay records.\n Juega una partida!";
     }
     for(int i = 0; i < cantidad; i++){
-        // arg con ancho fijo arma las columnas; ancho negativo alinea a la izquierda
-        tabla += QString("%1  %2 %3  %4\n").arg(i + 1, 2).arg(lista[i].nombre, -12)
-                 .arg(lista[i].puntaje, 7).arg(lista[i].nivel, 5);
+        // Cada columna se rellena con espacios para que todas queden alineadas:
+        // rightJustified agrega los espacios a la izquierda y leftJustified a la derecha
+        QString numero = QString::number(i + 1);
+        numero = numero.rightJustified(2);
+        QString nombre = lista[i].nombre;
+        nombre = nombre.leftJustified(12);
+        QString puntos = QString::number(lista[i].puntaje);
+        puntos = puntos.rightJustified(7);
+        QString nivel = QString::number(lista[i].nivel);
+        nivel = nivel.rightJustified(5);
+        tabla += numero + "  " + nombre + " " + puntos + "  " + nivel + "\n";
     }
     tablaRecords->setText(tabla);
 
@@ -138,9 +146,11 @@ void PantallaRecords::buscar(){
     if(posicion == -1){
         resultadoBusqueda->setText("No hay records de " + nombre + ".");
     } else {
-        resultadoBusqueda->setText(lista[posicion].nombre + ": " + QString::number(lista[posicion].puntaje)
-                                   + " puntos\nPuesto " + QString::number(posicion + 1)
-                                   + ", llego al nivel " + QString::number(lista[posicion].nivel));
+        Record encontrado = lista[posicion];
+        QString texto = encontrado.nombre + ": " + QString::number(encontrado.puntaje) + " puntos\n";
+        texto += "Puesto " + QString::number(posicion + 1);
+        texto += ", llego al nivel " + QString::number(encontrado.nivel);
+        resultadoBusqueda->setText(texto);
     }
     resultadoBusqueda->show();
 }
