@@ -30,6 +30,12 @@ class Hud{
         static int fuerzaViento(double vientoX, double vientoY);
 
     private:
+        void crearFranjaSuperior(QGraphicsScene *escena);
+        void crearPanelViento(QGraphicsScene *escena);
+        void crearIndicadorCombustible(QGraphicsScene *escena);
+        void crearPanelBalasYMonedas(QGraphicsScene *escena);
+        void crearAvisosYMensajes(QGraphicsScene *escena);
+        void centrarTexto(QGraphicsTextItem *texto);
         QGraphicsTextItem *crearTexto(QGraphicsScene *escena, double x, double y);
 
         // La escena es la duena de todos estos items y los borra al final

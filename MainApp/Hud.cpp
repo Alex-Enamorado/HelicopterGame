@@ -5,12 +5,20 @@
 #include <QBrush>
 #include <QTextOption>
 #include <QTextDocument>
-#include <cmath>
-#include <algorithm>
 
 using namespace std;
 
+// Crea todas las partes del HUD; la escena es la duena de todos estos items
 Hud::Hud(QGraphicsScene *escena){
+    crearFranjaSuperior(escena);
+    crearPanelViento(escena);
+    crearIndicadorCombustible(escena);
+    crearPanelBalasYMonedas(escena);
+    crearAvisosYMensajes(escena);
+}
+
+// Franja de arriba: corazones, civiles rescatados, puntaje, nivel y tiempo
+void Hud::crearFranjaSuperior(QGraphicsScene *escena){
     corazonLleno = cargarSprite(":/ui/hud_heart_00.png");
     corazonVacio = cargarSprite(":/ui/hud_heart_02.png");
     for(int i = 0; i < vidasMaximas; i++){
@@ -35,8 +43,10 @@ Hud::Hud(QGraphicsScene *escena){
     textoPuntaje->setFont(QFont("Consolas", 13, QFont::Bold));
     textoPuntaje->setDefaultTextColor(QColor(255, 220, 90));
     textoPuntaje->setZValue(11);
+}
 
-    // Panel WIND del pack debajo de la franja: la flecha va en el hueco (67, 6) y las barras en (13, 27)
+// Panel WIND del pack debajo de la franja: la flecha va en el hueco (67, 6) y las barras en (13, 27)
+void Hud::crearPanelViento(QGraphicsScene *escena){
     QGraphicsPixmapItem *panelViento = escena->addPixmap(cargarSprite(":/viento/hud_wind_panel_00.png", 1));
     panelViento->setPos(10, 63);
     panelViento->setZValue(10);
@@ -50,8 +60,10 @@ Hud::Hud(QGraphicsScene *escena){
     flechaViento->setPos(10 + 67, 63 + 6);
     flechaViento->setZValue(11);
     flechaViento->hide();
+}
 
-    // Indicador de combustible: el marco vacio del pack y encima una barra que se achica
+// Indicador de combustible: el marco vacio del pack y encima una barra que se achica
+void Hud::crearIndicadorCombustible(QGraphicsScene *escena){
     indicadorCombustible = escena->addPixmap(cargarSprite(":/ui/hud_fuel_gauge_03.png"));
     indicadorCombustible->setPos(592, 14);
     indicadorCombustible->setZValue(10);
@@ -61,10 +73,13 @@ Hud::Hud(QGraphicsScene *escena){
     barraCombustible->setZValue(11);
     indicadorCombustible->hide();
     barraCombustible->hide();
+}
 
-    // Panel debajo de la franja, a la derecha, con las balas que quedan y las monedas
-    QGraphicsRectItem *panelRecursos = escena->addRect(816, 62, 196, 38, QPen(QColor(240, 192, 48), 3),
-                                                        QBrush(QColor(16, 24, 56, 210)));
+// Panel debajo de la franja, a la derecha, con las balas que quedan y las monedas
+void Hud::crearPanelBalasYMonedas(QGraphicsScene *escena){
+    QPen bordeDorado(QColor(240, 192, 48), 3);
+    QBrush fondoAzul(QColor(16, 24, 56, 210));
+    QGraphicsRectItem *panelRecursos = escena->addRect(816, 62, 196, 38, bordeDorado, fondoAzul);
     panelRecursos->setZValue(10);
     QGraphicsPixmapItem *iconoMunicion = escena->addPixmap(cargarSprite(":/recolectables/ammo_glint_00.png", 1));
     iconoMunicion->setPos(822, 65);
@@ -77,25 +92,30 @@ Hud::Hud(QGraphicsScene *escena){
     textoMonedas = crearTexto(escena, 948, 62);
     textoMonedas->setDefaultTextColor(QColor(255, 220, 90));
     textoMonedas->setZValue(11);
+}
 
+// Aviso grande, panel de fin de mision y cartel del nivel (todos empiezan escondidos)
+void Hud::crearAvisosYMensajes(QGraphicsScene *escena){
     // Aviso grande debajo de la franja (misiles, sin combustible...)
     textoAlerta = crearTexto(escena, 212, 66);
     textoAlerta->setFont(QFont("Consolas", 20, QFont::Bold));
     textoAlerta->setDefaultTextColor(QColor(255, 200, 60));
     textoAlerta->setTextWidth(600);
-    textoAlerta->document()->setDefaultTextOption(QTextOption(Qt::AlignHCenter));
+    centrarTexto(textoAlerta);
     textoAlerta->setZValue(12);
     textoAlerta->hide();
 
-    // Panel del mensaje de fin de mision, escondido al inicio
-    panelMensaje = escena->addRect(212, 80, 600, 480, QPen(QColor(240, 192, 48), 6), QBrush(QColor(16, 24, 56, 230)));
+    // Panel del mensaje de fin de mision
+    QPen bordeDorado(QColor(240, 192, 48), 6);
+    QBrush fondoAzul(QColor(16, 24, 56, 230));
+    panelMensaje = escena->addRect(212, 80, 600, 480, bordeDorado, fondoAzul);
     panelMensaje->setZValue(20);
     bannerMensaje = escena->addPixmap(QPixmap());
     bannerMensaje->setZValue(21);
     textoMensaje = crearTexto(escena, 232, 185);
     textoMensaje->setFont(QFont("Consolas", 13, QFont::Bold));
     textoMensaje->setTextWidth(560);
-    textoMensaje->document()->setDefaultTextOption(QTextOption(Qt::AlignHCenter));
+    centrarTexto(textoMensaje);
     textoMensaje->setZValue(21);
     ocultarMensaje();
 
@@ -104,9 +124,15 @@ Hud::Hud(QGraphicsScene *escena){
     bannerNivel->setZValue(15);
     textoNombreNivel = crearTexto(escena, 212, 215);
     textoNombreNivel->setTextWidth(600);
-    textoNombreNivel->document()->setDefaultTextOption(QTextOption(Qt::AlignHCenter));
+    centrarTexto(textoNombreNivel);
     textoNombreNivel->setZValue(15);
     ocultarNivel();
+}
+
+// Centra el texto dentro de su ancho (setTextWidth)
+void Hud::centrarTexto(QGraphicsTextItem *texto){
+    QTextOption opcionCentrado(Qt::AlignHCenter);
+    texto->document()->setDefaultTextOption(opcionCentrado);
 }
 
 void Hud::actualizar(int vidas, int rescatados, int metaRescatados, double segundosRestantes, int numeroNivel, int puntaje){
@@ -165,12 +191,25 @@ void Hud::ocultarNivel(){
 // Fuerza del viento de 0 (calma) a 3. vientoX es una corriente (px/s) y vientoY una aceleracion (px/s2),
 // por eso cada uno se divide entre su propia medida
 int Hud::fuerzaViento(double vientoX, double vientoY){
-    double fuerzaX = fabs(vientoX);
-    double fuerzaY = fabs(vientoY);
+    // Se trabaja con el valor positivo (no importa hacia donde sople)
+    double fuerzaX = vientoX;
+    if(fuerzaX < 0){
+        fuerzaX = -fuerzaX;
+    }
+    double fuerzaY = vientoY;
+    if(fuerzaY < 0){
+        fuerzaY = -fuerzaY;
+    }
     if(fuerzaX <= 10 && fuerzaY <= 80){
         return 0;
     }
-    int fuerza = 1 + (int)max(fuerzaX / 40, fuerzaY / 150);
+
+    // Se usa la parte que empuja mas
+    double mayor = fuerzaX / 40;
+    if(fuerzaY / 150 > mayor){
+        mayor = fuerzaY / 150;
+    }
+    int fuerza = 1 + (int)mayor;
     if(fuerza > 3){
         fuerza = 3;
     }
@@ -179,10 +218,6 @@ int Hud::fuerzaViento(double vientoX, double vientoY){
 
 // Panel WIND: barras con la fuerza y una flecha animada hacia donde empuja el viento
 void Hud::mostrarViento(double vientoX, double vientoY, double segundosTranscurridos){
-    // Fila segun el viento vertical (en Qt y positivo es hacia abajo) y columna segun el horizontal
-    const char *direcciones[3][3] = { { "nw", "n", "ne" },
-                                      { "w",  "",  "e"  },
-                                      { "sw", "s", "se" } };
     int fuerza = fuerzaViento(vientoX, vientoY);
     barrasViento->setPixmap(imagenesFuerzaViento[fuerza]);
     if(fuerza == 0){
@@ -191,21 +226,21 @@ void Hud::mostrarViento(double vientoX, double vientoY, double segundosTranscurr
         return;
     }
 
-    int columna = 1;
-    if(vientoX > 10){
-        columna = 2;
-    } else if(vientoX < -10){
-        columna = 0;
+    // La direccion se arma como en una brujula: n (arriba) o s (abajo) y despues e (derecha) o w (izquierda).
+    // En Qt la y positiva es hacia abajo
+    QString direccion = "";
+    if(vientoY < -80){
+        direccion = "n";
+    } else if(vientoY > 80){
+        direccion = "s";
     }
-    int fila = 1;
-    if(vientoY > 80){
-        fila = 2;
-    } else if(vientoY < -80){
-        fila = 0;
+    if(vientoX > 10){
+        direccion = direccion + "e";
+    } else if(vientoX < -10){
+        direccion = direccion + "w";
     }
 
     // Solo se cargan los frames cuando cambia la direccion
-    QString direccion = direcciones[fila][columna];
     if(direccion != direccionViento){
         direccionViento = direccion;
         animacionFlecha.cargar(":/viento/wind_arrow_" + direccion, 4, 0.1, true, false, 1);
@@ -225,7 +260,8 @@ void Hud::mostrarCombustible(bool visible, double porcentaje){
     if(porcentaje < 0){
         porcentaje = 0;
     }
-    barraCombustible->setRect(0, 0, 146 * porcentaje / 100.0, 8);
+    double anchoBarra = 146 * porcentaje / 100.0;
+    barraCombustible->setRect(0, 0, anchoBarra, 8);
     if(porcentaje > 50){
         barraCombustible->setBrush(QColor(90, 200, 80));
     } else if(porcentaje > 25){
