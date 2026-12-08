@@ -32,7 +32,7 @@ const QString carpetasSkins[cantidadSkins] = { ":/helicoptero", ":/skins/desert"
                                                ":/skins/navy", ":/skins/civil", ":/skins/stealth",
                                                ":/skins/space" };
 // Monedas que cuesta cada skin (la primera ya es del jugador)
-const int preciosSkins[cantidadSkins] = { 0, 15, 20, 20, 25, 30, 40 };
+const int preciosSkins[cantidadSkins] = { 0, 100, 150, 200, 400, 750, 999};
 
 // Mejoras que se compran en el SHOP: el arma (disparar con X) y el escudo (con C)
 const int cantidadMejoras = 2;
@@ -40,7 +40,7 @@ const int mejoraArma = 0;
 const int mejoraEscudo = 1;
 const QString nombresMejoras[cantidadMejoras] = { "ARMA", "ESCUDO" };
 const QString teclasMejoras[cantidadMejoras] = { "X", "C" };
-const int preciosMejoras[cantidadMejoras] = { 5, 15 };
+const int preciosMejoras[cantidadMejoras] = { 50, 250};
 // Tarjetas del pack: _00 comprada, _01 la que se ve en grande, _02 bloqueada
 const QString tarjetasMejoras[cantidadMejoras] = { ":/mejoras/upgrade_weapons_card", ":/mejoras/upgrade_shield_card" };
 
