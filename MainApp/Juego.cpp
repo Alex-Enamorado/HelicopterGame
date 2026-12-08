@@ -692,7 +692,7 @@ void Juego::perder(const QString &causa){
     }
     // Las monedas recogidas se guardan aunque se pierda el nivel
     guardarMonedas();
-    QString textoMonedas = "Monedas: " + QString::number(monedasGuardadas) + " (se usan en la RULETA)";
+    QString textoMonedas = "Monedas: " + QString::number(monedasGuardadas) + " (se gastan en SHOP)";
     hud.mostrarMensaje(":/ui/banner_game_over_00.png",
                        causa + "\n" + textoPuntaje + "\n" + textoMonedas + "\n\n" + textoBitacora()
                        + "\n\nENTER: reintentar   ESC: menu");
@@ -744,7 +744,7 @@ void Juego::ganar(){
                        + Hud::formatearTiempo(tiempoUsado) + "\n" + textoTiempo
                        + "Bono +" + QString::number(bonoTiempo + bonoVidas + bonoCombustible)
                        + "   Puntaje: " + QString::number(puntaje) + "\n"
-                       + "Monedas: " + QString::number(monedasGuardadas) + " (se usan en la RULETA)\n\n"
+                       + "Monedas: " + QString::number(monedasGuardadas) + " (se gastan en SHOP)\n\n"
                        + textoBitacora() + "\n\n" + siguientePaso);
 }
 

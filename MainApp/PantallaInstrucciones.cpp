@@ -55,7 +55,9 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "Aterriza despacio (menos de 300 px/s)\n"
         "sobre el helipad y espera a que suban\n"
         "los civiles. Cada choque, bala, misil\n"
-        "o explosion quita una vida.",
+        "o explosion quita una vida. El panel\n"
+        "WIND muestra hacia donde empuja el\n"
+        "viento y su fuerza (0 a 3 barras).",
         this
     );
 
@@ -64,8 +66,8 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  Caja AMMO     +15 balas\n"
         "  Bidon rojo    +35% de combustible\n"
         "  Monedas       caen de los enemigos que\n"
-        "                derribas. Gastalas en la\n"
-        "                RULETA para ganar skins.\n"
+        "                derribas. Gastalas en\n"
+        "                SHOP para ganar skins.\n"
         "\n"
         "NIVEL 1  Zona Urbana Sitiada\n"
         "  5 civiles, viento en calma.\n"
