@@ -88,7 +88,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] La explosión usa los tres frames del pack (fogonazo, explosión y humo); solo los dos primeros hacen daño
 - [x] Estela de humo detrás de cada granada (`Juego::soltarHumoGranadas`): aunque se mire tarde, la columna muestra que el disparo vino del suelo; `GestorEfectos` pasa de 24 a 40 casillas
 - [x] Techo: tocarlo no hace daño (probado: 40 s pegado al techo del nivel 1 sin golpes). Las explosiones en el techo del nivel 3 eran la artillería: apunta adonde iría el helicóptero si siguiera subiendo, y ese punto se bajaba justo al techo, donde el helicóptero queda frenado. Ahora un disparo que se pasa del techo explota igual de lejos pero hacia abajo (`Juego::recibirDisparoArtilleria`)
-- [x] Captura del nivel 3 nueva (la anterior era de una versión vieja del HUD), informe, manuales, presentación y `MainApp/DOCUMENTACION.md` actualizados
+- [x] Captura del nivel 3 nueva (granada con su estela y explosión; la anterior era de una versión vieja del HUD), pruebas 28 (techo en el nivel 1) y 13 de casos límite (techo en el nivel 3), informe, manuales, presentación y `MainApp/DOCUMENTACION.md` actualizados
 
 ## Simplificación del código (7 de diciembre)
 

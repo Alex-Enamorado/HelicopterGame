@@ -29,7 +29,7 @@ y los sonidos (`../Recursos/Sonidos`) se declaran en `recursos.qrc` y quedan den
 | `Helicoptero` | Física (gravedad, empuje, inercia, fricción, viento), rotación, animaciones, golpes, combustible y skin (`cargarSkin`) |
 | `Animacion` | Arreglo fijo de frames (`QPixmap frames[8]`); puede reflejarlos |
 | `Fondo` | Dos copias de la imagen del nivel que se desplazan juntas |
-| `Obstaculo` | Torre o casa (según el escenario), dron, helicóptero enemigo o ráfaga de artillería (una granada que sube desde el suelo y explota al llegar) |
+| `Obstaculo` | Torre o casa (según el escenario), dron, helicóptero enemigo o ráfaga de artillería (una granada que sube desde el suelo con una estela de humo y explota al llegar) |
 | `GestorObstaculos` / `GestorEfectos` / `GestorRecolectables` | Arreglos dinámicos de punteros `Obstaculo**` (12), `Efecto**` (24) y `Recolectable**` (16) |
 | `Efecto` | Explosión, humo, polvo, brillo o corriente de viento que se ve una vez |
 | `Recolectable` | Bidón de combustible, caja de balas o moneda que flota en el aire y se recoge al tocarlo |
@@ -123,6 +123,7 @@ de usarlas. Los archivos se leen con `getline` y cada campo se separa con `QStri
 | Panel WIND: la aguja de la rosa, la fuerza y el anemómetro cambian con las ráfagas del nivel 3; calma en el nivel 1 | Correcto |
 | La skin elegida se ve en el helicóptero al empezar el nivel | Correcto |
 | Nivel 3: turbulencias, artillería, helicóptero enemigo, tolerancia cero | Correcto |
+| Techo: subir a toda velocidad y quedarse ahí no hace daño (nivel 1, 40 s); en el nivel 3 la artillería no se pega al techo | Correcto |
 | Arcade: una etapa nueva cada minuto (+250), las zonas se repiten y la etapa 4 vuelve a la ciudad; con etapas de 3 s se llegó a la etapa 32 | Correcto |
 | Arcade: GAME OVER con el tiempo y la etapa, `arcade.txt` con la mejor partida, ENTER vuelve a la etapa 1, MEJOR ARCADE en RECORDS | Correcto |
 | `arcade.txt` dañado (letras, negativos, etapa 0, campos de menos) | Se ignora |
