@@ -19,6 +19,7 @@ class Obstaculo : public QGraphicsPixmapItem{
         void apuntar(double centroX, double centroY);
         void colocarCentro(double centroX, double centroY);
         bool termino() const;
+        bool esGranada() const;
         bool esPeligroso() const;
         bool detieneBalas() const;
         bool esDestructible() const;

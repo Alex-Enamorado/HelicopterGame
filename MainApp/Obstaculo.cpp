@@ -148,6 +148,11 @@ bool Obstaculo::termino() const{
     return tipo == RAFAGA && animacion.termino();
 }
 
+// La rafaga es una granada mientras sube, antes de explotar
+bool Obstaculo::esGranada() const{
+    return tipo == RAFAGA && !exploto;
+}
+
 // La granada que sube no hace dano; la rafaga solo lastima en el fogonazo y la explosion, no en el humo
 bool Obstaculo::esPeligroso() const{
     if(tipo == RAFAGA){

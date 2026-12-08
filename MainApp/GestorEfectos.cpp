@@ -4,7 +4,7 @@ using namespace std;
 
 GestorEfectos::GestorEfectos(QGraphicsScene *escena)
     : escena(escena){
-    capacidad = 24;
+    capacidad = 40;   // alcanza para explosiones, humo, corrientes y la estela de las granadas
     efectos = new Efecto*[capacidad];
     for(int i = 0; i < capacidad; i++){
         efectos[i] = nullptr;

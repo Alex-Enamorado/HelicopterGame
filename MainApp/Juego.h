@@ -69,6 +69,7 @@ class Juego : public QGraphicsScene{
         void actualizarMisiles(double segundosTranscurridos, double avance);
         void lanzarMisil();
         void soltarHumo(double segundosTranscurridos);
+        void soltarHumoGranadas(double segundosTranscurridos);
         void soltarCorrientes(double segundosTranscurridos);
         double centroHelicopteroX() const;
         double centroHelicopteroY() const;
@@ -137,6 +138,7 @@ class Juego : public QGraphicsScene{
         double tiempoDesdeDisparo = 1;
         double tiempoBannerNivel = 0;
         double tiempoHumo = 0;
+        double tiempoHumoGranadas = 0;
         double tiempoCorriente = 0;
         bool aterrizadoEnHelipad = false;
 

@@ -124,6 +124,7 @@ void Juego::reiniciarPartida(){
     tiempoAbordaje = 0;
     tiempoDesdeDisparo = 1;
     tiempoHumo = 0;
+    tiempoHumoGranadas = 0;
     tiempoCorriente = 0;
     combustible = 100;
     distanciaParaRecolectable = 500;
@@ -229,6 +230,7 @@ void Juego::revisarReglas(double segundosTranscurridos){
     actualizarRescate(segundosTranscurridos);
     actualizarCombustible(segundosTranscurridos);
     soltarHumo(segundosTranscurridos);
+    soltarHumoGranadas(segundosTranscurridos);
     soltarCorrientes(segundosTranscurridos);
 }
 
@@ -311,10 +313,15 @@ void Juego::recibirDisparoArtilleria(double objetivoX, double objetivoY){
     if(estado != JUGANDO){
         return;
     }
-    // Se mantiene dentro de la zona de juego
-    if(objetivoY < altoHud + 30){
-        objetivoY = altoHud + 30;
+    // El hilo apunta adonde iria el helicoptero si siguiera subiendo, pero el techo lo frena.
+    // Si el punto queda por encima del limite no se pega al techo (ahi le daria siempre al
+    // helicoptero frenado): explota igual de lejos del limite pero hacia abajo, como un tiro errado
+    double limiteArriba = altoHud + 30;
+    if(objetivoY < limiteArriba){
+        double sePaso = limiteArriba - objetivoY;
+        objetivoY = limiteArriba + sePaso;
     }
+    // Se mantiene dentro de la zona de juego
     if(objetivoY > alturaSuelo - 40){
         objetivoY = alturaSuelo - 40;
     }
@@ -805,6 +812,29 @@ void Juego::soltarHumo(double segundosTranscurridos){
     if(tiempoHumo <= 0){
         tiempoHumo = intervalo;
         efectos.crear(HUMO, centroHelicopteroX() - 30, centroHelicopteroY() - 10);
+    }
+}
+
+// Cada granada de artilleria que sube deja una estela de humo: aunque se mire tarde, la columna
+// de humo muestra que el disparo vino desde el suelo
+void Juego::soltarHumoGranadas(double segundosTranscurridos){
+    tiempoHumoGranadas -= segundosTranscurridos;
+    if(tiempoHumoGranadas > 0){
+        return;
+    }
+    tiempoHumoGranadas = 0.06;
+    for(int i = 0; i < gestorObstaculos.getCapacidad(); i++){
+        Obstaculo *obstaculo = gestorObstaculos.getObstaculo(i);
+        if(obstaculo == nullptr){
+            continue;
+        }
+        if(!obstaculo->esGranada()){
+            continue;
+        }
+        // El humo sale de la cola de la granada, que es la parte de abajo
+        double colaX = obstaculo->x() + obstaculo->pixmap().width() / 2.0;
+        double colaY = obstaculo->y() + obstaculo->pixmap().height();
+        efectos.crear(HUMO, colaX, colaY);
     }
 }
 
