@@ -13,16 +13,22 @@ VistaJuego::VistaJuego(Juego *juego, QWidget *widgetPadre)
     setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
 }
 
+// Al mantener una tecla, Windows repite el evento; esas repeticiones se ignoran
 void VistaJuego::keyPressEvent(QKeyEvent *eventoTeclado){
-    if(eventoTeclado->isAutoRepeat()){ return; }
+    if(eventoTeclado->isAutoRepeat()){
+        return;
+    }
     juego->procesarTecla(eventoTeclado->key(), true);
 }
 
 void VistaJuego::keyReleaseEvent(QKeyEvent *eventoTeclado){
-    if(eventoTeclado->isAutoRepeat()){ return; }
+    if(eventoTeclado->isAutoRepeat()){
+        return;
+    }
     juego->procesarTecla(eventoTeclado->key(), false);
 }
 
+// Si la ventana pierde el foco, se sueltan las teclas y se pausa la partida
 void VistaJuego::focusOutEvent(QFocusEvent *eventoFoco){
     juego->soltarTeclas();
     juego->pausar();
