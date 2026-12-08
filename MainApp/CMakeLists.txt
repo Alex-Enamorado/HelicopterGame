@@ -43,8 +43,7 @@ add_executable(HelicopterRescue WIN32
     GestorArchivos.h GestorArchivos.cpp
     PantallaNiveles.h PantallaNiveles.cpp
     PantallaRecords.h PantallaRecords.cpp
-    Ruleta.h Ruleta.cpp
-    PantallaRuleta.h PantallaRuleta.cpp
+    PantallaTienda.h PantallaTienda.cpp
     Sonidos.h Sonidos.cpp
 )
 

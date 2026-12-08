@@ -66,7 +66,7 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  Bidon rojo    +35% de combustible\n"
         "  Monedas       caen de los enemigos que\n"
         "                derribas. Gastalas en\n"
-        "                SHOP para ganar skins.\n"
+        "                SHOP para comprar skins.\n"
         "\n"
         "NIVEL 1  Zona Urbana Sitiada\n"
         "  5 civiles, viento en calma.\n"

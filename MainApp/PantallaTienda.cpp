@@ -1,0 +1,304 @@
+#include "PantallaTienda.h"
+#include "Sprites.h"
+#include <QPainter>
+
+using namespace std;
+
+// Estilo de los botones de skins que ya son del jugador
+const QString estiloSkin =
+    "QPushButton{background-color:rgba(16, 24, 56, 230); border:3px solid #606878; color:#ffffff;"
+    "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}"
+    "QPushButton:hover{background-color:#1e3270;}";
+// Las que todavia no se compran tienen el texto gris
+const QString estiloSkinSinComprar =
+    "QPushButton{background-color:rgba(16, 24, 56, 230); border:3px solid #606878; color:#7080a0;"
+    "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}"
+    "QPushButton:hover{background-color:#1e3270;}";
+// La skin que se esta usando lleva el borde dorado
+const QString estiloSkinElegida =
+    "QPushButton{background-color:#1e3270; border:3px solid #f0c030; color:#f0c030;"
+    "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}";
+// Se agrega al final del estilo para marcar con borde blanco la skin que se ve en grande
+const QString estiloBordeBlanco = "QPushButton{border-color:#ffffff;}";
+
+PantallaTienda::PantallaTienda(QWidget *widgetPadre)
+    : QWidget(widgetPadre){
+    imagenFondo = cargarSprite(":/fondos/map1_city.png");
+    colorCielo = imagenFondo.toImage().pixelColor(0, 0);
+
+    QLabel *titulo = new QLabel("SHOP DE SKINS", this);
+    titulo->setStyleSheet("color:#f0c030; font-family:Consolas; font-size:40px; font-weight:bold; background:transparent;");
+
+    textoMensaje = new QLabel(this);
+    textoMensaje->setFixedSize(440, 64);
+    textoMensaje->setWordWrap(true);
+    textoMensaje->setStyleSheet("color:#ffffff; font-family:Consolas; font-size:15px;"
+                                "background-color:rgba(16, 24, 56, 240); border:4px solid #f0c030; padding:4px;");
+
+    QLabel *textoSkins = new QLabel("SKINS (toca una para verla; las grises se compran)", this);
+    textoSkins->setStyleSheet("color:#ffffff; font-family:Consolas; font-size:14px; font-weight:bold;"
+                              "background-color:rgba(16, 24, 56, 230); padding:2px 4px;");
+
+    QPushButton *botonVolver = crearBotonConImagen(":/ui/btn_main_menu_00.png", this, 1.5);
+    connect(botonVolver, &QPushButton::clicked, this, &PantallaTienda::volver);
+
+    QVBoxLayout *columnaIzquierda = crearVistaPrevia();
+    QHBoxLayout *filaMonedas = crearFilaMonedas();
+    QGridLayout *cuadriculaSkins = crearCuadriculaSkins();
+
+    // A la derecha van las monedas, el mensaje y los botones de skins, de arriba hacia abajo
+    QVBoxLayout *columnaDerecha = new QVBoxLayout();
+    columnaDerecha->setSpacing(8);
+    columnaDerecha->addLayout(filaMonedas);
+    columnaDerecha->addWidget(textoMensaje);
+    columnaDerecha->addWidget(textoSkins);
+    columnaDerecha->addLayout(cuadriculaSkins);
+    columnaDerecha->addWidget(botonVolver, 0, Qt::AlignHCenter);
+
+    QHBoxLayout *filaCentral = new QHBoxLayout();
+    filaCentral->setSpacing(24);
+    filaCentral->addStretch(1);
+    filaCentral->addLayout(columnaIzquierda);
+    filaCentral->addLayout(columnaDerecha);
+    filaCentral->addStretch(1);
+
+    QVBoxLayout *disposicionVertical = new QVBoxLayout(this);
+    disposicionVertical->setContentsMargins(0, 8, 0, 8);
+    disposicionVertical->setSpacing(6);
+    disposicionVertical->addStretch(1);
+    disposicionVertical->addWidget(titulo, 0, Qt::AlignHCenter);
+    disposicionVertical->addLayout(filaCentral);
+    disposicionVertical->addStretch(1);
+
+    actualizar();
+}
+
+// A la izquierda: la skin en grande, su nombre y precio, y el boton para comprarla o usarla
+QVBoxLayout *PantallaTienda::crearVistaPrevia(){
+    vistaPrevia = new QLabel(this);
+    vistaPrevia->setFixedSize(380, 200);
+    vistaPrevia->setAlignment(Qt::AlignCenter);
+    vistaPrevia->setStyleSheet("background-color:rgba(16, 24, 56, 230); border:4px solid #f0c030;");
+
+    textoSkinMostrada = new QLabel(this);
+    textoSkinMostrada->setFixedSize(380, 60);
+    textoSkinMostrada->setAlignment(Qt::AlignCenter);
+    textoSkinMostrada->setStyleSheet("color:#ffffff; font-family:Consolas; font-size:20px; font-weight:bold;"
+                                     "background-color:rgba(16, 24, 56, 230);");
+
+    botonAccion = new QPushButton(this);
+    botonAccion->setFixedSize(380, 48);
+    botonAccion->setCursor(Qt::PointingHandCursor);
+    botonAccion->setFocusPolicy(Qt::NoFocus);
+    botonAccion->setStyleSheet("QPushButton{background-color:#c83c3c; border:4px solid #f0c030; color:#ffffff;"
+                               "font-family:Consolas; font-size:20px; font-weight:bold;}"
+                               "QPushButton:hover{background-color:#e05050;}"
+                               "QPushButton:disabled{background-color:#606878; color:#c0c8d8;}");
+    connect(botonAccion, &QPushButton::clicked, this, &PantallaTienda::comprarOUsar);
+
+    QVBoxLayout *columna = new QVBoxLayout();
+    columna->setSpacing(8);
+    columna->addWidget(vistaPrevia);
+    columna->addWidget(textoSkinMostrada);
+    columna->addWidget(botonAccion);
+    columna->addStretch(1);
+    return columna;
+}
+
+// Icono de moneda del HUD y el texto con las monedas que hay
+QHBoxLayout *PantallaTienda::crearFilaMonedas(){
+    QLabel *iconoMoneda = new QLabel(this);
+    iconoMoneda->setPixmap(cargarSprite(":/ui/hud_coin_00.png"));
+    iconoMoneda->setStyleSheet("background:transparent;");
+    textoMonedas = new QLabel(this);
+    textoMonedas->setStyleSheet("color:#ffdc5a; font-family:Consolas; font-size:24px; font-weight:bold; background:transparent;");
+
+    QHBoxLayout *filaMonedas = new QHBoxLayout();
+    filaMonedas->addWidget(iconoMoneda);
+    filaMonedas->addWidget(textoMonedas);
+    filaMonedas->addStretch(1);
+    return filaMonedas;
+}
+
+// Un boton por skin con su imagen, en dos columnas, y al final la skin secreta
+QGridLayout *PantallaTienda::crearCuadriculaSkins(){
+    QGridLayout *cuadriculaSkins = new QGridLayout();
+    cuadriculaSkins->setSpacing(8);
+    for(int i = 0; i < cantidadSkins; i++){
+        QPixmap imagenSkin = cargarSprite(carpetasSkins[i] + "/idle_00.png", 1);
+        botonesSkin[i] = new QPushButton(this);
+        botonesSkin[i]->setFixedSize(216, 44);
+        botonesSkin[i]->setIcon(QIcon(imagenSkin));
+        botonesSkin[i]->setIconSize(QSize(64, 32));
+        botonesSkin[i]->setFocusPolicy(Qt::NoFocus);
+        botonesSkin[i]->setCursor(Qt::PointingHandCursor);
+        // Fila i / 2 y columna i % 2: dos botones por fila
+        cuadriculaSkins->addWidget(botonesSkin[i], i / 2, i % 2);
+    }
+    connect(botonesSkin[0], &QPushButton::clicked, this, &PantallaTienda::mostrarSkin0);
+    connect(botonesSkin[1], &QPushButton::clicked, this, &PantallaTienda::mostrarSkin1);
+    connect(botonesSkin[2], &QPushButton::clicked, this, &PantallaTienda::mostrarSkin2);
+    connect(botonesSkin[3], &QPushButton::clicked, this, &PantallaTienda::mostrarSkin3);
+    connect(botonesSkin[4], &QPushButton::clicked, this, &PantallaTienda::mostrarSkin4);
+    connect(botonesSkin[5], &QPushButton::clicked, this, &PantallaTienda::mostrarSkin5);
+    connect(botonesSkin[6], &QPushButton::clicked, this, &PantallaTienda::mostrarSkin6);
+
+    // Skin secreta: una skin cualquiera toda en negro, siempre bloqueada (no tiene slot, no se puede comprar).
+    // El icono se agrega para el modo deshabilitado, asi Qt no lo aclara y se sigue viendo negro
+    QPixmap silueta = crearSilueta(cargarSprite(":/helicoptero/idle_00.png", 1));
+    QIcon iconoSecreto;
+    iconoSecreto.addPixmap(silueta, QIcon::Disabled);
+    QPushButton *botonSecreto = new QPushButton("???", this);
+    botonSecreto->setFixedSize(216, 44);
+    botonSecreto->setIcon(iconoSecreto);
+    botonSecreto->setIconSize(QSize(64, 32));
+    botonSecreto->setEnabled(false);
+    botonSecreto->setStyleSheet("QPushButton{background-color:#787882; border:3px solid #303038; color:#101014;"
+                                "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}");
+    cuadriculaSkins->addWidget(botonSecreto, cantidadSkins / 2, cantidadSkins % 2);
+    return cuadriculaSkins;
+}
+
+// Vuelve a leer skins.txt cada vez que se abre la pantalla (las monedas cambian al jugar)
+void PantallaTienda::actualizar(){
+    garaje = archivos.leerGaraje();
+    skinMostrada = garaje.skinActual;
+    textoMensaje->setText("Toca una skin para verla. Las monedas caen de los drones y helicopteros "
+                          "enemigos que derribas.");
+    mostrarGaraje();
+}
+
+// Dibuja de nuevo las monedas, los botones de skins, la vista previa y el boton de comprar
+void PantallaTienda::mostrarGaraje(){
+    textoMonedas->setText("MONEDAS: " + QString::number(garaje.monedas));
+    for(int i = 0; i < cantidadSkins; i++){
+        QString texto;
+        QString estilo;
+        if(i == garaje.skinActual){
+            texto = "> " + nombresSkins[i];
+            estilo = estiloSkinElegida;
+        } else if(garaje.tieneSkin[i]){
+            texto = nombresSkins[i];
+            estilo = estiloSkin;
+        } else {
+            // Las que faltan muestran su precio
+            texto = nombresSkins[i] + "  " + QString::number(preciosSkins[i]);
+            estilo = estiloSkinSinComprar;
+        }
+        if(i == skinMostrada && i != garaje.skinActual){
+            estilo = estilo + estiloBordeBlanco;
+        }
+        botonesSkin[i]->setText(texto);
+        botonesSkin[i]->setStyleSheet(estilo);
+    }
+    mostrarVistaPrevia();
+    mostrarBotonAccion();
+}
+
+// La skin que se ve se dibuja 4 veces mas grande, con su nombre y su precio abajo
+void PantallaTienda::mostrarVistaPrevia(){
+    QPixmap imagen = cargarSprite(carpetasSkins[skinMostrada] + "/idle_00.png", 4);
+    vistaPrevia->setPixmap(imagen);
+
+    QString texto = nombresSkins[skinMostrada] + "\n";
+    if(garaje.tieneSkin[skinMostrada]){
+        texto += "Ya es tuya";
+    } else {
+        texto += "Precio: " + QString::number(preciosSkins[skinMostrada]) + " monedas";
+    }
+    textoSkinMostrada->setText(texto);
+}
+
+// El boton dice EN USO, USAR o COMPRAR segun la skin que se ve
+void PantallaTienda::mostrarBotonAccion(){
+    if(skinMostrada == garaje.skinActual){
+        botonAccion->setText("EN USO");
+        botonAccion->setEnabled(false);
+    } else if(garaje.tieneSkin[skinMostrada]){
+        botonAccion->setText("USAR");
+        botonAccion->setEnabled(true);
+    } else {
+        botonAccion->setText("COMPRAR  (" + QString::number(preciosSkins[skinMostrada]) + " monedas)");
+        botonAccion->setEnabled(true);
+    }
+}
+
+void PantallaTienda::mostrarSkin0(){
+    mostrarSkin(0);
+}
+
+void PantallaTienda::mostrarSkin1(){
+    mostrarSkin(1);
+}
+
+void PantallaTienda::mostrarSkin2(){
+    mostrarSkin(2);
+}
+
+void PantallaTienda::mostrarSkin3(){
+    mostrarSkin(3);
+}
+
+void PantallaTienda::mostrarSkin4(){
+    mostrarSkin(4);
+}
+
+void PantallaTienda::mostrarSkin5(){
+    mostrarSkin(5);
+}
+
+void PantallaTienda::mostrarSkin6(){
+    mostrarSkin(6);
+}
+
+// Pone en grande la skin que se toco y explica que se puede hacer con ella
+void PantallaTienda::mostrarSkin(int skin){
+    skinMostrada = skin;
+    QString nombre = nombresSkins[skin];
+    if(skin == garaje.skinActual){
+        textoMensaje->setText("Ya vuelas con la skin " + nombre + ".");
+    } else if(garaje.tieneSkin[skin]){
+        textoMensaje->setText("La skin " + nombre + " ya es tuya. Toca USAR para ponertela.");
+    } else {
+        QString precio = QString::number(preciosSkins[skin]);
+        QString monedas = QString::number(garaje.monedas);
+        textoMensaje->setText("La skin " + nombre + " cuesta " + precio + " monedas. Tienes " + monedas + ".");
+    }
+    mostrarGaraje();
+}
+
+// Si la skin ya es del jugador se la pone; si no, la compra si le alcanzan las monedas
+void PantallaTienda::comprarOUsar(){
+    int skin = skinMostrada;
+    QString nombre = nombresSkins[skin];
+    if(garaje.tieneSkin[skin]){
+        garaje.skinActual = skin;
+        archivos.guardarGaraje(garaje);
+        textoMensaje->setText("Ahora vuelas con la skin " + nombre + ".");
+        mostrarGaraje();
+        return;
+    }
+
+    int precio = preciosSkins[skin];
+    if(garaje.monedas < precio){
+        int faltan = precio - garaje.monedas;
+        textoMensaje->setText("Te faltan " + QString::number(faltan) + " monedas. Derriba drones y "
+                              "helicopteros enemigos y recoge sus monedas.");
+        return;
+    }
+
+    // Se cobra, se agrega al garaje y queda puesta de una vez
+    garaje.monedas = garaje.monedas - precio;
+    garaje.tieneSkin[skin] = true;
+    garaje.skinActual = skin;
+    archivos.guardarGaraje(garaje);
+    textoMensaje->setText("Compraste la skin " + nombre + " por " + QString::number(precio)
+                          + " monedas. Ya esta puesta en tu helicoptero.");
+    mostrarGaraje();
+}
+
+void PantallaTienda::paintEvent(QPaintEvent *){
+    QPainter pintor(this);
+    pintor.fillRect(rect(), colorCielo);
+    pintor.drawPixmap(0, height() - imagenFondo.height(), imagenFondo);
+}

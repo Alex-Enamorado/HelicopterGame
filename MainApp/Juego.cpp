@@ -47,7 +47,7 @@ void Juego::iniciar(int numeroNivel, int puntajeInicial){
     puntaje = puntajeInicial;
     puntajeInicioNivel = puntajeInicial;
     nivel.cargar(numeroNivel);
-    // El helicoptero usa la skin que el jugador eligio en la ruleta (skins.txt)
+    // El helicoptero usa la skin que el jugador eligio en el SHOP (skins.txt)
     Garaje garaje = archivos.leerGaraje();
     helicoptero->cargarSkin(carpetasSkins[garaje.skinActual]);
     monedasGuardadas = garaje.monedas;
@@ -548,7 +548,7 @@ void Juego::soltarMonedas(double centroX, double centroY, int cantidad){
     }
 }
 
-// Suma a skins.txt las monedas recogidas desde la ultima vez (se gastan en la ruleta)
+// Suma a skins.txt las monedas recogidas desde la ultima vez (se gastan en el SHOP)
 void Juego::guardarMonedas(){
     if(monedasNivel == 0){
         return;

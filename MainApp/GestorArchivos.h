@@ -11,7 +11,7 @@ struct Record{
     int nivel = 0;     // nivel al que llego
 };
 
-// Monedas del jugador y skins que ya gano en la ruleta (leerGaraje() le pone los valores)
+// Monedas del jugador y skins que ya compro en el SHOP (leerGaraje() le pone los valores)
 struct Garaje{
     int monedas = 0;
     int skinActual = 0;

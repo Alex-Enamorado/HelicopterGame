@@ -9,7 +9,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     pantallaInstrucciones = new PantallaInstrucciones(this);
     pantallaNiveles = new PantallaNiveles(this);
     pantallaRecords = new PantallaRecords(this);
-    pantallaRuleta = new PantallaRuleta(this);
+    pantallaTienda = new PantallaTienda(this);
     juego = new Juego(this);
     vistaJuego = new VistaJuego(juego, this);
 
@@ -17,7 +17,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     addWidget(pantallaInstrucciones);
     addWidget(pantallaNiveles);
     addWidget(pantallaRecords);
-    addWidget(pantallaRuleta);
+    addWidget(pantallaTienda);
     addWidget(vistaJuego);
     setCurrentWidget(menuPrincipal);
 
@@ -32,14 +32,14 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     connect(menuPrincipal, &MenuPrincipal::continuar, this, &VentanaPrincipal::continuarPartida);
     connect(menuPrincipal, &MenuPrincipal::niveles, this, &VentanaPrincipal::mostrarNiveles);
     connect(menuPrincipal, &MenuPrincipal::records, this, &VentanaPrincipal::mostrarRecords);
-    connect(menuPrincipal, &MenuPrincipal::ruleta, this, &VentanaPrincipal::mostrarRuleta);
+    connect(menuPrincipal, &MenuPrincipal::tienda, this, &VentanaPrincipal::mostrarTienda);
     connect(menuPrincipal, &MenuPrincipal::instrucciones, this, &VentanaPrincipal::mostrarInstrucciones);
     connect(menuPrincipal, &MenuPrincipal::salir, this, &VentanaPrincipal::close);
     connect(pantallaInstrucciones, &PantallaInstrucciones::volver, this, &VentanaPrincipal::mostrarMenu);
     connect(pantallaNiveles, &PantallaNiveles::volver, this, &VentanaPrincipal::mostrarMenu);
     connect(pantallaNiveles, &PantallaNiveles::nivelElegido, this, &VentanaPrincipal::jugarNivel);
     connect(pantallaRecords, &PantallaRecords::volver, this, &VentanaPrincipal::mostrarMenu);
-    connect(pantallaRuleta, &PantallaRuleta::volver, this, &VentanaPrincipal::mostrarMenu);
+    connect(pantallaTienda, &PantallaTienda::volver, this, &VentanaPrincipal::mostrarMenu);
     connect(juego, &Juego::salirAlMenu, this, &VentanaPrincipal::mostrarMenu);
 }
 
@@ -68,9 +68,9 @@ void VentanaPrincipal::mostrarRecords(){
 }
 
 // Se vuelve a leer skins.txt porque en la partida se ganan monedas
-void VentanaPrincipal::mostrarRuleta(){
-    pantallaRuleta->actualizar();
-    setCurrentWidget(pantallaRuleta);
+void VentanaPrincipal::mostrarTienda(){
+    pantallaTienda->actualizar();
+    setCurrentWidget(pantallaTienda);
 }
 
 void VentanaPrincipal::mostrarInstrucciones(){

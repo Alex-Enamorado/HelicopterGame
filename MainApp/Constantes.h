@@ -19,7 +19,7 @@ const int municionInicial = 30;
 const int municionMaxima = 60;
 const int balasPorCaja = 15;
 
-// Skins del helicoptero: la 0 es la original y las demas se ganan en la ruleta
+// Skins del helicoptero: la 0 es la original y las demas se compran en el SHOP
 const int cantidadSkins = 7;
 const QString nombresSkins[cantidadSkins] = { "MILITAR", "DESIERTO", "ARTICO", "MARINA",
                                               "RESCATE", "NOCTURNO", "ESPACIAL" };
@@ -27,7 +27,7 @@ const QString nombresSkins[cantidadSkins] = { "MILITAR", "DESIERTO", "ARTICO", "
 const QString carpetasSkins[cantidadSkins] = { ":/helicoptero", ":/skins/desert", ":/skins/arctic",
                                                ":/skins/navy", ":/skins/civil", ":/skins/stealth",
                                                ":/skins/space" };
-const int precioGiro = 10;          // monedas que cuesta girar la ruleta
-const int devolucionRepetida = 5;   // monedas que se devuelven si sale una skin que ya se tenia
+// Monedas que cuesta cada skin (la primera ya es del jugador)
+const int preciosSkins[cantidadSkins] = { 0, 15, 20, 20, 25, 30, 40 };
 
 #endif

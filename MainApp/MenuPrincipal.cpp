@@ -43,7 +43,7 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     QPushButton *botonNiveles = crearBotonConImagen(":/ui/btn_levels_00.png", this, 1.5);
     QPushButton *botonRecords = crearBotonConImagen(":/ui/btn_records_00.png", this, 1.5);
     QPushButton *botonInstrucciones = crearBotonConImagen(":/ui/btn_instructions_00.png", this, 1.5);
-    // SHOP abre la ruleta de skins
+    // SHOP abre la tienda de skins
     QPushButton *botonTienda = crearBotonConImagen(":/ui/btn_shop_00.png", this, 1.5);
     QPushButton *botonSalir = crearBotonConImagen(":/ui/btn_exit_00.png", this, 1.5);
 
@@ -52,7 +52,7 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     connect(botonNiveles, &QPushButton::clicked, this, &MenuPrincipal::niveles);
     connect(botonRecords, &QPushButton::clicked, this, &MenuPrincipal::records);
     connect(botonInstrucciones, &QPushButton::clicked, this, &MenuPrincipal::instrucciones);
-    connect(botonTienda, &QPushButton::clicked, this, &MenuPrincipal::ruleta);
+    connect(botonTienda, &QPushButton::clicked, this, &MenuPrincipal::tienda);
     connect(botonSalir, &QPushButton::clicked, this, &MenuPrincipal::salir);
 
     QHBoxLayout *filaNombre = new QHBoxLayout();
