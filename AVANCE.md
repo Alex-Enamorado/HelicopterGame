@@ -71,6 +71,10 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] La skin secreta sigue en negro como «???» y no se puede comprar
 - [x] Diagramas (clases y compra en el SHOP), capturas (instrucciones, nivel 2, GAME OVER, SHOP, skin con monedas, sin balas y SHOP sin monedas) y documentos actualizados
 
+## Modo arcade (8 de diciembre)
+
+- [x] Botón ARCADE armado con las letras de PLAY y RECORDS del pack (`Herramientas/crear_boton_arcade.ps1`; al rearmar PLAY y RECORDS con el script salen iguales píxel por píxel)
+
 ## Simplificación del código (7 de diciembre)
 
 Se revisó todo el código para que se pueda explicar línea por línea, sin cambiar cómo funciona el juego. Después de cada cambio se compiló (también con `-Wall -Wextra`, sin advertencias) y se probó en pantalla con un programa que maneja el juego por código.
