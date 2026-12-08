@@ -2,26 +2,10 @@
 #include "Constantes.h"
 #include <QStandardPaths>
 #include <QDir>
+#include <QFile>
 #include <fstream>
-#include <sstream>
-#include <cstdio>
 
 using namespace std;
-
-namespace{
-    // Convierte un texto a entero; devuelve false si no es un numero valido (por ejemplo "12a")
-    bool convertirEntero(const string &texto, int &valor){
-        stringstream lector(texto);
-        lector >> valor;
-        return !lector.fail() && lector.eof();
-    }
-
-    bool convertirDecimal(const string &texto, double &valor){
-        stringstream lector(texto);
-        lector >> valor;
-        return !lector.fail() && lector.eof();
-    }
-}
 
 // Los archivos van en la carpeta de datos del usuario, que siempre se puede escribir
 // (la carpeta del .exe puede ser de solo lectura si el juego esta en Archivos de programa)
@@ -30,9 +14,13 @@ GestorArchivos::GestorArchivos(){
     QDir().mkpath(carpeta);
 }
 
+// Ruta completa de un archivo de datos, como texto de C++ para ifstream y ofstream.
+// toLocal8Bit la deja en el formato de Windows (sirve aunque la carpeta tenga tildes)
 string GestorArchivos::rutaDe(const QString &nombreArchivo) const{
     QString ruta = carpeta + "/" + nombreArchivo;
-    return string(ruta.toLocal8Bit().constData());
+    QByteArray rutaEnBytes = ruta.toLocal8Bit();
+    string rutaFinal = rutaEnBytes.constData();
+    return rutaFinal;
 }
 
 // Lee records.txt: un record por renglon con el formato nombre;puntaje;nivel
@@ -45,21 +33,23 @@ int GestorArchivos::leerRecords(Record lista[], int maximo) const{
     int cantidad = 0;
     string linea;
     while(cantidad < maximo && getline(archivo, linea)){
-        stringstream partes(linea);
-        string nombre;
-        string textoPuntaje;
-        string textoNivel;
-        getline(partes, nombre, ';');
-        getline(partes, textoPuntaje, ';');
-        getline(partes, textoNivel, ';');
+        // section(';', n, n) devuelve la parte n del renglon (empieza en 0)
+        QString renglon = QString::fromStdString(linea);
+        QString nombre = renglon.section(';', 0, 0);
+        QString textoPuntaje = renglon.section(';', 1, 1);
+        QString textoNivel = renglon.section(';', 2, 2);
 
-        int puntaje = 0;
-        int nivel = 0;
+        // toInt dice en esValido si el texto era un numero (por ejemplo "12a" no lo es)
+        bool puntajeValido = false;
+        bool nivelValido = false;
+        int puntaje = textoPuntaje.toInt(&puntajeValido);
+        int nivel = textoNivel.toInt(&nivelValido);
+
         // Un renglon danado (sin los ; o con letras en los numeros) se ignora
-        if(nombre.empty() || !convertirEntero(textoPuntaje, puntaje) || !convertirEntero(textoNivel, nivel)){
+        if(nombre.isEmpty() || !puntajeValido || !nivelValido){
             continue;
         }
-        lista[cantidad].nombre = QString::fromStdString(nombre);
+        lista[cantidad].nombre = nombre;
         lista[cantidad].puntaje = puntaje;
         lista[cantidad].nivel = nivel;
         cantidad++;
@@ -91,7 +81,8 @@ int GestorArchivos::guardarRecord(const QString &nombre, int puntaje, int nivel)
         cantidad = maximoRecords;   // el ultimo queda fuera de la tabla
     }
 
-    ofstream archivo(rutaDe("records.txt"), ios::out | ios::trunc);
+    // ofstream borra lo que tenia el archivo y lo escribe de nuevo
+    ofstream archivo(rutaDe("records.txt"));
     if(!archivo.is_open()){
         return 0;
     }
@@ -120,11 +111,15 @@ void GestorArchivos::ordenarRecords(Record lista[], int cantidad){
     }
 }
 
-// Busqueda lineal sin distinguir mayusculas. Como la lista esta ordenada,
-// el primero que coincide es el mejor record de ese jugador. Devuelve -1 si no esta.
+// Busqueda lineal sin distinguir mayusculas (se comparan los dos en mayusculas).
+// Como la lista esta ordenada, el primero que coincide es el mejor record de ese jugador.
+// Devuelve -1 si no esta.
 int GestorArchivos::buscarRecord(const Record lista[], int cantidad, const QString &nombre){
+    QString nombreBuscado = nombre.trimmed();
+    nombreBuscado = nombreBuscado.toUpper();
     for(int i = 0; i < cantidad; i++){
-        if(lista[i].nombre.compare(nombre.trimmed(), Qt::CaseInsensitive) == 0){
+        QString nombreDelRecord = lista[i].nombre.toUpper();
+        if(nombreDelRecord == nombreBuscado){
             return i;
         }
     }
@@ -139,19 +134,18 @@ bool GestorArchivos::leerMejorTiempo(int nivel, QString &nombre, double &segundo
     }
     string linea;
     while(getline(archivo, linea)){
-        stringstream partes(linea);
-        string textoNivel;
-        string textoNombre;
-        string textoSegundos;
-        getline(partes, textoNivel, ';');
-        getline(partes, textoNombre, ';');
-        getline(partes, textoSegundos, ';');
+        QString renglon = QString::fromStdString(linea);
+        QString textoNivel = renglon.section(';', 0, 0);
+        QString textoNombre = renglon.section(';', 1, 1);
+        QString textoSegundos = renglon.section(';', 2, 2);
 
-        int nivelLeido = 0;
-        double segundosLeidos = 0;
-        if(convertirEntero(textoNivel, nivelLeido) && convertirDecimal(textoSegundos, segundosLeidos)
-           && nivelLeido == nivel){
-            nombre = QString::fromStdString(textoNombre);
+        bool nivelValido = false;
+        bool segundosValidos = false;
+        int nivelLeido = textoNivel.toInt(&nivelValido);
+        double segundosLeidos = textoSegundos.toDouble(&segundosValidos);
+
+        if(nivelValido && segundosValidos && nivelLeido == nivel){
+            nombre = textoNombre;
             segundos = segundosLeidos;
             return true;
         }
@@ -167,12 +161,17 @@ bool GestorArchivos::registrarTiempo(int nivel, const QString &nombre, double se
 
     // Se leen los tres niveles en arreglos fijos (la casilla 0 no se usa)
     QString nombres[cantidadNiveles + 1];
-    double tiempos[cantidadNiveles + 1] = {0};
+    double tiempos[cantidadNiveles + 1];
     bool hayTiempo[cantidadNiveles + 1];
+    for(int i = 0; i <= cantidadNiveles; i++){
+        tiempos[i] = 0;
+        hayTiempo[i] = false;
+    }
     for(int i = 1; i <= cantidadNiveles; i++){
         hayTiempo[i] = leerMejorTiempo(i, nombres[i], tiempos[i]);
     }
 
+    // Si ya habia un tiempo igual o mejor, no se cambia nada
     if(hayTiempo[nivel] && tiempos[nivel] <= segundos){
         return false;
     }
@@ -180,7 +179,7 @@ bool GestorArchivos::registrarTiempo(int nivel, const QString &nombre, double se
     tiempos[nivel] = segundos;
     hayTiempo[nivel] = true;
 
-    ofstream archivo(rutaDe("tiempos.txt"), ios::out | ios::trunc);
+    ofstream archivo(rutaDe("tiempos.txt"));
     if(!archivo.is_open()){
         return false;
     }
@@ -195,11 +194,12 @@ bool GestorArchivos::registrarTiempo(int nivel, const QString &nombre, double se
 
 // partida.txt tiene un solo renglon: nombre;nivel;puntaje (el nivel que sigue)
 void GestorArchivos::guardarPartida(const QString &nombre, int nivel, int puntaje){
-    ofstream archivo(rutaDe("partida.txt"), ios::out | ios::trunc);
+    ofstream archivo(rutaDe("partida.txt"));
     if(!archivo.is_open()){
         return;
     }
-    archivo << limpiarNombre(nombre).toStdString() << ';' << nivel << ';' << puntaje << '\n';
+    QString nombreLimpio = limpiarNombre(nombre);
+    archivo << nombreLimpio.toStdString() << ';' << nivel << ';' << puntaje << '\n';
     archivo.close();
 }
 
@@ -212,57 +212,69 @@ bool GestorArchivos::cargarPartida(QString &nombre, int &nivel, int &puntaje) co
     if(!getline(archivo, linea)){
         return false;
     }
-    stringstream partes(linea);
-    string textoNombre;
-    string textoNivel;
-    string textoPuntaje;
-    getline(partes, textoNombre, ';');
-    getline(partes, textoNivel, ';');
-    getline(partes, textoPuntaje, ';');
 
-    int nivelLeido = 0;
-    int puntajeLeido = 0;
+    QString renglon = QString::fromStdString(linea);
+    QString textoNombre = renglon.section(';', 0, 0);
+    QString textoNivel = renglon.section(';', 1, 1);
+    QString textoPuntaje = renglon.section(';', 2, 2);
+
+    bool nivelValido = false;
+    bool puntajeValido = false;
+    int nivelLeido = textoNivel.toInt(&nivelValido);
+    int puntajeLeido = textoPuntaje.toInt(&puntajeValido);
+
     // Si el archivo fue modificado a mano y no tiene sentido, no se carga
-    if(textoNombre.empty() || !convertirEntero(textoNivel, nivelLeido) || !convertirEntero(textoPuntaje, puntajeLeido)){
+    if(textoNombre.isEmpty() || !nivelValido || !puntajeValido){
         return false;
     }
     if(nivelLeido < 1 || nivelLeido > cantidadNiveles || puntajeLeido < 0){
         return false;
     }
-    nombre = QString::fromStdString(textoNombre);
+    nombre = textoNombre;
     nivel = nivelLeido;
     puntaje = puntajeLeido;
     return true;
 }
 
 void GestorArchivos::borrarPartida(){
-    remove(rutaDe("partida.txt").c_str());
+    QFile::remove(carpeta + "/partida.txt");
 }
 
 // progreso.txt guarda el nivel mas alto que se puede elegir en la seleccion de niveles
 int GestorArchivos::leerNivelDesbloqueado() const{
     ifstream archivo(rutaDe("progreso.txt"));
-    int nivel = 1;
-    if(archivo.is_open()){
-        string linea;
-        if(getline(archivo, linea) && convertirEntero(linea, nivel)){
-            if(nivel < 1){
-                nivel = 1;
-            }
-            if(nivel > cantidadNiveles){
-                nivel = cantidadNiveles;
-            }
-            return nivel;
-        }
+    if(!archivo.is_open()){
+        return 1;
     }
-    return 1;
+    string linea;
+    if(!getline(archivo, linea)){
+        return 1;
+    }
+
+    QString textoNivel = QString::fromStdString(linea);
+    bool nivelValido = false;
+    int nivel = textoNivel.toInt(&nivelValido);
+    if(!nivelValido){
+        return 1;
+    }
+    if(nivel < 1){
+        nivel = 1;
+    }
+    if(nivel > cantidadNiveles){
+        nivel = cantidadNiveles;
+    }
+    return nivel;
 }
 
 void GestorArchivos::desbloquearNivel(int nivel){
-    if(nivel <= leerNivelDesbloqueado() || nivel > cantidadNiveles){
+    // Solo se escribe si es un nivel nuevo y existe
+    if(nivel <= leerNivelDesbloqueado()){
         return;
     }
-    ofstream archivo(rutaDe("progreso.txt"), ios::out | ios::trunc);
+    if(nivel > cantidadNiveles){
+        return;
+    }
+    ofstream archivo(rutaDe("progreso.txt"));
     if(archivo.is_open()){
         archivo << nivel << '\n';
         archivo.close();
@@ -271,17 +283,22 @@ void GestorArchivos::desbloquearNivel(int nivel){
 
 QString GestorArchivos::leerUltimoJugador() const{
     ifstream archivo(rutaDe("jugador.txt"));
-    string linea;
-    if(archivo.is_open() && getline(archivo, linea)){
-        return limpiarNombre(QString::fromStdString(linea));
+    if(!archivo.is_open()){
+        return "PILOTO";
     }
-    return "PILOTO";
+    string linea;
+    if(!getline(archivo, linea)){
+        return "PILOTO";
+    }
+    QString nombre = QString::fromStdString(linea);
+    return limpiarNombre(nombre);
 }
 
 void GestorArchivos::guardarUltimoJugador(const QString &nombre){
-    ofstream archivo(rutaDe("jugador.txt"), ios::out | ios::trunc);
+    ofstream archivo(rutaDe("jugador.txt"));
     if(archivo.is_open()){
-        archivo << limpiarNombre(nombre).toStdString() << '\n';
+        QString nombreLimpio = limpiarNombre(nombre);
+        archivo << nombreLimpio.toStdString() << '\n';
         archivo.close();
     }
 }
@@ -289,41 +306,61 @@ void GestorArchivos::guardarUltimoJugador(const QString &nombre){
 // skins.txt tiene tres renglones: las monedas, la skin que se usa
 // y un 1 o un 0 por cada skin, segun si ya se gano (por ejemplo 1001000)
 Garaje GestorArchivos::leerGaraje() const{
+    // Valores de la primera vez: sin monedas y solo con la skin original
     Garaje garaje;
+    garaje.monedas = 0;
+    garaje.skinActual = 0;
+    for(int i = 0; i < cantidadSkins; i++){
+        garaje.tieneSkin[i] = false;
+    }
+    garaje.tieneSkin[0] = true;
+
     ifstream archivo(rutaDe("skins.txt"));
     if(!archivo.is_open()){
-        return garaje;   // la primera vez no hay monedas ni skins ganadas
+        return garaje;
     }
-    string textoMonedas;
-    string textoSkin;
-    string textoSkins;
-    getline(archivo, textoMonedas);
-    getline(archivo, textoSkin);
-    getline(archivo, textoSkins);
+    string lineaMonedas;
+    string lineaSkin;
+    string lineaSkins;
+    getline(archivo, lineaMonedas);
+    getline(archivo, lineaSkin);
+    getline(archivo, lineaSkins);
     archivo.close();
 
-    int monedas = 0;
-    if(convertirEntero(textoMonedas, monedas) && monedas >= 0){
+    QString textoMonedas = QString::fromStdString(lineaMonedas);
+    bool monedasValidas = false;
+    int monedas = textoMonedas.toInt(&monedasValidas);
+    if(monedasValidas && monedas >= 0){
         garaje.monedas = monedas;
     }
+
     // La skin 0 no se lee: siempre se tiene
-    for(int i = 1; i < cantidadSkins && i < (int)textoSkins.size(); i++){
-        garaje.tieneSkin[i] = textoSkins[i] == '1';
+    QString textoSkins = QString::fromStdString(lineaSkins);
+    for(int i = 1; i < cantidadSkins; i++){
+        if(i < textoSkins.length() && textoSkins[i] == '1'){
+            garaje.tieneSkin[i] = true;
+        }
     }
+
     // Solo se usa la skin guardada si existe y ya se gano; si no, la original
-    int skin = 0;
-    if(convertirEntero(textoSkin, skin) && skin >= 0 && skin < cantidadSkins && garaje.tieneSkin[skin]){
-        garaje.skinActual = skin;
+    QString textoSkin = QString::fromStdString(lineaSkin);
+    bool skinValida = false;
+    int skin = textoSkin.toInt(&skinValida);
+    if(skinValida && skin >= 0 && skin < cantidadSkins){
+        if(garaje.tieneSkin[skin]){
+            garaje.skinActual = skin;
+        }
     }
     return garaje;
 }
 
 void GestorArchivos::guardarGaraje(const Garaje &garaje){
-    ofstream archivo(rutaDe("skins.txt"), ios::out | ios::trunc);
+    ofstream archivo(rutaDe("skins.txt"));
     if(!archivo.is_open()){
         return;
     }
-    archivo << garaje.monedas << '\n' << garaje.skinActual << '\n';
+    archivo << garaje.monedas << '\n';
+    archivo << garaje.skinActual << '\n';
     for(int i = 0; i < cantidadSkins; i++){
         if(garaje.tieneSkin[i]){
             archivo << '1';
@@ -339,7 +376,8 @@ void GestorArchivos::guardarGaraje(const Garaje &garaje){
 QString GestorArchivos::limpiarNombre(const QString &nombre){
     QString limpio = nombre;
     limpio.remove(';');
-    limpio = limpio.trimmed().left(12);
+    limpio = limpio.trimmed();
+    limpio = limpio.left(12);
     if(limpio.isEmpty()){
         return "PILOTO";
     }
