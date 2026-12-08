@@ -42,14 +42,15 @@ void GestorObstaculos::crearObstaculo(int probabilidadDron, int probabilidadHeli
     escena->addItem(obstaculos[espacioLibre]);
 }
 
-// La artilleria tambien usa una casilla del arreglo; si esta lleno, ese disparo no aparece
+// La artilleria tambien usa una casilla del arreglo; si esta lleno, ese disparo no aparece.
+// La granada sale del suelo debajo del punto (centroX, centroY) y explota al llegar ahi
 void GestorObstaculos::crearRafaga(double centroX, double centroY){
     int espacioLibre = buscarEspacioLibre();
     if(espacioLibre == -1){
         return;
     }
     obstaculos[espacioLibre] = new Obstaculo(RAFAGA, 0, 0);
-    obstaculos[espacioLibre]->colocarCentro(centroX, centroY);
+    obstaculos[espacioLibre]->apuntar(centroX, centroY);
     obstaculos[espacioLibre]->setZValue(4);
     escena->addItem(obstaculos[espacioLibre]);
 }

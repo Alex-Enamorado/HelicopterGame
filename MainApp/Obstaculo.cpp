@@ -1,11 +1,14 @@
 #include "Obstaculo.h"
 #include "Constantes.h"
+#include "Sprites.h"
 #include <QRandomGenerator>
+#include <QTransform>
 
 using namespace std;
 
 const double velocidadDron = 120;
-const double avisoRafaga = 0.7;   // segundos que la rafaga solo avisa antes de explotar
+const double subidaGranada = 0.7;      // segundos que tarda la granada en subir: el aviso para esquivarla
+const double duracionFrameRafaga = 0.3;   // fogonazo, explosion y humo duran esto cada uno
 
 // El tema es el numero de nivel: cada escenario tiene su propio obstaculo alto y bajo
 Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema)
@@ -27,9 +30,12 @@ Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema)
             animacion.cargar(":/obstaculos/ruined_house", 1, 1.0);
         }
     } else if(tipo == RAFAGA){
-        // Dos frames: el aviso y la explosion, cada uno dura avisoRafaga; no se repite
-        animacion.cargar(":/obstaculos/flak_burst", 2, avisoRafaga, false);
-        setOpacity(0.55);
+        // La explosion tiene tres frames (fogonazo, explosion y humo) y no se repite
+        animacion.cargar(":/obstaculos/flak_burst", 3, duracionFrameRafaga, false);
+        // Mientras sube se ve la granada: la bala del pack, mas grande y girada para que apunte arriba
+        QTransform giro;
+        giro.rotate(-90);
+        imagenGranada = cargarSprite(":/proyectiles/bullet_00.png", 3).transformed(giro);
     } else if(tipo == DRON){
         animacion.cargar(":/obstaculos/drone_hover", 2, 0.1);
         velocidadX = -60;
@@ -40,7 +46,12 @@ Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema)
         rapidezVertical = 40;
     }
     velocidadY = rapidezVertical;
-    setPixmap(animacion.frameActual());
+    // La rafaga empieza como granada; los demas con el primer frame de su animacion
+    if(tipo == RAFAGA){
+        setPixmap(imagenGranada);
+    } else {
+        setPixmap(animacion.frameActual());
+    }
 
     // Los estaticos van apoyados en el suelo; los que vuelan aparecen a una altura al azar
     if(tipo == DRON){
@@ -68,14 +79,8 @@ void Obstaculo::actualizar(double segundosTranscurridos, double avance){
         return;
     }
 
-    // La rafaga no se mueve sola: primero avisa transparente y luego explota
     if(tipo == RAFAGA){
-        tiempoVida += segundosTranscurridos;
-        if(esPeligroso()){
-            setOpacity(1.0);
-        }
-        animacion.actualizar(segundosTranscurridos);
-        setPixmap(animacion.frameActual());
+        actualizarRafaga(segundosTranscurridos);
         return;
     }
 
@@ -98,7 +103,39 @@ bool Obstaculo::salioDePantalla() const{
     return x() + pixmap().width() < 0;
 }
 
-// La artilleria marca el punto donde va a explotar con su centro
+// La artilleria dispara desde el suelo: la granada sale debajo del punto donde va a explotar
+// y sube con la velocidad justa para llegar a esa altura en subidaGranada segundos
+void Obstaculo::apuntar(double centroX, double centroY){
+    objetivoY = centroY;
+    double esquinaX = centroX - pixmap().width() / 2.0;
+    setPos(esquinaX, alturaSuelo);
+    double centroInicialY = alturaSuelo + pixmap().height() / 2.0;
+    double distancia = centroInicialY - objetivoY;
+    velocidadY = -distancia / subidaGranada;   // negativa porque sube
+}
+
+// La granada sube; al llegar a su altura explota en ese punto y se ve la explosion
+void Obstaculo::actualizarRafaga(double segundosTranscurridos){
+    if(exploto){
+        tiempoExplosion += segundosTranscurridos;
+        animacion.actualizar(segundosTranscurridos);
+        setPixmap(animacion.frameActual());
+        return;
+    }
+
+    setY(y() + velocidadY * segundosTranscurridos);
+    double centroY = y() + pixmap().height() / 2.0;
+    if(centroY > objetivoY){
+        return;   // todavia no llega
+    }
+    // Llego: la explosion queda centrada donde estaba la granada
+    double centroX = x() + pixmap().width() / 2.0;
+    exploto = true;
+    setPixmap(animacion.frameActual());
+    colocarCentro(centroX, objetivoY);
+}
+
+// Pone el centro del sprite en el punto dado
 void Obstaculo::colocarCentro(double centroX, double centroY){
     // setPos recibe la esquina de arriba a la izquierda: se resta la mitad del tamano para centrarla
     double esquinaX = centroX - pixmap().width() / 2.0;
@@ -111,10 +148,14 @@ bool Obstaculo::termino() const{
     return tipo == RAFAGA && animacion.termino();
 }
 
-// Durante el aviso la rafaga todavia no hace dano
+// La granada que sube no hace dano; la rafaga solo lastima en el fogonazo y la explosion, no en el humo
 bool Obstaculo::esPeligroso() const{
     if(tipo == RAFAGA){
-        return tiempoVida >= avisoRafaga;
+        if(!exploto){
+            return false;
+        }
+        double finExplosion = 2 * duracionFrameRafaga;
+        return tiempoExplosion < finExplosion;
     }
     return true;
 }

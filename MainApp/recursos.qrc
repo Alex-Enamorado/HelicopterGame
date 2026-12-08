@@ -57,6 +57,7 @@
         <file alias="enemy_heli_fly_03.png">../Recursos/HelicopterRescue/enemies/enemy_heli_fly_03.png</file>
         <file alias="flak_burst_00.png">../Recursos/HelicopterRescue/enemies/flak_burst_00.png</file>
         <file alias="flak_burst_01.png">../Recursos/HelicopterRescue/enemies/flak_burst_01.png</file>
+        <file alias="flak_burst_02.png">../Recursos/HelicopterRescue/enemies/flak_burst_02.png</file>
     </qresource>
     <qresource prefix="/helicoptero">
         <file alias="idle_00.png">../Recursos/HelicopterRescue/helicopter/idle_00.png</file>

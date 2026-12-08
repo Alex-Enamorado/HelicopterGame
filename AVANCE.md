@@ -82,6 +82,11 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Probado en pantalla con un programa que maneja el juego por código: con etapas de 7 s y 3 s (solo en la prueba) llegó a la etapa 32 y repitió las zonas; con la duración real pasó a la etapa 2 al minuto; `arcade.txt` probado con datos buenos y dañados
 - [x] Diagrama de clases, diagrama de lógica del arcade (`Documentos/Diagrama_Arcade.png`), capturas (menú, instrucciones, récords, arcade y GAME OVER del arcade), informe, manuales, presentación (17 diapositivas), README y `MainApp/DOCUMENTACION.md` actualizados
 
+## Artillería visible (8 de diciembre)
+
+- [x] Las explosiones de la artillería del nivel 3 parecían salir de la nada: el aviso era el fogonazo del pack, chico y transparente, en el mismo punto. Ahora cada disparo es una granada (la bala del pack girada hacia arriba) que sale del suelo y sube en 0.7 s hasta el punto donde explota (`Obstaculo::apuntar` y `actualizarRafaga`); el aviso dura lo mismo que antes, así que la dificultad no cambia
+- [x] La explosión usa los tres frames del pack (fogonazo, explosión y humo); solo los dos primeros hacen daño
+
 ## Simplificación del código (7 de diciembre)
 
 Se revisó todo el código para que se pueda explicar línea por línea, sin cambiar cómo funciona el juego. Después de cada cambio se compiló (también con `-Wall -Wextra`, sin advertencias) y se probó en pantalla con un programa que maneja el juego por código.

@@ -306,7 +306,7 @@ void Juego::recibirViento(double vientoX, double vientoY){
     }
 }
 
-// Slot que recibe del hilo secundario el punto donde va a caer un disparo de artilleria
+// Slot que recibe del hilo secundario el punto donde va a explotar un disparo de artilleria
 void Juego::recibirDisparoArtilleria(double objetivoX, double objetivoY){
     if(estado != JUGANDO){
         return;
