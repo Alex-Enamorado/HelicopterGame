@@ -48,11 +48,18 @@ class Juego : public QGraphicsScene{
 
     private:
         void reiniciarPartida();
+        double calcularTiempoDelCuadro();
+        void moverMundo(double segundosTranscurridos);
+        void revisarReglas(double segundosTranscurridos);
+        void actualizarTiempoLimite(double segundosTranscurridos);
+        void actualizarHud(double segundosTranscurridos);
         void revisarLimites();
         double moverCamara();
         void generarElementos(double avance);
         void revisarColisiones();
         void procesarDerribos();
+        void procesarObstaculosDerribados();
+        void procesarMisilesDerribados();
         void dispararEnemigos(double segundosTranscurridos);
         void crearBalaEnemiga(Obstaculo *tirador);
         void actualizarMisiles(double segundosTranscurridos, double avance);
@@ -65,6 +72,9 @@ class Juego : public QGraphicsScene{
         void borrarPuntoRescate();
         void generarRecolectables(double avance);
         void revisarRecolectables();
+        void recogerCombustible();
+        void recogerMunicion();
+        void recogerMoneda();
         void soltarMonedas(double centroX, double centroY, int cantidad);
         void guardarMonedas();
         void actualizarCombustible(double segundosTranscurridos);
@@ -74,8 +84,11 @@ class Juego : public QGraphicsScene{
         void recibirDanio(const QString &causa);
         void perder(const QString &causa);
         void ganar();
+        int calcularBono();
+        QString guardarProgreso();
         void continuar();
         void alternarPausa();
+        void procesarTeclaDeVuelo(int codigoTecla, bool estaPresionada);
 
         Nivel nivel;
         Fondo fondo;

@@ -5,6 +5,7 @@
 
 using namespace std;
 
+// Despues de los dos puntos se construyen la escena y los objetos que necesitan la escena para crearse
 Juego::Juego(QObject *objetoPadre)
     : QGraphicsScene(0, 0, anchoEscena, altoEscena, objetoPadre),
       fondo(this), gestorObstaculos(this), efectos(this), recolectables(this), hud(this){
@@ -123,18 +124,9 @@ void Juego::reiniciarPartida(){
     hud.mostrarMonedas(monedasGuardadas + monedasNivel);
 }
 
-// Se ejecuta cada 16 ms aproximadamente
+// Bucle principal: el QTimer lo llama cada 16 ms aproximadamente
 void Juego::actualizarCuadro(){
-    // Se usan nanosegundos: con restart() en milisegundos enteros se perdia
-    // la fraccion de cada cuadro y el cronometro se atrasaba cerca de un 3%
-    qint64 nanosegundosActuales = relojEntreCuadros.nsecsElapsed();
-    double segundosTranscurridos = (nanosegundosActuales - nanosegundosAnteriores) / 1000000000.0;
-    nanosegundosAnteriores = nanosegundosActuales;
-
-    // Si la ventana se congela un momento, se evita un salto muy grande
-    if(segundosTranscurridos > 0.05){
-        segundosTranscurridos = 0.05;
-    }
+    double segundosTranscurridos = calcularTiempoDelCuadro();
 
     // El helicoptero se sigue actualizando al perder, para que se vea la caida
     helicoptero->actualizar(segundosTranscurridos);
@@ -146,6 +138,36 @@ void Juego::actualizarCuadro(){
         return;
     }
 
+    moverMundo(segundosTranscurridos);
+    revisarReglas(segundosTranscurridos);
+    actualizarTiempoLimite(segundosTranscurridos);
+
+    // El radar del hilo secundario recibe donde esta el helicoptero (para la artilleria)
+    double velocidadX = helicoptero->getVelocidadX();
+    double velocidadY = helicoptero->getVelocidadY();
+    emit radarActualizado(centroHelicopteroX(), centroHelicopteroY(), velocidadX, velocidadY);
+
+    actualizarHud(segundosTranscurridos);
+}
+
+// Segundos que pasaron desde el cuadro anterior.
+// Se usan nanosegundos: con restart() en milisegundos enteros se perdia
+// la fraccion de cada cuadro y el cronometro se atrasaba cerca de un 3%
+double Juego::calcularTiempoDelCuadro(){
+    qint64 nanosegundosActuales = relojEntreCuadros.nsecsElapsed();
+    qint64 nanosegundosPasados = nanosegundosActuales - nanosegundosAnteriores;
+    nanosegundosAnteriores = nanosegundosActuales;
+    double segundosTranscurridos = nanosegundosPasados / 1000000000.0;
+
+    // Si la ventana se congela un momento, se evita un salto muy grande
+    if(segundosTranscurridos > 0.05){
+        segundosTranscurridos = 0.05;
+    }
+    return segundosTranscurridos;
+}
+
+// Mueve todo lo que hay en la escena: fondo, obstaculos, efectos, recolectables, balas, misiles y helipad
+void Juego::moverMundo(double segundosTranscurridos){
     // El cartel del nivel se esconde solo despues de unos segundos
     if(tiempoBannerNivel > 0){
         tiempoBannerNivel -= segundosTranscurridos;
@@ -167,6 +189,7 @@ void Juego::actualizarCuadro(){
     proyectiles.revisarImpactosMisiles(misiles);
     procesarDerribos();
     tiempoDesdeDisparo += segundosTranscurridos;
+
     if(puntoRescate != nullptr){
         puntoRescate->actualizar(segundosTranscurridos, avance);
         // Si se paso de largo, los civiles que quedaban se pierden
@@ -174,8 +197,13 @@ void Juego::actualizarCuadro(){
             borrarPuntoRescate();
         }
     }
+
     generarElementos(avance);
     generarRecolectables(avance);
+}
+
+// Choques, recolectables, rescate, combustible, humo y corrientes de viento
+void Juego::revisarReglas(double segundosTranscurridos){
     revisarColisiones();
     revisarRecolectables();
     procesarDerribos();
@@ -183,19 +211,23 @@ void Juego::actualizarCuadro(){
     actualizarCombustible(segundosTranscurridos);
     soltarHumo(segundosTranscurridos);
     soltarCorrientes(segundosTranscurridos);
+}
 
-    if(estado == JUGANDO){
-        tiempoRestante -= segundosTranscurridos;
-        if(tiempoRestante <= 0){
-            tiempoRestante = 0;
-            perder("Se acabo el tiempo");
-        }
+// Cuenta hacia atras el tiempo del nivel; en 0 se pierde
+void Juego::actualizarTiempoLimite(double segundosTranscurridos){
+    if(estado != JUGANDO){
+        return;
     }
+    tiempoRestante -= segundosTranscurridos;
+    if(tiempoRestante <= 0){
+        tiempoRestante = 0;
+        perder("Se acabo el tiempo");
+    }
+}
 
+// Pasa al HUD los datos de este cuadro
+void Juego::actualizarHud(double segundosTranscurridos){
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);
-    // El radar del hilo secundario recibe donde esta el helicoptero (para la artilleria)
-    emit radarActualizado(centroHelicopteroX(), centroHelicopteroY(), helicoptero->getVelocidadX(), helicoptero->getVelocidadY());
-
     // Si se perdio o se gano en este cuadro, el panel de viento se queda en calma
     if(estado == JUGANDO){
         hud.mostrarViento(vientoActualX, vientoActualY, segundosTranscurridos);
@@ -245,13 +277,17 @@ void Juego::revisarLimites(){
     }
 
     double superficie = alturaSuelo;
-    bool sobreHelipad = puntoRescate != nullptr && puntoRescate->estaSobreHelipad(helicoptero);
+    bool sobreHelipad = false;
+    if(puntoRescate != nullptr){
+        sobreHelipad = puntoRescate->estaSobreHelipad(helicoptero);
+    }
     if(sobreHelipad){
         superficie = puntoRescate->getAlturaHelipad();
     }
 
     aterrizadoEnHelipad = false;
-    if(helicoptero->y() + helicoptero->pixmap().height() > superficie){
+    double baseHelicoptero = helicoptero->y() + helicoptero->pixmap().height();
+    if(baseHelicoptero > superficie){
         // Tolerancia de velocidad: si llega al suelo muy rapido, el golpe lo dana
         bool llegoMuyRapido = helicoptero->getVelocidadY() > velocidadAterrizajeSegura;
         if(estado == JUGANDO && llegoMuyRapido && !helicoptero->esInvulnerable()){
@@ -309,8 +345,10 @@ void Juego::generarElementos(double avance){
     } else {
         gestorObstaculos.crearObstaculo(nivel.getProbabilidadDron(), nivel.getProbabilidadHeli(), nivel.getNumero());
         obstaculosDesdeRescate++;
-        distanciaParaSiguiente = QRandomGenerator::global()->bounded(nivel.getSeparacionMinima(),
-                                                                     nivel.getSeparacionMaxima());
+        // El siguiente aparece a una distancia al azar entre la minima y la maxima del nivel
+        int separacionMinima = nivel.getSeparacionMinima();
+        int separacionMaxima = nivel.getSeparacionMaxima();
+        distanciaParaSiguiente = QRandomGenerator::global()->bounded(separacionMinima, separacionMaxima);
     }
 }
 
@@ -322,8 +360,14 @@ void Juego::revisarColisiones(){
 
     for(int i = 0; i < gestorObstaculos.getCapacidad(); i++){
         Obstaculo *obstaculo = gestorObstaculos.getObstaculo(i);
-        if(obstaculo != nullptr && !obstaculo->estaDerribado() && obstaculo->esPeligroso()
-           && helicoptero->collidesWithItem(obstaculo)){
+        // Las casillas vacias, lo ya derribado y el aviso de la artilleria no hacen dano
+        if(obstaculo == nullptr){
+            continue;
+        }
+        if(obstaculo->estaDerribado() || !obstaculo->esPeligroso()){
+            continue;
+        }
+        if(helicoptero->collidesWithItem(obstaculo)){
             // El dron se destruye al chocar; la torre y la casa se quedan
             if(obstaculo->esDestructible()){
                 obstaculo->derribar(false);
@@ -352,13 +396,19 @@ void Juego::dispararEnemigos(double segundosTranscurridos){
     double intervalo = nivel.getIntervaloDisparoEnemigo();
     for(int i = 0; i < gestorObstaculos.getCapacidad(); i++){
         Obstaculo *obstaculo = gestorObstaculos.getObstaculo(i);
-        if(obstaculo == nullptr || !obstaculo->puedeDisparar() || obstaculo->estaDerribado()){
+        if(obstaculo == nullptr){
+            continue;
+        }
+        if(!obstaculo->puedeDisparar() || obstaculo->estaDerribado()){
             continue;
         }
         bool enPantalla = obstaculo->x() + obstaculo->pixmap().width() < anchoEscena;
         bool estaDelante = obstaculo->x() > helicoptero->x() + helicoptero->pixmap().width();
-        if(enPantalla && estaDelante && obstaculo->listoParaDisparar(segundosTranscurridos, intervalo)){
-            crearBalaEnemiga(obstaculo);
+        // Solo cuenta el tiempo para disparar mientras se ve y esta delante del jugador
+        if(enPantalla && estaDelante){
+            if(obstaculo->listoParaDisparar(segundosTranscurridos, intervalo)){
+                crearBalaEnemiga(obstaculo);
+            }
         }
     }
 }
@@ -375,8 +425,9 @@ void Juego::crearBalaEnemiga(Obstaculo *tirador){
     }
     // Se divide entre la distancia para que la rapidez sea siempre 260 px/s
     double rapidez = 260;
-    Proyectil *bala = new Proyectil(origenX, origenY, distanciaX / distancia * rapidez,
-                                    distanciaY / distancia * rapidez, true);
+    double velocidadX = distanciaX / distancia * rapidez;
+    double velocidadY = distanciaY / distancia * rapidez;
+    Proyectil *bala = new Proyectil(origenX, origenY, velocidadX, velocidadY, true);
     bala->setZValue(2);
     addItem(bala);
     balasEnemigas.insertar(bala);
@@ -384,7 +435,20 @@ void Juego::crearBalaEnemiga(Obstaculo *tirador){
 
 // Mientras el helicoptero esta aterrizado en el helipad, sube un civil cada 0.8 segundos
 void Juego::actualizarRescate(double segundosTranscurridos){
-    if(estado != JUGANDO || !aterrizadoEnHelipad || puntoRescate == nullptr || !puntoRescate->tieneCiviles()){
+    // Solo suben civiles si se esta jugando, esta apoyado en el helipad y quedan civiles
+    bool puedenSubir = true;
+    if(estado != JUGANDO){
+        puedenSubir = false;
+    }
+    if(!aterrizadoEnHelipad){
+        puedenSubir = false;
+    }
+    if(puntoRescate == nullptr){
+        puedenSubir = false;
+    } else if(!puntoRescate->tieneCiviles()){
+        puedenSubir = false;
+    }
+    if(!puedenSubir){
         tiempoAbordaje = 0;
         return;
     }
@@ -420,9 +484,11 @@ void Juego::generarRecolectables(double avance){
     distanciaParaRecolectable = QRandomGenerator::global()->bounded(800, 1200);
 
     TipoRecolectable tipo = MUNICION;
-    if(nivel.getUsaCombustible() && (tocaCombustible || combustible < 50)){
+    bool necesitaCombustible = tocaCombustible || combustible < 50;
+    if(nivel.getUsaCombustible() && necesitaCombustible){
         tipo = COMBUSTIBLE;
     }
+    // Se alterna: si esta vez tocaba bidon, la siguiente no, y al reves
     tocaCombustible = !tocaCombustible;
     double alturaY = QRandomGenerator::global()->bounded(altoHud + 50, 380);
     recolectables.crear(tipo, anchoEscena + 30, alturaY);
@@ -433,36 +499,52 @@ void Juego::revisarRecolectables(){
     if(estado != JUGANDO || helicoptero->estaDestruido()){
         return;
     }
+    // recoger() pone en tipo lo que se recogio; se repite por si toca varios a la vez
     TipoRecolectable tipo = COMBUSTIBLE;
     while(recolectables.recoger(helicoptero, tipo)){
         efectos.crear(BRILLO, centroHelicopteroX(), centroHelicopteroY());
         if(tipo == COMBUSTIBLE){
-            // Repostaje en el aire: cada bidon llena 35% del tanque
-            combustible += 35;
-            if(combustible > 100){
-                combustible = 100;
-            }
-            helicoptero->setSinCombustible(false);
-            registrarEvento("Repostaje en el aire");
-            sonidos.reproducir(SONIDO_REPOSTAJE);
+            recogerCombustible();
         } else if(tipo == MUNICION){
-            municion += balasPorCaja;
-            if(municion > municionMaxima){
-                municion = municionMaxima;
-            }
-            sonidos.reproducir(SONIDO_RECARGA);
+            recogerMunicion();
         } else {
-            monedasNivel++;
-            sonidos.reproducir(SONIDO_MONEDA);
+            recogerMoneda();
         }
     }
 }
 
-// Al derribar un enemigo caen monedas en fila, centradas donde exploto
+// Repostaje en el aire: cada bidon llena 35% del tanque
+void Juego::recogerCombustible(){
+    combustible += 35;
+    if(combustible > 100){
+        combustible = 100;
+    }
+    helicoptero->setSinCombustible(false);
+    registrarEvento("Repostaje en el aire");
+    sonidos.reproducir(SONIDO_REPOSTAJE);
+}
+
+// Cada caja da balasPorCaja balas, sin pasar del maximo
+void Juego::recogerMunicion(){
+    municion += balasPorCaja;
+    if(municion > municionMaxima){
+        municion = municionMaxima;
+    }
+    sonidos.reproducir(SONIDO_RECARGA);
+}
+
+// La moneda se cuenta aqui y se guarda en skins.txt al terminar o salir del nivel
+void Juego::recogerMoneda(){
+    monedasNivel++;
+    sonidos.reproducir(SONIDO_MONEDA);
+}
+
+// Al derribar un enemigo caen monedas en fila, separadas 28 px y centradas donde exploto
 void Juego::soltarMonedas(double centroX, double centroY, int cantidad){
+    double anchoFila = (cantidad - 1) * 28;
+    double primeraX = centroX - anchoFila / 2.0;
     for(int i = 0; i < cantidad; i++){
-        double desplazamiento = (i - (cantidad - 1) / 2.0) * 28;
-        recolectables.crear(MONEDA, centroX + desplazamiento, centroY);
+        recolectables.crear(MONEDA, primeraX + i * 28, centroY);
     }
 }
 
@@ -480,7 +562,10 @@ void Juego::guardarMonedas(){
 
 // En los niveles 2 y 3 el rotor gasta combustible; se recupera recogiendo bidones en el aire
 void Juego::actualizarCombustible(double segundosTranscurridos){
-    if(!nivel.getUsaCombustible() || estado != JUGANDO){
+    if(!nivel.getUsaCombustible()){
+        return;
+    }
+    if(estado != JUGANDO){
         return;
     }
 
@@ -500,7 +585,10 @@ void Juego::actualizarCombustible(double segundosTranscurridos){
 
 // Crea una bala en la punta del helicoptero; hay que esperar 0.25 s entre disparos y tener balas
 void Juego::disparar(){
-    if(tiempoDesdeDisparo < 0.25 || helicoptero->estaDestruido()){
+    if(tiempoDesdeDisparo < 0.25){
+        return;
+    }
+    if(helicoptero->estaDestruido()){
         return;
     }
     if(municion <= 0){
@@ -554,8 +642,14 @@ void Juego::recibirDanio(const QString &causa){
     }
 }
 
-// Los obstaculos derribados (por una bala o por un choque) explotan y se liberan
+// Lo que se derribo en este cuadro explota y se libera
 void Juego::procesarDerribos(){
+    procesarObstaculosDerribados();
+    procesarMisilesDerribados();
+}
+
+// Los obstaculos derribados (por una bala o por un choque) explotan y se liberan
+void Juego::procesarObstaculosDerribados(){
     for(int i = 0; i < gestorObstaculos.getCapacidad(); i++){
         Obstaculo *obstaculo = gestorObstaculos.getObstaculo(i);
         if(obstaculo != nullptr && obstaculo->estaDerribado()){
@@ -571,8 +665,10 @@ void Juego::procesarDerribos(){
             gestorObstaculos.destruir(i);
         }
     }
+}
 
-    // Los misiles que explotaron (por una bala, contra el helicoptero o contra el suelo)
+// Los misiles que explotaron (por una bala, contra el helicoptero o contra el suelo)
+void Juego::procesarMisilesDerribados(){
     Misil *misil = misiles.buscarDerribado();
     while(misil != nullptr){
         double centroX = misil->x() + misil->pixmap().width() / 2.0;
@@ -649,7 +745,12 @@ void Juego::soltarHumo(double segundosTranscurridos){
 // Con viento horizontal cruzan corrientes de aire; mas fuerte el viento, mas seguido aparecen
 void Juego::soltarCorrientes(double segundosTranscurridos){
     int fuerza = Hud::fuerzaViento(vientoActualX, vientoActualY);
-    if(fuerza == 0 || (vientoActualX <= 10 && vientoActualX >= -10)){
+    if(fuerza == 0){
+        return;
+    }
+    // Las corrientes solo salen cuando el viento sopla de lado
+    bool hayVientoDeLado = vientoActualX > 10 || vientoActualX < -10;
+    if(!hayVientoDeLado){
         return;
     }
     tiempoCorriente -= segundosTranscurridos;
@@ -657,8 +758,9 @@ void Juego::soltarCorrientes(double segundosTranscurridos){
         return;
     }
     tiempoCorriente = 0.9 / fuerza;
+    int limiteAbajo = (int)alturaSuelo - 80;
     double posicionX = QRandomGenerator::global()->bounded(100, anchoEscena - 100);
-    double posicionY = QRandomGenerator::global()->bounded(altoHud + 60, (int)alturaSuelo - 80);
+    double posicionY = QRandomGenerator::global()->bounded(altoHud + 60, limiteAbajo);
     if(vientoActualX > 0){
         efectos.crear(CORRIENTE_DERECHA, posicionX, posicionY);
     } else {
@@ -693,9 +795,13 @@ void Juego::perder(const QString &causa){
     // Las monedas recogidas se guardan aunque se pierda el nivel
     guardarMonedas();
     QString textoMonedas = "Monedas: " + QString::number(monedasGuardadas) + " (se gastan en SHOP)";
-    hud.mostrarMensaje(":/ui/banner_game_over_00.png",
-                       causa + "\n" + textoPuntaje + "\n" + textoMonedas + "\n\n" + textoBitacora()
-                       + "\n\nENTER: reintentar   ESC: menu");
+
+    QString mensaje = causa + "\n";
+    mensaje += textoPuntaje + "\n";
+    mensaje += textoMonedas + "\n\n";
+    mensaje += textoBitacora() + "\n\n";
+    mensaje += "ENTER: reintentar   ESC: menu";
+    hud.mostrarMensaje(":/ui/banner_game_over_00.png", mensaje);
 }
 
 void Juego::ganar(){
@@ -704,48 +810,62 @@ void Juego::ganar(){
     sonidos.reproducir(SONIDO_VICTORIA);
     soltarTeclas();
 
-    // Bono por terminar: lo que sobro de tiempo, vidas y combustible
-    int bonoTiempo = (int)tiempoRestante * 5;
-    int bonoVidas = vidas * 100;
-    int bonoCombustible = 0;
-    if(nivel.getUsaCombustible()){
-        bonoCombustible = (int)combustible;
-    }
-    puntaje += bonoTiempo + bonoVidas + bonoCombustible;
+    int bono = calcularBono();
+    puntaje += bono;
     hud.mostrarViento(0, 0, 0);
     hud.ocultarAlerta();
     hud.ocultarNivel();
     hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);
 
-    // Archivos: mejor tiempo del nivel y, segun el caso, partida guardada o record final
+    // Archivos: mejor tiempo del nivel, partida o record final, y monedas
     double tiempoUsado = tiempoLimite - tiempoRestante;
-    QString textoTiempo = "";
-    if(archivos.registrarTiempo(nivel.getNumero(), nombreJugador, tiempoUsado)){
-        textoTiempo = "Nuevo mejor tiempo del nivel\n";
-    }
+    bool esMejorTiempo = archivos.registrarTiempo(nivel.getNumero(), nombreJugador, tiempoUsado);
+    QString siguientePaso = guardarProgreso();
+    guardarMonedas();
 
-    QString siguientePaso = "ENTER: siguiente nivel   ESC: menu";
+    QString mensaje = "Rescataste a los " + QString::number(metaRescatados) + " civiles en ";
+    mensaje += Hud::formatearTiempo(tiempoUsado) + "\n";
+    if(esMejorTiempo){
+        mensaje += "Nuevo mejor tiempo del nivel\n";
+    }
+    mensaje += "Bono +" + QString::number(bono) + "   Puntaje: " + QString::number(puntaje) + "\n";
+    mensaje += "Monedas: " + QString::number(monedasGuardadas) + " (se gastan en SHOP)\n\n";
+    mensaje += textoBitacora() + "\n\n";
+    mensaje += siguientePaso;
+    hud.mostrarMensaje(":/ui/banner_mission_complete_00.png", mensaje);
+}
+
+// Bono por terminar: 5 por cada segundo que sobro, 100 por vida y, con combustible, 1 por cada %
+int Juego::calcularBono(){
+    int segundosQueSobran = (int)tiempoRestante;
+    int bonoTiempo = segundosQueSobran * 5;
+    int bonoVidas = vidas * 100;
+    int bonoCombustible = 0;
+    if(nivel.getUsaCombustible()){
+        bonoCombustible = (int)combustible;
+    }
+    return bonoTiempo + bonoVidas + bonoCombustible;
+}
+
+// En el ultimo nivel guarda el record final; en los otros guarda la partida en el nivel que sigue.
+// Devuelve el texto que dice que se puede hacer despues
+QString Juego::guardarProgreso(){
     if(nivel.esUltimo()){
         int puesto = archivos.guardarRecord(nombreJugador, puntaje, nivel.getNumero());
         archivos.borrarPartida();
-        siguientePaso = "Completaste los " + QString::number(cantidadNiveles) + " niveles!";
+        QString texto = "Completaste los " + QString::number(cantidadNiveles) + " niveles!";
         if(puesto > 0){
-            siguientePaso += "  Puesto " + QString::number(puesto) + " en records";
+            texto += "  Puesto " + QString::number(puesto) + " en records";
         }
-        siguientePaso += "\nENTER: empezar de nuevo   ESC: menu";
-    } else {
-        // Se guarda la partida en el nivel que sigue, para poder continuarla desde el menu
-        archivos.guardarPartida(nombreJugador, nivel.getNumero() + 1, puntaje);
-        archivos.desbloquearNivel(nivel.getNumero() + 1);
+        texto += "\nENTER: empezar de nuevo   ESC: menu";
+        return texto;
     }
-    guardarMonedas();
-    hud.mostrarMensaje(":/ui/banner_mission_complete_00.png",
-                       "Rescataste a los " + QString::number(metaRescatados) + " civiles en "
-                       + Hud::formatearTiempo(tiempoUsado) + "\n" + textoTiempo
-                       + "Bono +" + QString::number(bonoTiempo + bonoVidas + bonoCombustible)
-                       + "   Puntaje: " + QString::number(puntaje) + "\n"
-                       + "Monedas: " + QString::number(monedasGuardadas) + " (se gastan en SHOP)\n\n"
-                       + textoBitacora() + "\n\n" + siguientePaso);
+
+    // Se guarda la partida en el nivel que sigue, para poder continuarla desde el menu
+    int siguienteNivel = nivel.getNumero() + 1;
+    archivos.guardarPartida(nombreJugador, siguienteNivel, puntaje);
+    archivos.desbloquearNivel(siguienteNivel);
+    return "ENTER: siguiente nivel   ESC: menu";
 }
 
 // ENTER al terminar: si gano pasa al siguiente nivel (o vuelve al 1 despues del ultimo);
@@ -768,13 +888,17 @@ void Juego::continuar(){
     sonidos.iniciarMusica();
 }
 
+// Teclas que sirven en cualquier momento (ESC, ENTER, M, N y P); las demas son de vuelo
 void Juego::procesarTecla(int codigoTecla, bool estaPresionada){
     if(codigoTecla == Qt::Key_Escape && estaPresionada){
         emit salirAlMenu();
         return;
     }
-    if(codigoTecla == Qt::Key_Return && estaPresionada && (estado == GANADO || estado == PERDIDO)){
-        continuar();
+    // ENTER solo sirve al ganar o perder
+    if(codigoTecla == Qt::Key_Return && estaPresionada){
+        if(estado == GANADO || estado == PERDIDO){
+            continuar();
+        }
         return;
     }
     // M y N apagan o prenden la musica y los efectos en cualquier momento de la partida
@@ -794,25 +918,34 @@ void Juego::procesarTecla(int codigoTecla, bool estaPresionada){
         }
         return;
     }
-    if(codigoTecla == Qt::Key_P && estaPresionada && (estado == JUGANDO || estado == PAUSADO)){
-        alternarPausa();
+    // P pausa o sigue, solo mientras se juega o ya esta en pausa
+    if(codigoTecla == Qt::Key_P && estaPresionada){
+        if(estado == JUGANDO || estado == PAUSADO){
+            alternarPausa();
+        }
         return;
     }
 
     // Las teclas de vuelo solo funcionan mientras se esta jugando
-    if(estado != JUGANDO){
-        return;
+    if(estado == JUGANDO){
+        procesarTeclaDeVuelo(codigoTecla, estaPresionada);
     }
+}
 
+// ESPACIO o ARRIBA suben, ABAJO baja mas rapido, IZQUIERDA y DERECHA mueven, X dispara
+void Juego::procesarTeclaDeVuelo(int codigoTecla, bool estaPresionada){
     switch(codigoTecla){
         case Qt::Key_Space: {
+            // Sube mientras este presionada cualquiera de las dos teclas de subir
             teclaEspacioPresionada = estaPresionada;
-            helicoptero->setImpulso(teclaEspacioPresionada || teclaFlechaArribaPresionada);
+            bool subir = teclaEspacioPresionada || teclaFlechaArribaPresionada;
+            helicoptero->setImpulso(subir);
             break;
         }
         case Qt::Key_Up: {
             teclaFlechaArribaPresionada = estaPresionada;
-            helicoptero->setImpulso(teclaEspacioPresionada || teclaFlechaArribaPresionada);
+            bool subir = teclaEspacioPresionada || teclaFlechaArribaPresionada;
+            helicoptero->setImpulso(subir);
             break;
         }
         case Qt::Key_Down: {
