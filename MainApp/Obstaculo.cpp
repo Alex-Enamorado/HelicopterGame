@@ -61,7 +61,8 @@ Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema)
 
 void Obstaculo::actualizar(double segundosTranscurridos, double avance){
     // Todo el mundo se corre a la izquierda lo que avanzo el helicoptero
-    setX(x() - avance + velocidadX * segundosTranscurridos);
+    double nuevaX = x() - avance + velocidadX * segundosTranscurridos;
+    setX(nuevaX);
 
     if(tipo == TORRE || tipo == CASA){
         return;
@@ -99,7 +100,10 @@ bool Obstaculo::salioDePantalla() const{
 
 // La artilleria marca el punto donde va a explotar con su centro
 void Obstaculo::colocarCentro(double centroX, double centroY){
-    setPos(centroX - pixmap().width() / 2.0, centroY - pixmap().height() / 2.0);
+    // setPos recibe la esquina de arriba a la izquierda: se resta la mitad del tamano para centrarla
+    double esquinaX = centroX - pixmap().width() / 2.0;
+    double esquinaY = centroY - pixmap().height() / 2.0;
+    setPos(esquinaX, esquinaY);
 }
 
 // Solo la rafaga termina sola, cuando ya se vio su explosion
@@ -134,7 +138,9 @@ bool Obstaculo::listoParaDisparar(double segundosTranscurridos, double intervalo
     if(tiempoParaDisparar > 0){
         return false;
     }
-    double variacion = 0.8 + QRandomGenerator::global()->generateDouble() * 0.4;
+    // generateDouble da un numero al azar entre 0 y 1, asi la variacion queda entre 0.8 y 1.2
+    double azar = QRandomGenerator::global()->generateDouble();
+    double variacion = 0.8 + azar * 0.4;
     tiempoParaDisparar = intervalo * variacion;
     if(tipo == HELI_ENEMIGO){
         tiempoParaDisparar = tiempoParaDisparar * 0.6;

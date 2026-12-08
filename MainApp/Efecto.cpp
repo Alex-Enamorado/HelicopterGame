@@ -25,16 +25,19 @@ Efecto::Efecto(TipoEfecto tipoDeEfecto, double centroX, double centroY){
     }
     setPixmap(animacion.frameActual());
 
-    // El polvo se apoya en el suelo; los demas quedan centrados en el punto
+    // Los efectos quedan centrados en el punto; el polvo, en cambio, se apoya en el suelo
+    double esquinaX = centroX - pixmap().width() / 2.0;
+    double esquinaY = centroY - pixmap().height() / 2.0;
     if(tipoDeEfecto == POLVO){
-        setPos(centroX - pixmap().width() / 2.0, centroY - pixmap().height());
-    } else {
-        setPos(centroX - pixmap().width() / 2.0, centroY - pixmap().height() / 2.0);
+        esquinaY = centroY - pixmap().height();
     }
+    setPos(esquinaX, esquinaY);
 }
 
 void Efecto::actualizar(double segundosTranscurridos, double avance){
-    setPos(x() - avance + velocidadX * segundosTranscurridos, y() + velocidadY * segundosTranscurridos);
+    double nuevaX = x() - avance + velocidadX * segundosTranscurridos;
+    double nuevaY = y() + velocidadY * segundosTranscurridos;
+    setPos(nuevaX, nuevaY);
     animacion.actualizar(segundosTranscurridos);
     setPixmap(animacion.frameActual());
 }

@@ -14,7 +14,10 @@ Misil::Misil(double centroX, double centroY){
     animacion.cargar(":/misiles/missile", 2, 0.06, true, true);
     setPixmap(animacion.frameActual());
     setTransformOriginPoint(pixmap().width() / 2.0, pixmap().height() / 2.0);
-    setPos(centroX - pixmap().width() / 2.0, centroY - pixmap().height() / 2.0);
+    // setPos recibe la esquina de arriba a la izquierda: se resta la mitad del tamano para centrarla
+    double esquinaX = centroX - pixmap().width() / 2.0;
+    double esquinaY = centroY - pixmap().height() / 2.0;
+    setPos(esquinaX, esquinaY);
 }
 
 void Misil::actualizar(double segundosTranscurridos, double avance, double objetivoX, double objetivoY){
@@ -38,9 +41,16 @@ void Misil::actualizar(double segundosTranscurridos, double avance, double objet
         velocidadY = -velocidadVerticalMaxima;
     }
 
-    setPos(x() - rapidezMisil * segundosTranscurridos - avance, y() + velocidadY * segundosTranscurridos);
-    // Se inclina hacia donde va; el angulo es negativo porque la imagen mira a la izquierda
-    setRotation(-atan2(velocidadY, rapidezMisil) * 180.0 / pi);
+    // Va hacia la izquierda con su rapidez y ademas se corre lo que avanzo el mundo
+    double nuevaX = x() - rapidezMisil * segundosTranscurridos - avance;
+    double nuevaY = y() + velocidadY * segundosTranscurridos;
+    setPos(nuevaX, nuevaY);
+
+    // Se inclina hacia donde va: atan2 da el angulo en radianes y se pasa a grados.
+    // El angulo es negativo porque la imagen mira a la izquierda
+    double anguloEnRadianes = atan2(velocidadY, rapidezMisil);
+    double anguloEnGrados = anguloEnRadianes * 180.0 / pi;
+    setRotation(-anguloEnGrados);
 
     // Si baja hasta el suelo, explota ahi
     if(y() + pixmap().height() > alturaSuelo){

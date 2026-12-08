@@ -8,12 +8,16 @@ Proyectil::Proyectil(double centroX, double centroY, double velocidadHorizontal,
     // La bala enemiga usa el mismo sprite reflejado, para que apunte a la izquierda
     animacion.cargar(":/proyectiles/bullet", 2, 0.05, true, esEnemiga);
     setPixmap(animacion.frameActual());
-    // La posicion indica el centro de la bala
-    setPos(centroX - pixmap().width() / 2.0, centroY - pixmap().height() / 2.0);
+    // setPos recibe la esquina de arriba a la izquierda: se resta la mitad del tamano para centrarla
+    double esquinaX = centroX - pixmap().width() / 2.0;
+    double esquinaY = centroY - pixmap().height() / 2.0;
+    setPos(esquinaX, esquinaY);
 }
 
 void Proyectil::actualizar(double segundosTranscurridos, double avance){
-    setPos(x() + velocidadX * segundosTranscurridos - avance, y() + velocidadY * segundosTranscurridos);
+    double nuevaX = x() + velocidadX * segundosTranscurridos - avance;
+    double nuevaY = y() + velocidadY * segundosTranscurridos;
+    setPos(nuevaX, nuevaY);
     animacion.actualizar(segundosTranscurridos);
     setPixmap(animacion.frameActual());
 }

@@ -14,14 +14,20 @@ Recolectable::Recolectable(TipoRecolectable tipoDeRecolectable, double centroX, 
         animacion.cargar(":/recolectables/coin_spin", 4, 0.1, true, false, 1);
     }
     setPixmap(animacion.frameActual());
-    setPos(centroX - pixmap().width() / 2.0, centroY - pixmap().height() / 2.0);
+    // setPos recibe la esquina de arriba a la izquierda: se resta la mitad del tamano para centrarla
+    double esquinaX = centroX - pixmap().width() / 2.0;
+    double esquinaY = centroY - pixmap().height() / 2.0;
+    setPos(esquinaX, esquinaY);
     alturaBase = y();
 }
 
-// Se corre con el mundo y sube y baja 6 pixeles con un seno, para que se note que flota
+// Se corre con el mundo y sube y baja 6 pixeles, para que se note que flota
 void Recolectable::actualizar(double segundosTranscurridos, double avance){
     tiempoVida += segundosTranscurridos;
-    setPos(x() - avance, alturaBase + sin(tiempoVida * 4) * 6);
+    // sin() va de -1 a 1 y se repite con el tiempo; por 6 queda entre -6 y 6 pixeles
+    double flotacion = sin(tiempoVida * 4) * 6;
+    double nuevaX = x() - avance;
+    setPos(nuevaX, alturaBase + flotacion);
     animacion.actualizar(segundosTranscurridos);
     setPixmap(animacion.frameActual());
 }
