@@ -62,7 +62,7 @@ PantallaRuleta::PantallaRuleta(QWidget *widgetPadre)
     for(int i = 0; i < cantidadSkins; i++){
         botonesSkin[i] = new QPushButton(this);
         botonesSkin[i]->setFixedSize(216, 44);
-        botonesSkin[i]->setIcon(QIcon(cargarSprite(QString(carpetasSkins[i]) + "/idle_00.png", 1)));
+        botonesSkin[i]->setIcon(QIcon(cargarSprite(carpetasSkins[i] + "/idle_00.png", 1)));
         botonesSkin[i]->setIconSize(QSize(64, 32));
         botonesSkin[i]->setFocusPolicy(Qt::NoFocus);
         botonesSkin[i]->setCursor(Qt::PointingHandCursor);
@@ -133,7 +133,7 @@ void PantallaRuleta::mostrarGaraje(){
         // Qt dibuja gris el boton deshabilitado: asi se ven las skins que faltan
         botonesSkin[i]->setEnabled(garaje.tieneSkin[i]);
         if(i == garaje.skinActual){
-            botonesSkin[i]->setText("> " + QString(nombresSkins[i]));
+            botonesSkin[i]->setText("> " + nombresSkins[i]);
             botonesSkin[i]->setStyleSheet(estiloSkinElegida);
         } else {
             botonesSkin[i]->setText(nombresSkins[i]);
@@ -188,7 +188,7 @@ void PantallaRuleta::elegirSkin(int skin){
     }
     garaje.skinActual = skin;
     archivos.guardarGaraje(garaje);
-    textoResultado->setText("Ahora vuelas con la skin " + QString(nombresSkins[skin]) + ".");
+    textoResultado->setText("Ahora vuelas con la skin " + nombresSkins[skin] + ".");
     mostrarGaraje();
 }
 

@@ -20,7 +20,7 @@ Ruleta::Ruleta(QWidget *widgetPadre)
     setFixedSize(400, 400);
     // En cada sector va el primer frame de la skin; la skin 0 no esta en la rueda
     for(int i = 0; i < sectorSecreto; i++){
-        imagenesSectores[i] = cargarSprite(QString(carpetasSkins[i + 1]) + "/idle_00.png", 1.5);
+        imagenesSectores[i] = cargarSprite(carpetasSkins[i + 1] + "/idle_00.png", 1.5);
     }
     // La skin secreta es una cualquiera pintada toda de negro: solo se ve su silueta
     imagenesSectores[sectorSecreto] = crearSilueta(cargarSprite(":/helicoptero/idle_00.png", 1.5));

@@ -3,6 +3,8 @@
 #include <QPixmap>
 #include <QString>
 
+const int maximoFrames = 8;   // ninguna animacion del pack tiene mas frames
+
 // Guarda los frames de una animacion y decide cual mostrar segun el tiempo
 class Animacion{
     public:
@@ -13,7 +15,6 @@ class Animacion{
         bool termino() const;
 
     private:
-        static const int maximoFrames = 8;
         QPixmap frames[maximoFrames];
         int cantidadFrames = 0;
         int indiceActual = 0;

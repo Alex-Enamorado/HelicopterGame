@@ -7,6 +7,7 @@
 enum TipoSonido { SONIDO_DISPARO, SONIDO_EXPLOSION, SONIDO_GOLPE, SONIDO_RESCATE,
                   SONIDO_REPOSTAJE, SONIDO_ALARMA, SONIDO_VICTORIA, SONIDO_DERROTA, SONIDO_RECARGA,
                   SONIDO_MONEDA };
+const int cantidadSonidos = 10;   // uno por cada TipoSonido
 
 // Efectos cortos con QSoundEffect y musica de fondo con QMediaPlayer.
 // Los archivos .wav estan en recursos.qrc (los genera Herramientas/generar_sonidos.js)
@@ -22,7 +23,6 @@ class Sonidos{
         bool alternarEfectos();
 
     private:
-        static const int cantidadSonidos = 10;
         QSoundEffect efectos[cantidadSonidos];   // en el mismo orden que TipoSonido
         // La salida va antes que el reproductor para que el reproductor se destruya primero
         QAudioOutput salidaMusica;

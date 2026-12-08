@@ -1,5 +1,6 @@
 #ifndef CONSTANTES_H
 #define CONSTANTES_H
+#include <QString>
 
 // Medidas de la escena en pixeles
 const int anchoEscena = 1024;
@@ -20,12 +21,12 @@ const int balasPorCaja = 15;
 
 // Skins del helicoptero: la 0 es la original y las demas se ganan en la ruleta
 const int cantidadSkins = 7;
-const char *const nombresSkins[cantidadSkins] = { "MILITAR", "DESIERTO", "ARTICO", "MARINA",
-                                                  "RESCATE", "NOCTURNO", "ESPACIAL" };
+const QString nombresSkins[cantidadSkins] = { "MILITAR", "DESIERTO", "ARTICO", "MARINA",
+                                              "RESCATE", "NOCTURNO", "ESPACIAL" };
 // Carpeta de los frames de cada skin dentro de recursos.qrc
-const char *const carpetasSkins[cantidadSkins] = { ":/helicoptero", ":/skins/desert", ":/skins/arctic",
-                                                   ":/skins/navy", ":/skins/civil", ":/skins/stealth",
-                                                   ":/skins/space" };
+const QString carpetasSkins[cantidadSkins] = { ":/helicoptero", ":/skins/desert", ":/skins/arctic",
+                                               ":/skins/navy", ":/skins/civil", ":/skins/stealth",
+                                               ":/skins/space" };
 const int precioGiro = 10;          // monedas que cuesta girar la ruleta
 const int devolucionRepetida = 5;   // monedas que se devuelven si sale una skin que ya se tenia
 
