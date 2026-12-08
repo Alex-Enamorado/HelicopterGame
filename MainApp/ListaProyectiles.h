@@ -24,7 +24,7 @@ class ListaProyectiles{
         void vaciar();
 
     private:
-        NodoProyectil *eliminarNodo(NodoProyectil *anterior, NodoProyectil *actual);
+        void eliminarNodo(NodoProyectil *anterior, NodoProyectil *actual);
         int buscarImpacto(Proyectil *proyectil, GestorObstaculos &gestorObstaculos) const;
 
         NodoProyectil *cabeza;

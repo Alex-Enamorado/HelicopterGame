@@ -25,7 +25,10 @@ void ListaProyectiles::actualizar(double segundosTranscurridos, double avance){
     while(actual != nullptr){
         actual->proyectil->actualizar(segundosTranscurridos, avance);
         if(actual->proyectil->salioDePantalla()){
-            actual = eliminarNodo(anterior, actual);
+            // Se guarda el siguiente antes de borrar, porque despues el nodo ya no existe
+            NodoProyectil *siguiente = actual->siguiente;
+            eliminarNodo(anterior, actual);
+            actual = siguiente;
         } else {
             anterior = actual;
             actual = actual->siguiente;
@@ -45,7 +48,10 @@ void ListaProyectiles::revisarImpactos(GestorObstaculos &gestorObstaculos){
             if(obstaculo->esDestructible()){
                 obstaculo->derribar(true);
             }
-            actual = eliminarNodo(anterior, actual);
+            // Se guarda el siguiente antes de borrar, porque despues el nodo ya no existe
+            NodoProyectil *siguiente = actual->siguiente;
+            eliminarNodo(anterior, actual);
+            actual = siguiente;
         } else {
             anterior = actual;
             actual = actual->siguiente;
@@ -59,7 +65,10 @@ void ListaProyectiles::revisarImpactosMisiles(ColaMisiles &misiles){
     NodoProyectil *actual = cabeza;
     while(actual != nullptr){
         if(misiles.recibirDisparo(actual->proyectil)){
-            actual = eliminarNodo(anterior, actual);
+            // Se guarda el siguiente antes de borrar, porque despues el nodo ya no existe
+            NodoProyectil *siguiente = actual->siguiente;
+            eliminarNodo(anterior, actual);
+            actual = siguiente;
         } else {
             anterior = actual;
             actual = actual->siguiente;
@@ -82,33 +91,38 @@ bool ListaProyectiles::revisarImpactoCon(QGraphicsItem *objetivo){
     return false;
 }
 
+// Borra siempre el primer nodo hasta que la lista queda vacia
 void ListaProyectiles::vaciar(){
     while(cabeza != nullptr){
         eliminarNodo(nullptr, cabeza);
     }
 }
 
-// Desconecta el nodo de la lista, libera la bala y el nodo, y devuelve el siguiente
-NodoProyectil *ListaProyectiles::eliminarNodo(NodoProyectil *anterior, NodoProyectil *actual){
-    NodoProyectil *siguiente = actual->siguiente;
+// Desconecta el nodo de la lista y libera la bala y el nodo.
+// Si no hay anterior, el que se borra es la cabeza
+void ListaProyectiles::eliminarNodo(NodoProyectil *anterior, NodoProyectil *actual){
     if(anterior == nullptr){
-        cabeza = siguiente;
+        cabeza = actual->siguiente;
     } else {
-        anterior->siguiente = siguiente;
+        anterior->siguiente = actual->siguiente;
     }
 
     delete actual->proyectil;
     delete actual;
-    return siguiente;
 }
 
 // Devuelve el indice del obstaculo que toca la bala, o -1 si no toca ninguno
 int ListaProyectiles::buscarImpacto(Proyectil *proyectil, GestorObstaculos &gestorObstaculos) const{
     for(int i = 0; i < gestorObstaculos.getCapacidad(); i++){
         Obstaculo *obstaculo = gestorObstaculos.getObstaculo(i);
-        // Un obstaculo ya derribado no puede volver a recibir una bala
-        if(obstaculo != nullptr && obstaculo->detieneBalas() && !obstaculo->estaDerribado()
-           && proyectil->collidesWithItem(obstaculo)){
+        if(obstaculo == nullptr){
+            continue;
+        }
+        // Las balas atraviesan la artilleria, y un obstaculo ya derribado no recibe otra bala
+        if(!obstaculo->detieneBalas() || obstaculo->estaDerribado()){
+            continue;
+        }
+        if(proyectil->collidesWithItem(obstaculo)){
             return i;
         }
     }
