@@ -19,6 +19,7 @@ class Misil : public QGraphicsPixmapItem{
 
     private:
         Animacion animacion;
+        QGraphicsPixmapItem *contorno = nullptr;   // borde rojo (hijo del misil)
         EstadoMisil estado = VOLANDO;
         double velocidadY = 0;
         bool derribadoPorJugador = false;

@@ -56,6 +56,17 @@ QPixmap Animacion::frameActual() const{
     return frames[indiceActual];
 }
 
+// Calcula una sola vez el contorno rojo de cada frame (para los objetos con los que se puede chocar)
+void Animacion::prepararContornos(){
+    for(int i = 0; i < cantidadFrames; i++){
+        contornos[i] = crearContorno(frames[i]);
+    }
+}
+
+QPixmap Animacion::contornoActual() const{
+    return contornos[indiceActual];
+}
+
 // Una animacion sin repeticion termina cuando ya mostro su ultimo frame completo
 bool Animacion::termino() const{
     return terminada;

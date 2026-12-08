@@ -13,9 +13,12 @@ class Animacion{
         void reiniciar();
         QPixmap frameActual() const;
         bool termino() const;
+        void prepararContornos();
+        QPixmap contornoActual() const;
 
     private:
         QPixmap frames[maximoFrames];
+        QPixmap contornos[maximoFrames];   // contorno rojo de cada frame, si se pidio con prepararContornos()
         int cantidadFrames = 0;
         int indiceActual = 0;
         double segundosPorFrame = 0.1;

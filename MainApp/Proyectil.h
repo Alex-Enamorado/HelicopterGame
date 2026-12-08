@@ -15,6 +15,7 @@ class Proyectil : public QGraphicsPixmapItem{
         Animacion animacion;
         double velocidadX;
         double velocidadY;
+        QGraphicsPixmapItem *contorno = nullptr;   // borde rojo (hijo), solo en las balas enemigas
 };
 
 #endif

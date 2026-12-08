@@ -1,5 +1,6 @@
 #include "Proyectil.h"
 #include "Constantes.h"
+#include "Sprites.h"
 
 using namespace std;
 
@@ -12,6 +13,12 @@ Proyectil::Proyectil(double centroX, double centroY, double velocidadHorizontal,
     double esquinaX = centroX - pixmap().width() / 2.0;
     double esquinaY = centroY - pixmap().height() / 2.0;
     setPos(esquinaX, esquinaY);
+    // Las balas enemigas hacen dano: llevan contorno rojo. Las del jugador no
+    if(esEnemiga){
+        animacion.prepararContornos();
+        contorno = crearItemContorno(this);
+        contorno->setPixmap(animacion.contornoActual());
+    }
 }
 
 void Proyectil::actualizar(double segundosTranscurridos, double avance){
@@ -20,6 +27,9 @@ void Proyectil::actualizar(double segundosTranscurridos, double avance){
     setPos(nuevaX, nuevaY);
     animacion.actualizar(segundosTranscurridos);
     setPixmap(animacion.frameActual());
+    if(contorno != nullptr){
+        contorno->setPixmap(animacion.contornoActual());
+    }
 }
 
 // Sale por cualquier lado de la zona de juego

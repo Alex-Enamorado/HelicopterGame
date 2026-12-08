@@ -96,6 +96,12 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Probado en el nivel 1: subiendo a toda velocidad pierde una vida al primer choque y, pegado al techo, ninguna más; subiendo a menos de 200 px/s no pierde vidas; con subidas rápidas repetidas pierde una vida en cada choque
 - [x] Pantalla de instrucciones con la regla nueva
 
+## Objetos resaltados (8 de diciembre)
+
+- [x] Todo lo que quita vida al chocar lleva un contorno rojo de pixel art: torres, casas, palmeras, hangares, pinos y búnkers, drones, helicópteros enemigos, misiles y balas enemigas (las del jugador no). Así los obstáculos se distinguen de los edificios y árboles del fondo, que no chocan
+- [x] Cómo funciona: `crearContorno()` dibuja la silueta roja del sprite (`crearSilueta` ahora recibe un color) en cada posición de un cuadrado de 3 píxeles alrededor; `Animacion::prepararContornos()` la calcula una vez por frame; el contorno es un `QGraphicsPixmapItem` hijo detrás del objeto (`crearItemContorno`), así se mueve, gira y se borra con él y no cuenta en los choques
+- [x] Se probó primero con `QGraphicsDropShadowEffect`, pero el brillo quedaba demasiado tenue; con el contorno nuevo crear un objeto tarda cerca de 1 ms y dibujar la escena, 1.6 ms por cuadro
+
 ## Simplificación del código (7 de diciembre)
 
 Se revisó todo el código para que se pueda explicar línea por línea, sin cambiar cómo funciona el juego. Después de cada cambio se compiló (también con `-Wall -Wextra`, sin advertencias) y se probó en pantalla con un programa que maneja el juego por código.

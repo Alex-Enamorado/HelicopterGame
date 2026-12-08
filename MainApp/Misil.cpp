@@ -1,5 +1,6 @@
 #include "Misil.h"
 #include "Constantes.h"
+#include "Sprites.h"
 #include <cmath>
 
 using namespace std;
@@ -18,6 +19,10 @@ Misil::Misil(double centroX, double centroY){
     double esquinaX = centroX - pixmap().width() / 2.0;
     double esquinaY = centroY - pixmap().height() / 2.0;
     setPos(esquinaX, esquinaY);
+    // Hace dano al chocar: lleva contorno rojo, que gira con el misil porque es su hijo
+    animacion.prepararContornos();
+    contorno = crearItemContorno(this);
+    contorno->setPixmap(animacion.contornoActual());
 }
 
 void Misil::actualizar(double segundosTranscurridos, double avance, double objetivoX, double objetivoY){
@@ -59,6 +64,7 @@ void Misil::actualizar(double segundosTranscurridos, double avance, double objet
 
     animacion.actualizar(segundosTranscurridos);
     setPixmap(animacion.frameActual());
+    contorno->setPixmap(animacion.contornoActual());
 }
 
 bool Misil::salioDePantalla() const{

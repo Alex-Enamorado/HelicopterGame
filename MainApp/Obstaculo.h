@@ -38,6 +38,7 @@ class Obstaculo : public QGraphicsPixmapItem{
 
         TipoObstaculo tipo;
         Animacion animacion;
+        QGraphicsPixmapItem *contorno = nullptr;   // borde rojo (hijo del obstaculo); la rafaga no tiene
         double velocidadX = 0;
         double velocidadY = 0;
         double rapidezVertical = 0;       // los que vuelan rebotan entre dos alturas

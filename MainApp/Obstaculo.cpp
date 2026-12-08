@@ -46,11 +46,15 @@ Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema)
         rapidezVertical = 40;
     }
     velocidadY = rapidezVertical;
-    // La rafaga empieza como granada; los demas con el primer frame de su animacion
+    // La rafaga empieza como granada; los demas con el primer frame de su animacion.
+    // Con todos menos la rafaga se puede chocar: llevan un contorno rojo (la explosion ya se ve sola)
     if(tipo == RAFAGA){
         setPixmap(imagenGranada);
     } else {
         setPixmap(animacion.frameActual());
+        animacion.prepararContornos();
+        contorno = crearItemContorno(this);
+        contorno->setPixmap(animacion.contornoActual());
     }
 
     // Los estaticos van apoyados en el suelo; los que vuelan aparecen a una altura al azar
@@ -97,6 +101,7 @@ void Obstaculo::actualizar(double segundosTranscurridos, double avance){
 
     animacion.actualizar(segundosTranscurridos);
     setPixmap(animacion.frameActual());
+    contorno->setPixmap(animacion.contornoActual());
 }
 
 bool Obstaculo::salioDePantalla() const{
