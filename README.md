@@ -88,7 +88,10 @@ medio de `MainApp/recursos.qrc` y quedan incrustados dentro del ejecutable.
   cuanto más sopla, y al lado la rosa de los vientos con la aguja en 8 direcciones; cuando hay
   viento horizontal cruzan corrientes de aire por la pantalla.
 - Colisiones con la forma real de los sprites, 3 vidas e invulnerabilidad después de un golpe.
-- Tolerancia de velocidad al aterrizar (en el nivel 3, tolerancia cero).
+- Todo lo que quita vida al chocar tiene un **contorno rojo**, para distinguirlo de los árboles y
+  edificios del fondo.
+- Tolerancia de velocidad al aterrizar (en el nivel 3, tolerancia cero) y al chocar con el techo
+  (a más de 300 px/s quita una vida).
 - Rescate: helipad con civiles en una **cola FIFO** (`NodoRescate`).
 - Disparo con una **lista enlazada** de proyectiles (`NodoProyectil`); las balas enemigas usan otra.
 - Oleadas de misiles en una **cola FIFO** (`NodoMisil`).

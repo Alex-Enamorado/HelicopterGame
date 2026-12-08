@@ -101,6 +101,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Todo lo que quita vida al chocar lleva un contorno rojo de pixel art: torres, casas, palmeras, hangares, pinos y búnkers, drones, helicópteros enemigos, misiles y balas enemigas (las del jugador no). Así los obstáculos se distinguen de los edificios y árboles del fondo, que no chocan
 - [x] Cómo funciona: `crearContorno()` dibuja la silueta roja del sprite (`crearSilueta` ahora recibe un color) en cada posición de un cuadrado de 3 píxeles alrededor; `Animacion::prepararContornos()` la calcula una vez por frame; el contorno es un `QGraphicsPixmapItem` hijo detrás del objeto (`crearItemContorno`), así se mueve, gira y se borra con él y no cuenta en los choques
 - [x] Se probó primero con `QGraphicsDropShadowEffect`, pero el brillo quedaba demasiado tenue; con el contorno nuevo crear un objeto tarda cerca de 1 ms y dibujar la escena, 1.6 ms por cuadro
+- [x] Documentos: corregido lo que decía que el techo no hace daño; captura nueva `19_contornos.png` (lámina con los objetos del juego sobre el fondo del nivel 3) e instrucciones; pruebas 28 a 30; informe, manuales, presentación, README y `MainApp/DOCUMENTACION.md` actualizados
 
 ## Simplificación del código (7 de diciembre)
 

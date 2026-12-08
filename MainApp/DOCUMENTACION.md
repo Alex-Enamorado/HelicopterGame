@@ -41,7 +41,7 @@ y los sonidos (`../Recursos/Sonidos`) se declaran en `recursos.qrc` y quedan den
 | `Hud` | Vidas, rescatados, puntaje, nivel o etapa del arcade, combustible, tiempo (en el arcade cuenta hacia arriba), panel WIND (fuerza 0 a 3 y anemómetro que gira según la fuerza) y rosa de los vientos (aguja en 8 direcciones), balas, monedas, avisos y mensajes |
 | `Nivel` | Datos y reglas de cada uno de los 3 niveles; `cargarArcade(int)` arma una etapa del modo arcade (zona que toca y dificultad de la vuelta) |
 | `Sonidos` | Efectos (`QSoundEffect`) y música (`QMediaPlayer`) |
-| `Sprites` | `cargarSprite()` (escala sin suavizar), `crearSilueta()` (recorre los píxeles con dos `for` y pinta de negro los visibles) y `crearBotonConImagen()` |
+| `Sprites` | `cargarSprite()` (escala sin suavizar), `crearSilueta()` (recorre los píxeles con dos `for` y los pinta de un color: negro para la skin secreta, rojo para los contornos), `crearContorno()` y `crearItemContorno()` (contorno rojo de lo que choca, como item hijo detrás del objeto) y `crearBotonConImagen()` |
 | `Constantes.h` | Medidas de la escena, vidas, niveles, récords, tolerancia de aterrizaje, munición, skins y precio de cada skin |
 
 ## Bucle del juego
@@ -123,7 +123,8 @@ de usarlas. Los archivos se leen con `getline` y cada campo se separa con `QStri
 | Panel WIND: la aguja de la rosa, la fuerza y el anemómetro cambian con las ráfagas del nivel 3; calma en el nivel 1 | Correcto |
 | La skin elegida se ve en el helicóptero al empezar el nivel | Correcto |
 | Nivel 3: turbulencias, artillería, helicóptero enemigo, tolerancia cero | Correcto |
-| Techo: subir a toda velocidad y quedarse ahí no hace daño (nivel 1, 40 s); en el nivel 3 la artillería no se pega al techo | Correcto |
+| Techo: chocar subiendo a más de 300 px/s quita una vida (una sola si se queda pegado); subiendo despacio no; en el nivel 3 la artillería no se pega al techo | Correcto |
+| Contorno rojo en obstáculos, drones, helicópteros enemigos, misiles y balas enemigas; no en el fondo ni en las balas del jugador | Correcto |
 | Arcade: una etapa nueva cada minuto (+250), las zonas se repiten y la etapa 4 vuelve a la ciudad; con etapas de 3 s se llegó a la etapa 32 | Correcto |
 | Arcade: GAME OVER con el tiempo y la etapa, `arcade.txt` con la mejor partida, ENTER vuelve a la etapa 1, MEJOR ARCADE en RECORDS | Correcto |
 | `arcade.txt` dañado (letras, negativos, etapa 0, campos de menos) | Se ignora |
