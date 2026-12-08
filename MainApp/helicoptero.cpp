@@ -1,6 +1,5 @@
 #include "Helicoptero.h"
-#include <QGraphicsScene>
-#include <algorithm>
+#include "Constantes.h"
 
 using namespace std;
 
@@ -20,12 +19,9 @@ void Helicoptero::cargarSkin(const QString &carpeta){
     animacionActual = &animacionQuieto;
     setPixmap(animacionActual->frameActual());
 
-    setTransformOriginPoint(
-        pixmap().width() / 2.0,
-        pixmap().height() / 2.0
-    );
+    // Gira alrededor de su centro
+    setTransformOriginPoint(pixmap().width() / 2.0, pixmap().height() / 2.0);
 }
-
 
 // Lo deja quieto en la posicion indicada, como al empezar una partida
 void Helicoptero::reiniciar(double posicionX, double posicionY){
@@ -50,6 +46,7 @@ void Helicoptero::reiniciar(double posicionX, double posicionY){
     setPixmap(animacionActual->frameActual());
 }
 
+// Se llama en cada cuadro: mueve el helicoptero con su fisica y cambia su animacion
 void Helicoptero::actualizar(double segundosTranscurridos){
     // Destruido ya no responde a las teclas, solo cae por la gravedad
     if(destruido){
@@ -63,83 +60,10 @@ void Helicoptero::actualizar(double segundosTranscurridos){
     bool estabaApoyado = apoyado;
     apoyado = false;
 
-    double aceleracionY = gravedad + vientoY;
-
-    if(impulsoActivo && !sinCombustible){
-        aceleracionY -= empuje;
-    }
-
-    if(abajoActivo){
-        aceleracionY += gravedad;
-    }
-
-    velocidadY += aceleracionY * segundosTranscurridos;
-
-    if(velocidadY > velocidadMaximaY){
-        velocidadY = velocidadMaximaY;
-    }
-
-    if(velocidadY < -velocidadMaximaY){
-        velocidadY = -velocidadMaximaY;
-    }
-
-    setY(y() + velocidadY * segundosTranscurridos);
-
-    if(izquierdaActiva && !derechaActiva){
-        velocidadX -= aceleracionX * segundosTranscurridos;
-    } else if(derechaActiva && !izquierdaActiva){
-        velocidadX += aceleracionX * segundosTranscurridos;
-    } else{
-        if(velocidadX > 0){
-            velocidadX -= friccion * segundosTranscurridos;
-            if(velocidadX < 0){
-                velocidadX = 0;
-            }
-        } else if(velocidadX < 0){
-            velocidadX += friccion * segundosTranscurridos;
-            if (velocidadX > 0) {
-                velocidadX = 0;
-            }
-        }
-    }
-
-
-    if(velocidadX > velocidadMaximaX){
-        velocidadX = velocidadMaximaX;
-    }
-
-    if(velocidadX < -velocidadMaximaX){
-        velocidadX = -velocidadMaximaX;
-    }
-    double corrienteDeViento = vientoX;
-    if(estabaApoyado){
-        corrienteDeViento = 0;
-    }
-    setX(x() + (velocidadX + corrienteDeViento) * segundosTranscurridos);
-
-    double anguloObjetivo = velocidadY / 25.0;
-
-    anguloObjetivo = clamp(
-        anguloObjetivo,
-        -rotacionMaxima,
-        rotacionMaxima
-    );
-
-    rotacionActual += (anguloObjetivo - rotacionActual) * min(1.0, 5.0 * segundosTranscurridos);
-    setRotation(rotacionActual);
-
-    if(scene() != nullptr){
-        double anchoDeLaEscena = scene()->sceneRect().width();
-        if(x() < 0){
-            setX(0);
-            velocidadX = 0;
-        }
-
-        if(x() + pixmap().width() > anchoDeLaEscena){
-            setX(anchoDeLaEscena - pixmap().width());
-            velocidadX = 0;
-        }
-    }
+    moverVertical(segundosTranscurridos);
+    moverHorizontal(segundosTranscurridos, estabaApoyado);
+    calcularInclinacion(segundosTranscurridos);
+    revisarBordes();
 
     // Despues de un golpe queda unos segundos sin recibir dano y se ve transparente
     if(tiempoInvulnerable > 0){
@@ -154,6 +78,97 @@ void Helicoptero::actualizar(double segundosTranscurridos){
     setPixmap(animacionActual->frameActual());
     // Los frames del choque son mas altos, por eso se recalcula el centro de giro
     setTransformOriginPoint(pixmap().width() / 2.0, pixmap().height() / 2.0);
+}
+
+// Gravedad, viento y empuje cambian la velocidad vertical, y la velocidad cambia la altura
+void Helicoptero::moverVertical(double segundosTranscurridos){
+    double aceleracionY = gravedad + vientoY;
+    if(impulsoActivo && !sinCombustible){
+        aceleracionY -= empuje;
+    }
+    if(abajoActivo){
+        aceleracionY += gravedad;
+    }
+
+    velocidadY += aceleracionY * segundosTranscurridos;
+    if(velocidadY > velocidadMaximaY){
+        velocidadY = velocidadMaximaY;
+    }
+    if(velocidadY < -velocidadMaximaY){
+        velocidadY = -velocidadMaximaY;
+    }
+
+    double nuevaY = y() + velocidadY * segundosTranscurridos;
+    setY(nuevaY);
+}
+
+// Las flechas aceleran a los lados; sin flechas frena con la friccion. El viento lo arrastra
+void Helicoptero::moverHorizontal(double segundosTranscurridos, bool estabaApoyado){
+    bool soloIzquierda = izquierdaActiva && !derechaActiva;
+    bool soloDerecha = derechaActiva && !izquierdaActiva;
+
+    if(soloIzquierda){
+        velocidadX -= aceleracionX * segundosTranscurridos;
+    } else if(soloDerecha){
+        velocidadX += aceleracionX * segundosTranscurridos;
+    } else if(velocidadX > 0){
+        // Frena hasta quedar en 0, sin pasarse al otro lado
+        velocidadX -= friccion * segundosTranscurridos;
+        if(velocidadX < 0){
+            velocidadX = 0;
+        }
+    } else if(velocidadX < 0){
+        velocidadX += friccion * segundosTranscurridos;
+        if(velocidadX > 0){
+            velocidadX = 0;
+        }
+    }
+
+    if(velocidadX > velocidadMaximaX){
+        velocidadX = velocidadMaximaX;
+    }
+    if(velocidadX < -velocidadMaximaX){
+        velocidadX = -velocidadMaximaX;
+    }
+
+    // Apoyado en el suelo el viento no lo arrastra de lado
+    double corrienteDeViento = vientoX;
+    if(estabaApoyado){
+        corrienteDeViento = 0;
+    }
+    double nuevaX = x() + (velocidadX + corrienteDeViento) * segundosTranscurridos;
+    setX(nuevaX);
+}
+
+// Se inclina segun la velocidad vertical (maximo rotacionMaxima grados) y llega a ese angulo poco a poco
+void Helicoptero::calcularInclinacion(double segundosTranscurridos){
+    double anguloObjetivo = velocidadY / 25.0;
+    if(anguloObjetivo > rotacionMaxima){
+        anguloObjetivo = rotacionMaxima;
+    }
+    if(anguloObjetivo < -rotacionMaxima){
+        anguloObjetivo = -rotacionMaxima;
+    }
+
+    // En cada cuadro recorre una parte de lo que le falta para llegar al angulo
+    double parte = 5.0 * segundosTranscurridos;
+    if(parte > 1){
+        parte = 1;
+    }
+    rotacionActual += (anguloObjetivo - rotacionActual) * parte;
+    setRotation(rotacionActual);
+}
+
+// No deja que salga por los lados de la escena
+void Helicoptero::revisarBordes(){
+    if(x() < 0){
+        setX(0);
+        velocidadX = 0;
+    }
+    if(x() + pixmap().width() > anchoEscena){
+        setX(anchoEscena - pixmap().width());
+        velocidadX = 0;
+    }
 }
 
 // Al chocar sale empujado hacia atras y queda invulnerable un momento
@@ -201,13 +216,14 @@ void Helicoptero::elegirAnimacion(){
         nuevaAnimacion = &animacionBajar;
     }
 
+    // Si cambio de animacion, la nueva empieza desde su primer frame
     if(nuevaAnimacion != animacionActual){
         animacionActual = nuevaAnimacion;
         animacionActual->reiniciar();
     }
 }
 
-
+// Lo apoya sobre el suelo o el helipad y lo deja quieto en vertical
 void Helicoptero::aterrizar(double alturaDelSuelo){
     setY(alturaDelSuelo - pixmap().height());
     velocidadY = 0;
@@ -248,11 +264,16 @@ bool Helicoptero::estaSinCombustible() const{
 
 // Solo gasta combustible extra si de verdad esta empujando hacia arriba
 bool Helicoptero::estaEmpujando() const{
-    return impulsoActivo && !sinCombustible && !destruido;
+    if(destruido){
+        return false;
+    }
+    if(sinCombustible){
+        return false;
+    }
+    return impulsoActivo;
 }
 
 void Helicoptero::setViento(double vientoHorizontal, double vientoVertical){
     vientoX = vientoHorizontal;
     vientoY = vientoVertical;
 }
-

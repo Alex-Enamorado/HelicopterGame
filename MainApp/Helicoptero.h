@@ -3,6 +3,7 @@
 #include <QGraphicsPixmapItem>
 #include "Animacion.h"
 
+// Helicoptero del jugador: toda la fisica del vuelo y sus animaciones
 class Helicoptero : public QGraphicsPixmapItem{
     public:
         Helicoptero();
@@ -15,7 +16,6 @@ class Helicoptero : public QGraphicsPixmapItem{
 
         void setImpulso(bool estaActivo);
         void setAbajo(bool estaActivo);
-
         void setIzquierda(bool estaActivo);
         void setDerecha(bool estaActivo);
         void setViento(double vientoHorizontal, double vientoVertical);
@@ -31,6 +31,12 @@ class Helicoptero : public QGraphicsPixmapItem{
         double getVelocidadX() const;
 
     private:
+        void moverVertical(double segundosTranscurridos);
+        void moverHorizontal(double segundosTranscurridos, bool estabaApoyado);
+        void calcularInclinacion(double segundosTranscurridos);
+        void revisarBordes();
+        void elegirAnimacion();
+
         double velocidadY = 0;
         double velocidadX = 0;
 
@@ -47,14 +53,13 @@ class Helicoptero : public QGraphicsPixmapItem{
         bool izquierdaActiva = false;
         bool derechaActiva = false;
 
-
         double rotacionActual = 0;
         double rotacionMaxima = 18;
 
         // Viento que calcula el hilo: X mueve como una corriente (px/s), Y empuja como aceleracion (px/s2)
         double vientoX = 0;
         double vientoY = 0;
-        bool apoyado = false;   // en el suelo el viento no lo arrastra de lado
+        bool apoyado = false;          // en el suelo el viento no lo arrastra de lado
         bool sinCombustible = false;   // sin combustible el rotor no empuja
 
         // Animaciones del sprite; animacionActual apunta a una de ellas
@@ -69,8 +74,6 @@ class Helicoptero : public QGraphicsPixmapItem{
 
         bool destruido = false;
         double tiempoInvulnerable = 0;
-
-        void elegirAnimacion();
 };
 
 #endif
