@@ -19,8 +19,8 @@ const double velocidadAterrizajeSegura = 400;  // px/s; si toca el suelo mas rap
 const double velocidadTechoSegura = 300;        // px/s; si choca contra el techo mas rapido se dana
 
 // Municion: cada disparo gasta una bala y las cajas que flotan en el aire dan mas
-const int municionInicial = 30;
-const int municionMaxima = 60;
+const int municionInicial = 15;
+const int municionMaxima = 30;
 const int balasPorCaja = 15;
 
 // Skins del helicoptero: la 0 es la original y las demas se compran en el SHOP

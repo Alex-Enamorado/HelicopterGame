@@ -50,15 +50,14 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  ENTER              Seguir o reintentar\n"
         "  ESC                Volver al menu\n"
         "\n"
-        "OBJETIVO\n"
-        "Aterriza despacio (menos de 400 px/s)\n"
-        "sobre el helipad y espera a que suban\n"
-        "los civiles. Cada choque, bala, misil\n"
-        "o explosion quita una vida; el techo\n"
-        "tambien, si llegas a mas de 300 px/s.\n"
-        "WIND: fuerza del viento (0 a 3 barras)\n"
-        "y la aguja apunta hacia donde empuja.",
-        this
+        "Aterriza  despacio  sobre el helipad y\n"
+        "espera  a  que suban los civiles. Cada\n"
+        "choque,  bala, misil o explosion quita\n"
+        "una  vida; el techo tambien, si chocas\n"
+        "con el a una velocidad muy alta. WIND:\n"
+        "fuerza del viento (0 a 3 barras) y la\n"
+        "aguja   apunta   hacia  donde  empuja.",
+                this
     );
 
     QLabel *textoNiveles = crearCuadroDeTexto(
