@@ -44,9 +44,26 @@ Juego::~Juego(){
 }
 
 void Juego::iniciar(int numeroNivel, int puntajeInicial){
+    modoArcade = false;
     puntaje = puntajeInicial;
     puntajeInicioNivel = puntajeInicial;
     nivel.cargar(numeroNivel);
+    empezar();
+}
+
+// Modo arcade: no hay meta de civiles ni tiempo limite, se juega hasta perder las vidas.
+// Cada minuto sube la etapa: cambia la zona y todo se pone mas dificil
+void Juego::iniciarArcade(){
+    modoArcade = true;
+    puntaje = 0;
+    puntajeInicioNivel = 0;
+    etapa = 1;
+    nivel.cargarArcade(etapa);
+    empezar();
+}
+
+// Lo que hacen igual los niveles y el arcade al empezar
+void Juego::empezar(){
     // El helicoptero usa la skin que el jugador eligio en el SHOP (skins.txt)
     Garaje garaje = archivos.leerGaraje();
     helicoptero->cargarSkin(carpetasSkins[garaje.skinActual]);
@@ -95,6 +112,8 @@ void Juego::reiniciarPartida(){
     hud.mostrarViento(0, 0, 0);
 
     estado = JUGANDO;
+    hud.setModoArcade(modoArcade);
+    tiempoJugado = 0;
     vidas = vidasMaximas;
     rescatados = 0;
     metaRescatados = nivel.getMetaCiviles();
@@ -118,7 +137,7 @@ void Juego::reiniciarPartida(){
     hud.ocultarAlerta();
     hud.mostrarNivel(nivel.getRutaBanner(), nivel.getNombre());
     tiempoBannerNivel = 2.5;
-    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);
+    mostrarDatosEnHud();
     hud.mostrarCombustible(nivel.getUsaCombustible(), combustible);
     hud.mostrarMunicion(municion);
     hud.mostrarMonedas(monedasGuardadas + monedasNivel);
@@ -213,9 +232,13 @@ void Juego::revisarReglas(double segundosTranscurridos){
     soltarCorrientes(segundosTranscurridos);
 }
 
-// Cuenta hacia atras el tiempo del nivel; en 0 se pierde
+// Cuenta hacia atras el tiempo del nivel; en 0 se pierde. En el arcade no hay tiempo limite
 void Juego::actualizarTiempoLimite(double segundosTranscurridos){
     if(estado != JUGANDO){
+        return;
+    }
+    if(modoArcade){
+        actualizarEtapa(segundosTranscurridos);
         return;
     }
     tiempoRestante -= segundosTranscurridos;
@@ -225,9 +248,43 @@ void Juego::actualizarTiempoLimite(double segundosTranscurridos){
     }
 }
 
+// Arcade: el tiempo cuenta hacia arriba y cada segundosPorEtapa sube la etapa.
+// Cambia la zona (fondo, viento y reglas), se llena el tanque y se suma un bono
+void Juego::actualizarEtapa(double segundosTranscurridos){
+    tiempoJugado += segundosTranscurridos;
+    double finDeEtapa = etapa * segundosPorEtapa;
+    if(tiempoJugado < finDeEtapa){
+        return;
+    }
+
+    etapa++;
+    puntaje += bonoEtapa;
+    nivel.cargarArcade(etapa);
+    fondo.cargar(nivel.getRutaFondo());
+    emit configurarAmbiente(nivel.getVientoX(), nivel.getVientoY(), nivel.getTurbulencia(), nivel.getTieneArtilleria());
+    // El tanque se llena por si la nueva zona gasta combustible
+    combustible = 100;
+    helicoptero->setSinCombustible(false);
+    tiempoParaOleada = nivel.getIntervaloOleada();
+
+    hud.mostrarNivel(nivel.getRutaBanner(), nivel.getNombre());
+    tiempoBannerNivel = 2.5;
+    registrarEvento("Etapa " + QString::number(etapa));
+    sonidos.reproducir(SONIDO_VICTORIA);
+}
+
+// En el arcade el HUD muestra la etapa y el tiempo jugado; en los niveles, el nivel y el tiempo que queda
+void Juego::mostrarDatosEnHud(){
+    if(modoArcade){
+        hud.actualizar(vidas, rescatados, 0, tiempoJugado, etapa, puntaje);
+    } else {
+        hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);
+    }
+}
+
 // Pasa al HUD los datos de este cuadro
 void Juego::actualizarHud(double segundosTranscurridos){
-    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);
+    mostrarDatosEnHud();
     // Si se perdio o se gano en este cuadro, el panel de viento se queda en calma
     if(estado == JUGANDO){
         hud.mostrarViento(vientoActualX, vientoActualY, segundosTranscurridos);
@@ -333,10 +390,13 @@ void Juego::generarElementos(double avance){
 
     // Cada dos obstaculos aparece un punto de rescate (si no hay otro en pantalla)
     if(puntoRescate == nullptr && obstaculosDesdeRescate >= 2){
-        // Nunca aparecen mas civiles de los que faltan, como maximo 3 por punto
-        int cantidadCiviles = metaRescatados - rescatados;
-        if(cantidadCiviles > 3){
-            cantidadCiviles = 3;
+        // Como maximo 3 civiles por punto; en los niveles nunca mas de los que faltan
+        int cantidadCiviles = 3;
+        if(!modoArcade){
+            int faltan = metaRescatados - rescatados;
+            if(faltan < cantidadCiviles){
+                cantidadCiviles = faltan;
+            }
         }
         puntoRescate = new PuntoRescate(this, anchoEscena + 20, cantidadCiviles);
         obstaculosDesdeRescate = 0;
@@ -462,7 +522,8 @@ void Juego::actualizarRescate(double segundosTranscurridos){
         efectos.crear(BRILLO, centroHelicopteroX(), helicoptero->y());
         sonidos.reproducir(SONIDO_RESCATE);
         registrarEvento("Civil rescatado");
-        if(rescatados >= metaRescatados){
+        // En el arcade no hay meta: se sigue rescatando hasta perder
+        if(!modoArcade && rescatados >= metaRescatados){
             ganar();
         }
     }
@@ -609,7 +670,12 @@ void Juego::disparar(){
 
 // Guarda el evento en la pila con el tiempo de juego en que ocurrio
 void Juego::registrarEvento(const QString &descripcion){
-    QString momento = Hud::formatearTiempo(tiempoLimite - tiempoRestante);
+    // En los niveles el tiempo de juego es lo que se gasto del limite; en el arcade, el tiempo jugado
+    double segundos = tiempoLimite - tiempoRestante;
+    if(modoArcade){
+        segundos = tiempoJugado;
+    }
+    QString momento = Hud::formatearTiempo(segundos);
     bitacora.apilar("[" + momento + "] " + descripcion);
 }
 
@@ -784,13 +850,17 @@ void Juego::perder(const QString &causa){
     hud.mostrarViento(0, 0, 0);
     hud.ocultarAlerta();
     hud.ocultarNivel();
-    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);
+    mostrarDatosEnHud();
 
-    // El puntaje de esta partida se guarda en records.txt
-    int puesto = archivos.guardarRecord(nombreJugador, puntaje, nivel.getNumero());
+    // El puntaje se guarda: el de los niveles en records.txt y el del arcade en arcade.txt
     QString textoPuntaje = "Puntaje: " + QString::number(puntaje);
-    if(puesto > 0){
-        textoPuntaje += "  (puesto " + QString::number(puesto) + " en records)";
+    if(modoArcade){
+        textoPuntaje += guardarResultadoArcade();
+    } else {
+        int puesto = archivos.guardarRecord(nombreJugador, puntaje, nivel.getNumero());
+        if(puesto > 0){
+            textoPuntaje += "  (puesto " + QString::number(puesto) + " en records)";
+        }
     }
     // Las monedas recogidas se guardan aunque se pierda el nivel
     guardarMonedas();
@@ -815,7 +885,7 @@ void Juego::ganar(){
     hud.mostrarViento(0, 0, 0);
     hud.ocultarAlerta();
     hud.ocultarNivel();
-    hud.actualizar(vidas, rescatados, metaRescatados, tiempoRestante, nivel.getNumero(), puntaje);
+    mostrarDatosEnHud();
 
     // Archivos: mejor tiempo del nivel, partida o record final, y monedas
     double tiempoUsado = tiempoLimite - tiempoRestante;
@@ -847,6 +917,19 @@ int Juego::calcularBono(){
     return bonoTiempo + bonoVidas + bonoCombustible;
 }
 
+// Guarda la partida del arcade si es la mejor y devuelve el texto que va despues del puntaje:
+// si fue record y, en el renglon de abajo, cuanto aguanto el jugador
+QString Juego::guardarResultadoArcade(){
+    bool esMejor = archivos.guardarArcade(nombreJugador, puntaje, tiempoJugado, etapa);
+    QString texto = "";
+    if(esMejor){
+        texto += "  (nuevo record arcade)";
+    }
+    texto += "\nAguantaste " + Hud::formatearTiempo(tiempoJugado);
+    texto += " y llegaste a la etapa " + QString::number(etapa);
+    return texto;
+}
+
 // En el ultimo nivel guarda el record final; en los otros guarda la partida en el nivel que sigue.
 // Devuelve el texto que dice que se puede hacer despues
 QString Juego::guardarProgreso(){
@@ -871,6 +954,16 @@ QString Juego::guardarProgreso(){
 // ENTER al terminar: si gano pasa al siguiente nivel (o vuelve al 1 despues del ultimo);
 // si perdio, repite el mismo nivel
 void Juego::continuar(){
+    // En el arcade siempre se vuelve a empezar desde la etapa 1
+    if(modoArcade){
+        etapa = 1;
+        nivel.cargarArcade(etapa);
+        puntaje = 0;
+        puntajeInicioNivel = 0;
+        reiniciarPartida();
+        sonidos.iniciarMusica();
+        return;
+    }
     if(estado == GANADO){
         if(nivel.esUltimo()){
             // Despues del ultimo nivel empieza una partida nueva

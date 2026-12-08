@@ -143,7 +143,20 @@ void Hud::centrarTexto(QGraphicsTextItem *texto){
     texto->document()->setDefaultTextOption(opcionCentrado);
 }
 
-void Hud::actualizar(int vidas, int rescatados, int metaRescatados, double segundosRestantes, int numeroNivel, int puntaje){
+void Hud::setModoArcade(bool esArcade){
+    modoArcade = esArcade;
+    // "ETAPA 10" es mas largo que "NIVEL 1": en el arcade el texto se corre a la izquierda
+    // para no tapar el indicador de combustible
+    if(modoArcade){
+        textoNivel->setPos(428, 13);
+    } else {
+        textoNivel->setPos(450, 13);
+    }
+}
+
+// En los niveles: civiles / meta, NIVEL y el tiempo que queda.
+// En el arcade: civiles rescatados, ETAPA (numeroNivel) y el tiempo jugado (cuenta hacia arriba)
+void Hud::actualizar(int vidas, int rescatados, int metaRescatados, double segundos, int numeroNivel, int puntaje){
     for(int i = 0; i < vidasMaximas; i++){
         if(i < vidas){
             corazones[i]->setPixmap(corazonLleno);
@@ -152,13 +165,20 @@ void Hud::actualizar(int vidas, int rescatados, int metaRescatados, double segun
         }
     }
 
+    textoPuntaje->setPlainText(QString::number(puntaje));
+    textoTiempo->setPlainText("TIEMPO " + formatearTiempo(segundos));
+
+    if(modoArcade){
+        textoRescatados->setPlainText(QString::number(rescatados));
+        textoNivel->setPlainText("ETAPA " + QString::number(numeroNivel));
+        textoTiempo->setDefaultTextColor(Qt::white);
+        return;
+    }
+
     textoRescatados->setPlainText(QString::number(rescatados) + "/" + QString::number(metaRescatados));
     textoNivel->setPlainText("NIVEL " + QString::number(numeroNivel));
-    textoPuntaje->setPlainText(QString::number(puntaje));
-    textoTiempo->setPlainText("TIEMPO " + formatearTiempo(segundosRestantes));
-
     // En los ultimos 20 segundos el tiempo se pinta de rojo
-    if(segundosRestantes < 20){
+    if(segundos < 20){
         textoTiempo->setDefaultTextColor(QColor(255, 80, 80));
     } else {
         textoTiempo->setDefaultTextColor(Qt::white);
@@ -182,13 +202,18 @@ void Hud::ocultarMensaje(){
     textoMensaje->hide();
 }
 
+// El cartel LEVEL con el nombre del nivel debajo; en el arcade no hay cartel, solo el texto
 void Hud::mostrarNivel(const QString &rutaBanner, const QString &nombreNivel){
+    textoNombreNivel->setPlainText(nombreNivel);
+    textoNombreNivel->show();
+    if(rutaBanner.isEmpty()){
+        bannerNivel->hide();
+        return;
+    }
     QPixmap imagenBanner = cargarSprite(rutaBanner);
     bannerNivel->setPixmap(imagenBanner);
     bannerNivel->setPos(512 - imagenBanner.width() / 2, 120);
-    textoNombreNivel->setPlainText(nombreNivel);
     bannerNivel->show();
-    textoNombreNivel->show();
 }
 
 void Hud::ocultarNivel(){

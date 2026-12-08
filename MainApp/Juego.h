@@ -30,6 +30,7 @@ class Juego : public QGraphicsScene{
         ~Juego();
 
         void iniciar(int numeroNivel, int puntajeInicial = 0);
+        void iniciarArcade();
         void detener();
         void procesarTecla(int codigoTecla, bool estaPresionada);
         void soltarTeclas();
@@ -47,11 +48,14 @@ class Juego : public QGraphicsScene{
         void recibirDisparoArtilleria(double objetivoX, double objetivoY);
 
     private:
+        void empezar();
         void reiniciarPartida();
         double calcularTiempoDelCuadro();
         void moverMundo(double segundosTranscurridos);
         void revisarReglas(double segundosTranscurridos);
         void actualizarTiempoLimite(double segundosTranscurridos);
+        void actualizarEtapa(double segundosTranscurridos);
+        void mostrarDatosEnHud();
         void actualizarHud(double segundosTranscurridos);
         void revisarLimites();
         double moverCamara();
@@ -85,6 +89,7 @@ class Juego : public QGraphicsScene{
         void perder(const QString &causa);
         void ganar();
         int calcularBono();
+        QString guardarResultadoArcade();
         QString guardarProgreso();
         void continuar();
         void alternarPausa();
@@ -123,6 +128,9 @@ class Juego : public QGraphicsScene{
         int metaRescatados = 5;
         double tiempoLimite = 120;
         double tiempoRestante = 120;
+        bool modoArcade = false;      // modo infinito: sin meta ni tiempo limite
+        int etapa = 1;                // etapa del arcade; sube cada segundosPorEtapa
+        double tiempoJugado = 0;      // en el arcade el tiempo cuenta hacia arriba
         double distanciaParaSiguiente = 300;
         int obstaculosDesdeRescate = 0;
         double tiempoAbordaje = 0;

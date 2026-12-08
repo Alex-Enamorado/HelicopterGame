@@ -192,6 +192,62 @@ bool GestorArchivos::registrarTiempo(int nivel, const QString &nombre, double se
     return true;
 }
 
+// arcade.txt tiene un solo renglon con la mejor partida del arcade: nombre;puntaje;segundos;etapa
+bool GestorArchivos::leerMejorArcade(ResultadoArcade &resultado) const{
+    ifstream archivo(rutaDe("arcade.txt"));
+    if(!archivo.is_open()){
+        return false;
+    }
+    string linea;
+    if(!getline(archivo, linea)){
+        return false;
+    }
+
+    QString renglon = QString::fromStdString(linea);
+    QString textoNombre = renglon.section(';', 0, 0);
+    QString textoPuntaje = renglon.section(';', 1, 1);
+    QString textoSegundos = renglon.section(';', 2, 2);
+    QString textoEtapa = renglon.section(';', 3, 3);
+
+    bool puntajeValido = false;
+    bool segundosValidos = false;
+    bool etapaValida = false;
+    int puntajeLeido = textoPuntaje.toInt(&puntajeValido);
+    double segundosLeidos = textoSegundos.toDouble(&segundosValidos);
+    int etapaLeida = textoEtapa.toInt(&etapaValida);
+
+    // Si el archivo fue modificado a mano y no tiene sentido, no se usa
+    if(textoNombre.isEmpty() || !puntajeValido || !segundosValidos || !etapaValida){
+        return false;
+    }
+    if(puntajeLeido < 0 || segundosLeidos < 0 || etapaLeida < 1){
+        return false;
+    }
+    resultado.nombre = textoNombre;
+    resultado.puntaje = puntajeLeido;
+    resultado.segundos = segundosLeidos;
+    resultado.etapa = etapaLeida;
+    return true;
+}
+
+// Guarda la partida del arcade si tiene mas puntos que la mejor. Devuelve true si fue un nuevo record
+bool GestorArchivos::guardarArcade(const QString &nombre, int puntaje, double segundos, int etapa){
+    ResultadoArcade mejor;
+    bool hayMejor = leerMejorArcade(mejor);
+    if(hayMejor && mejor.puntaje >= puntaje){
+        return false;
+    }
+
+    ofstream archivo(rutaDe("arcade.txt"));
+    if(!archivo.is_open()){
+        return false;
+    }
+    QString nombreLimpio = limpiarNombre(nombre);
+    archivo << nombreLimpio.toStdString() << ';' << puntaje << ';' << segundos << ';' << etapa << '\n';
+    archivo.close();
+    return true;
+}
+
 // partida.txt tiene un solo renglon: nombre;nivel;puntaje (el nivel que sigue)
 void GestorArchivos::guardarPartida(const QString &nombre, int nivel, int puntaje){
     ofstream archivo(rutaDe("partida.txt"));

@@ -75,7 +75,9 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  combustible limitado.\n"
         "NIVEL 3  Base Enemiga bajo Tormenta\n"
         "  15 civiles, rafagas, artilleria y\n"
-        "  tolerancia cero al aterrizar.",
+        "  tolerancia cero al aterrizar.\n"
+        "ARCADE  Sin fin: cada minuto cambia\n"
+        "  la zona y todo es mas dificil.",
         this
     );
 

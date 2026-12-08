@@ -38,6 +38,7 @@ void Nivel::cargarNivel1(){
     probabilidadHeli = 0;
     intervaloDisparoEnemigo = 4;
     misilesPorOleada = 0;
+    intervaloOleada = 20;
     tieneArtilleria = false;
     toleranciaCero = false;
 }
@@ -90,6 +91,45 @@ void Nivel::cargarNivel3(){
     // Artilleria pesada y tolerancia cero a los aterrizajes bruscos
     tieneArtilleria = true;
     toleranciaCero = true;
+}
+
+// Modo arcade: las zonas se repiten (ciudad, selva, nieve, ciudad...) y en cada vuelta todo es mas dificil.
+// Cada zona usa las reglas de su nivel, pero sin meta de civiles ni tiempo limite
+void Nivel::cargarArcade(int etapa){
+    int zona = (etapa - 1) % cantidadNiveles + 1;   // 1, 2, 3, 1, 2, 3...
+    int vuelta = (etapa - 1) / cantidadNiveles;     // 0 en la primera vuelta, 1 en la segunda...
+    cargar(zona);
+    nombre = "ARCADE  ETAPA " + QString::number(etapa) + "\n" + nombre;
+    rutaBanner = "";   // no hay cartel LEVEL, solo el texto
+    metaCiviles = 0;
+    tiempoLimite = 0;
+
+    // En cada vuelta los obstaculos salen mas juntos, hay mas enemigos que disparan mas seguido y mas misiles
+    separacionMinima = separacionMinima - vuelta * 40;
+    if(separacionMinima < 250){
+        separacionMinima = 250;
+    }
+    separacionMaxima = separacionMaxima - vuelta * 50;
+    if(separacionMaxima < 350){
+        separacionMaxima = 350;
+    }
+    probabilidadDron = probabilidadDron + vuelta * 5;
+    if(probabilidadDron > 55){
+        probabilidadDron = 55;
+    }
+    probabilidadHeli = probabilidadHeli + vuelta * 5;
+    if(probabilidadHeli > 30){
+        probabilidadHeli = 30;
+    }
+    intervaloDisparoEnemigo = intervaloDisparoEnemigo - vuelta * 0.3;
+    if(intervaloDisparoEnemigo < 1.2){
+        intervaloDisparoEnemigo = 1.2;
+    }
+    misilesPorOleada = misilesPorOleada + vuelta;
+    intervaloOleada = intervaloOleada - vuelta * 2;
+    if(intervaloOleada < 8){
+        intervaloOleada = 8;
+    }
 }
 
 bool Nivel::esUltimo() const{

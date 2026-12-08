@@ -74,6 +74,11 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 ## Modo arcade (8 de diciembre)
 
 - [x] Botón ARCADE armado con las letras de PLAY y RECORDS del pack (`Herramientas/crear_boton_arcade.ps1`; al rearmar PLAY y RECORDS con el script salen iguales píxel por píxel)
+- [x] Modo arcade infinito (`Juego::iniciarArcade`, `Nivel::cargarArcade`): sin meta de civiles ni tiempo límite, se juega hasta perder las 3 vidas
+- [x] Cada minuto sube la etapa (+250 puntos): las zonas se repiten (ciudad, selva, nieve) con sus reglas, y en cada vuelta los obstáculos salen más juntos, hay más enemigos, disparan más seguido y hay más misiles
+- [x] HUD del arcade: ETAPA en lugar de NIVEL, el tiempo cuenta hacia arriba y los civiles rescatados no tienen meta
+- [x] La mejor partida del arcade se guarda en `arcade.txt` (nombre;puntaje;segundos;etapa) y sale en RECORDS como MEJOR ARCADE
+- [x] Menú con ARCADE en una cuadrícula de tres columnas (PLAY, CONTINUE, ARCADE / LEVELS, RECORDS, SHOP) e instrucciones con el modo nuevo
 
 ## Simplificación del código (7 de diciembre)
 

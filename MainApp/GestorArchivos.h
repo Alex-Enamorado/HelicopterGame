@@ -18,9 +18,18 @@ struct Garaje{
     bool tieneSkin[cantidadSkins];   // true si ya se gano esa skin
 };
 
+// La mejor partida del modo arcade (leerMejorArcade() le pone los valores)
+struct ResultadoArcade{
+    QString nombre;
+    int puntaje = 0;
+    double segundos = 0;   // cuanto aguanto
+    int etapa = 1;         // etapa a la que llego
+};
+
 // Lee y escribe los archivos de texto del juego con fstream:
 // records.txt (top 10), tiempos.txt (mejor tiempo por nivel), partida.txt (partida guardada),
-// progreso.txt (niveles desbloqueados), jugador.txt (ultimo nombre usado) y skins.txt (monedas y skins)
+// progreso.txt (niveles desbloqueados), jugador.txt (ultimo nombre usado), skins.txt (monedas y skins)
+// y arcade.txt (mejor partida del modo arcade)
 class GestorArchivos{
     public:
         GestorArchivos();
@@ -45,6 +54,9 @@ class GestorArchivos{
 
         Garaje leerGaraje() const;
         void guardarGaraje(const Garaje &garaje);
+
+        bool leerMejorArcade(ResultadoArcade &resultado) const;
+        bool guardarArcade(const QString &nombre, int puntaje, double segundos, int etapa);
 
         static QString limpiarNombre(const QString &nombre);
 

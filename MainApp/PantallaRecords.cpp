@@ -126,6 +126,16 @@ void PantallaRecords::actualizar(){
             tiempos += "--:--";
         }
     }
+    // La mejor partida del modo arcade (arcade.txt)
+    tiempos += "\n\nMEJOR ARCADE\n";
+    ResultadoArcade mejorArcade;
+    if(archivos.leerMejorArcade(mejorArcade)){
+        tiempos += QString::number(mejorArcade.puntaje) + " pts  ";
+        tiempos += Hud::formatearTiempo(mejorArcade.segundos) + "  etapa " + QString::number(mejorArcade.etapa);
+        tiempos += "  " + mejorArcade.nombre;
+    } else {
+        tiempos += "Todavia no hay partidas";
+    }
     textoTiempos->setText(tiempos);
     resultadoBusqueda->hide();
 }

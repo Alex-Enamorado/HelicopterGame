@@ -11,6 +11,7 @@
 #include "GestorArchivos.h"
 
 // Ventana de 1024x600 que cambia entre el menu, las instrucciones, los niveles, los records, el shop y el juego
+// (por niveles o en modo arcade)
 class VentanaPrincipal : public QStackedWidget{
     Q_OBJECT
 
@@ -21,6 +22,7 @@ class VentanaPrincipal : public QStackedWidget{
         void mostrarMenu();
         void mostrarInstrucciones();
         void iniciarJuego();
+        void iniciarArcade();
         void continuarPartida();
         void mostrarNiveles();
         void mostrarRecords();

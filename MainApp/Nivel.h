@@ -6,6 +6,7 @@
 class Nivel{
     public:
         void cargar(int numeroNivel);
+        void cargarArcade(int etapa);
         bool esUltimo() const;
 
         int getNumero() const;

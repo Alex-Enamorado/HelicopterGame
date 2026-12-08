@@ -18,6 +18,7 @@ class MenuPrincipal : public QWidget{
 
     signals:
         void jugar();
+        void arcade();
         void continuar();
         void niveles();
         void records();

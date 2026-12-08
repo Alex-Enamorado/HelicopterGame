@@ -13,7 +13,8 @@ class Hud{
     public:
         Hud(QGraphicsScene *escena);
 
-        void actualizar(int vidas, int rescatados, int metaRescatados, double segundosRestantes, int numeroNivel, int puntaje);
+        void setModoArcade(bool esArcade);
+        void actualizar(int vidas, int rescatados, int metaRescatados, double segundos, int numeroNivel, int puntaje);
         void mostrarMensaje(const QString &rutaBanner, const QString &texto);
         void ocultarMensaje();
         void mostrarNivel(const QString &rutaBanner, const QString &nombreNivel);
@@ -67,6 +68,8 @@ class Hud{
 
         QGraphicsPixmapItem *bannerNivel;
         QGraphicsTextItem *textoNombreNivel;
+
+        bool modoArcade = false;
 };
 
 #endif

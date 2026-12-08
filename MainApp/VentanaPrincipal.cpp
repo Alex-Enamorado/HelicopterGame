@@ -29,6 +29,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     revisarPartidaGuardada();
 
     connect(menuPrincipal, &MenuPrincipal::jugar, this, &VentanaPrincipal::iniciarJuego);
+    connect(menuPrincipal, &MenuPrincipal::arcade, this, &VentanaPrincipal::iniciarArcade);
     connect(menuPrincipal, &MenuPrincipal::continuar, this, &VentanaPrincipal::continuarPartida);
     connect(menuPrincipal, &MenuPrincipal::niveles, this, &VentanaPrincipal::mostrarNiveles);
     connect(menuPrincipal, &MenuPrincipal::records, this, &VentanaPrincipal::mostrarRecords);
@@ -88,6 +89,14 @@ void VentanaPrincipal::prepararJugador(){
 // PLAY: partida nueva desde el nivel 1
 void VentanaPrincipal::iniciarJuego(){
     empezarPartida(1, 0);
+}
+
+// ARCADE: modo infinito, siempre desde la etapa 1
+void VentanaPrincipal::iniciarArcade(){
+    prepararJugador();
+    setCurrentWidget(vistaJuego);
+    vistaJuego->setFocus();
+    juego->iniciarArcade();
 }
 
 // CONTINUE: sigue la partida guardada, con el nivel, el puntaje y el piloto que tenia
