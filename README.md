@@ -7,7 +7,7 @@ Juego 2D en C++ con Qt (QGraphicsScene / QGraphicsView). El jugador controla el 
 de un helicóptero de rescate, esquiva obstáculos, misiles y artillería, derriba enemigos,
 recoge en el aire bidones de combustible, cajas de balas y monedas, y aterriza en los helipads
 para que suban los civiles antes de que se acabe el tiempo. Con las monedas se compran skins
-para el helicóptero en el SHOP.
+para el helicóptero en el SHOP. Además de los 3 niveles hay un modo ARCADE infinito.
 
 > Estado: **juego completo**. La lista de lo hecho está en [`AVANCE.md`](AVANCE.md).
 
@@ -69,13 +69,14 @@ medio de `MainApp/recursos.qrc` y quedan incrustados dentro del ejecutable.
 | X | Disparar (cada disparo gasta una bala) |
 | P | Pausa |
 | M / N | Apagar o prender la música / los efectos de sonido |
-| ENTER | Al terminar: siguiente nivel o reintentar |
+| ENTER | Al terminar: siguiente nivel o reintentar (en el arcade, otra vez desde la etapa 1) |
 | ESC | Volver al menú |
 
 ## Qué hay implementado
 
-- Menú con nombre del piloto y los botones del pack: PLAY, CONTINUE (partida guardada), LEVELS,
-  RECORDS, INSTRUCTIONS, SHOP y EXIT, todo en una sola ventana (`QStackedWidget`).
+- Menú con nombre del piloto y los botones del pack: PLAY, CONTINUE (partida guardada), ARCADE,
+  LEVELS, RECORDS, SHOP, INSTRUCTIONS y EXIT, todo en una sola ventana (`QStackedWidget`). El pack
+  no trae botón ARCADE: se armó con sus letras (`Herramientas/crear_boton_arcade.ps1`).
 - Física del helicóptero: gravedad, empuje, inercia, fricción lateral, rotación suave y viento.
 - Fondo que se desplaza (una sola imagen, sin parallax) y obstáculos propios de cada escenario.
 - Obstáculos en un **arreglo dinámico de punteros** (`Obstaculo**`): torres y casas (estáticos),
@@ -105,6 +106,10 @@ medio de `MainApp/recursos.qrc` y quedan incrustados dentro del ejecutable.
   mejor tiempo por nivel y partida guardada en **archivos de texto con `fstream`**.
 - Pausa (P y automática al perder el foco), sonido y música (`QSoundEffect`, `QMediaPlayer`).
 - 3 niveles (5, 10 y 15 civiles) con escenario, tiempo, viento y enemigos distintos.
+- **Modo arcade infinito**: sin meta ni tiempo límite, se juega hasta perder. Cada minuto sube la
+  etapa (+250 puntos): las zonas se repiten (ciudad, selva, nieve) con sus reglas y en cada vuelta
+  los obstáculos salen más juntos, hay más enemigos, disparan más seguido y llegan más misiles. La
+  mejor partida se guarda en `arcade.txt` y aparece en RECORDS.
 
 ## Niveles
 
@@ -113,6 +118,7 @@ medio de `MainApp/recursos.qrc` y quedan incrustados dentro del ejecutable.
 | 1 | Zona Urbana Sitiada (ciudad) | 5 | 2:00 | Viento en calma, fuego leve |
 | 2 | Valle de Conflicto (selva) | 10 | 2:50 | Viento constante, combustible (bidones en el aire), misiles |
 | 3 | Base Enemiga bajo Tormenta (nieve) | 15 | 3:20 | Turbulencias, artillería, más misiles, tolerancia cero |
+| Arcade | Las tres zonas en orden, una por minuto | sin meta | sin límite | Las de cada zona; cada vuelta es más difícil |
 
 ## Estructura
 

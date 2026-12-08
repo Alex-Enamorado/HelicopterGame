@@ -79,6 +79,8 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] HUD del arcade: ETAPA en lugar de NIVEL, el tiempo cuenta hacia arriba y los civiles rescatados no tienen meta
 - [x] La mejor partida del arcade se guarda en `arcade.txt` (nombre;puntaje;segundos;etapa) y sale en RECORDS como MEJOR ARCADE
 - [x] Menú con ARCADE en una cuadrícula de tres columnas (PLAY, CONTINUE, ARCADE / LEVELS, RECORDS, SHOP) e instrucciones con el modo nuevo
+- [x] Probado en pantalla con un programa que maneja el juego por código: con etapas de 7 s y 3 s (solo en la prueba) llegó a la etapa 32 y repitió las zonas; con la duración real pasó a la etapa 2 al minuto; `arcade.txt` probado con datos buenos y dañados
+- [x] Diagrama de clases, diagrama de lógica del arcade (`Documentos/Diagrama_Arcade.png`), capturas (menú, instrucciones, récords, arcade y GAME OVER del arcade), informe, manuales, presentación (17 diapositivas), README y `MainApp/DOCUMENTACION.md` actualizados
 
 ## Simplificación del código (7 de diciembre)
 

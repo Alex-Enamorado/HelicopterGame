@@ -11,7 +11,7 @@
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 </head>
 <body>
-<!-- Abrir con #bucle, #aterrizaje, #recolectables, #tienda o #hilo para ver cada diagrama por separado -->
+<!-- Abrir con #bucle, #aterrizaje, #recolectables, #tienda, #arcade o #hilo para ver cada diagrama por separado -->
 <section id="bucle">
 <h1>Bucle principal: Juego::actualizarCuadro() (cada 16 ms)</h1>
 <pre class="mermaid">
@@ -102,6 +102,26 @@ flowchart TD
   K --> L
   L --> M["Al empezar un nivel: helicoptero.cargarSkin(carpeta de la skin)"]
   N["Skin secreta ???: boton deshabilitado y en negro, no se puede comprar"]
+</pre>
+</section>
+
+<section id="arcade">
+<h1>Modo arcade: Juego::actualizarEtapa()</h1>
+<pre class="mermaid">
+flowchart TD
+  S0["Menu: boton ARCADE"] --> A["iniciarArcade(): modoArcade = true, puntaje = 0, etapa = 1"]
+  A --> B["nivel.cargarArcade(1): zona 1 (ciudad), sin meta de civiles ni tiempo limite"]
+  B --> C["Cada cuadro: tiempoJugado += dt (el tiempo cuenta hacia arriba)"]
+  C --> V{"Se acabaron las vidas o el combustible?"}
+  V -->|si| J["perder(): guardarArcade() escribe arcade.txt si el puntaje es mayor que el guardado"]
+  J --> K["GAME OVER: tiempo aguantado y etapa; ENTER empieza otra vez en la etapa 1"]
+  V -->|no| D{"tiempoJugado llego a etapa x 60 s?"}
+  D -->|no| C
+  D -->|si| E["etapa++, puntaje += 250"]
+  E --> F["cargarArcade(etapa): zona = (etapa - 1) % 3 + 1 y vuelta = (etapa - 1) / 3"]
+  F --> G["Reglas de la zona; en cada vuelta los obstaculos salen mas juntos, hay mas drones y helicopteros, disparan mas seguido y hay mas misiles (cada valor con su limite)"]
+  G --> H["Fondo y viento de la zona nueva, tanque lleno y cartel ARCADE ETAPA n"]
+  H --> C
 </pre>
 </section>
 

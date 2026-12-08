@@ -18,7 +18,7 @@ y los sonidos (`../Recursos/Sonidos`) se declaran en `recursos.qrc` y quedan den
 |---|---|
 | `MainApp.cpp` | `main()`: crea la aplicación y la `VentanaPrincipal` |
 | `VentanaPrincipal` | `QStackedWidget` de 1024×600 que cambia entre menú, instrucciones, niveles, récords, SHOP y juego |
-| `MenuPrincipal` | Nombre del piloto y botones PLAY, CONTINUE, LEVELS, RECORDS, INSTRUCTIONS, SHOP y EXIT (imágenes del pack); SHOP abre la tienda de skins |
+| `MenuPrincipal` | Nombre del piloto y botones PLAY, CONTINUE, ARCADE, LEVELS, RECORDS, SHOP, INSTRUCTIONS y EXIT (imágenes del pack; ARCADE armado con sus letras); SHOP abre la tienda de skins y ARCADE el modo infinito |
 | `PantallaInstrucciones` | Controles, objetivo y reglas de cada nivel |
 | `PantallaNiveles` | Selección de niveles; los no ganados aparecen bloqueados |
 | `PantallaRecords` | Top 10, mejores tiempos y buscador de pilotos |
@@ -37,9 +37,9 @@ y los sonidos (`../Recursos/Sonidos`) se declaran en `recursos.qrc` y quedan den
 | `Misil` / `ColaMisiles` | Misil enemigo y cola FIFO de las oleadas (`NodoMisil`) |
 | `Civil` / `ColaRescate` / `PuntoRescate` | Civil, cola FIFO (`NodoRescate`) y helipad |
 | `PilaEventos` | Pila LIFO de la bitácora (`NodoEvento`) |
-| `GestorArchivos` | Archivos de texto con `fstream`, ordenamiento por inserción, búsqueda lineal y `struct Garaje` (monedas y skins) |
-| `Hud` | Vidas, rescatados, puntaje, nivel, combustible, tiempo, panel WIND (fuerza 0 a 3 y anemómetro que gira según la fuerza) y rosa de los vientos (aguja en 8 direcciones), balas, monedas, avisos y mensajes |
-| `Nivel` | Datos y reglas de cada uno de los 3 niveles |
+| `GestorArchivos` | Archivos de texto con `fstream`, ordenamiento por inserción, búsqueda lineal y `struct Garaje` (monedas y skins) y `struct ResultadoArcade` (mejor partida del arcade) |
+| `Hud` | Vidas, rescatados, puntaje, nivel o etapa del arcade, combustible, tiempo (en el arcade cuenta hacia arriba), panel WIND (fuerza 0 a 3 y anemómetro que gira según la fuerza) y rosa de los vientos (aguja en 8 direcciones), balas, monedas, avisos y mensajes |
+| `Nivel` | Datos y reglas de cada uno de los 3 niveles; `cargarArcade(int)` arma una etapa del modo arcade (zona que toca y dificultad de la vuelta) |
 | `Sonidos` | Efectos (`QSoundEffect`) y música (`QMediaPlayer`) |
 | `Sprites` | `cargarSprite()` (escala sin suavizar), `crearSilueta()` (recorre los píxeles con dos `for` y pinta de negro los visibles) y `crearBotonConImagen()` |
 | `Constantes.h` | Medidas de la escena, vidas, niveles, récords, tolerancia de aterrizaje, munición, skins y precio de cada skin |
@@ -89,7 +89,8 @@ Aterrizar a más de 300 px/s quita una vida (en el nivel 3, tolerancia cero: des
 
 En `%APPDATA%\HelicopterRescue`: `records.txt` (nombre;puntaje;nivel), `tiempos.txt` (nivel;nombre;segundos),
 `partida.txt` (nombre;nivel;puntaje), `progreso.txt` (nivel desbloqueado), `jugador.txt` (último nombre)
-y `skins.txt` (tres renglones: monedas, skin en uso y un 1 o 0 por cada skin ganada, por ejemplo `1001000`).
+y `skins.txt` (tres renglones: monedas, skin en uso y un 1 o 0 por cada skin ganada, por ejemplo `1001000`)
+y `arcade.txt` (nombre;puntaje;segundos;etapa: la mejor partida del modo arcade; solo se reemplaza con un puntaje mayor).
 Las monedas se suman al archivo al ganar, al perder, al volver al menú y al cerrar la ventana.
 
 ## Código simple
@@ -118,10 +119,13 @@ de usarlas. Los archivos se leen con `getline` y cada campo se separa con `QStri
 | Cajas de balas: +15 al recogerlas, -1 por disparo, aviso SIN BALAS en 0 | Correcto |
 | Monedas al derribar drones y helicópteros; se guardan en `skins.txt` | Correcto |
 | SHOP: no compra si faltan monedas, cobra el precio exacto, la skin comprada queda puesta y USAR cambia de skin | Correcto |
-| Skin secreta: en 26 000 giros simulados nunca sale | Correcto |
+| Skin secreta: su botón está deshabilitado y en negro, no se puede comprar ni usar | Correcto |
 | Panel WIND: la aguja de la rosa, la fuerza y el anemómetro cambian con las ráfagas del nivel 3; calma en el nivel 1 | Correcto |
 | La skin elegida se ve en el helicóptero al empezar el nivel | Correcto |
 | Nivel 3: turbulencias, artillería, helicóptero enemigo, tolerancia cero | Correcto |
+| Arcade: una etapa nueva cada minuto (+250), las zonas se repiten y la etapa 4 vuelve a la ciudad; con etapas de 3 s se llegó a la etapa 32 | Correcto |
+| Arcade: GAME OVER con el tiempo y la etapa, `arcade.txt` con la mejor partida, ENTER vuelve a la etapa 1, MEJOR ARCADE en RECORDS | Correcto |
+| `arcade.txt` dañado (letras, negativos, etapa 0, campos de menos) | Se ignora |
 | Récords con renglones dañados en el archivo | Se ignoran |
 | Pausa (P), música (M), salida con el hilo activo (código 0) | Correcto |
 | Versión portable (.zip) sin Qt en el PATH | Correcto |

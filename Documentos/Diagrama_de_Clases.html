@@ -30,6 +30,7 @@ classDiagram
         -Juego juego
         -GestorArchivos archivos
         -iniciarJuego()
+        -iniciarArcade()
         -continuarPartida()
         -jugarNivel(int)
         -empezarPartida(int, int)
@@ -38,6 +39,7 @@ classDiagram
         -QLineEdit campoNombre
         +jugar() signal
         +continuar() signal
+        +arcade() signal
         +niveles() signal
         +records() signal
         +tienda() signal (boton SHOP)
@@ -87,7 +89,12 @@ classDiagram
         -double combustible
         -int municion
         -int monedasNivel
+        -bool modoArcade
+        -int etapa
+        -double tiempoJugado
         +iniciar(int, int)
+        +iniciarArcade()
+        -actualizarEtapa(double)
         -actualizarCuadro() slot
         -recibirViento(double, double) slot
         -recibirDisparoArtilleria(double, double) slot
@@ -192,6 +199,14 @@ classDiagram
         +cargarPartida() bool
         +leerGaraje() Garaje
         +guardarGaraje(Garaje)
+        +leerMejorArcade(ResultadoArcade) bool
+        +guardarArcade(QString, int, double, int) bool
+    }
+    class ResultadoArcade {
+        +QString nombre
+        +int puntaje
+        +double segundos
+        +int etapa
     }
     class Garaje {
         +int monedas
@@ -206,6 +221,7 @@ classDiagram
     class Hud {
         -QGraphicsPixmapItem corazones[3]
         +actualizar(...)
+        +setModoArcade(bool)
         +mostrarCombustible(bool, double)
         +mostrarMunicion(int)
         +mostrarMonedas(int)
@@ -221,6 +237,7 @@ classDiagram
         -double turbulencia
         -bool toleranciaCero
         +cargar(int)
+        +cargarArcade(int)
     }
     class Sonidos {
         -QSoundEffect efectos[10]
@@ -284,6 +301,7 @@ classDiagram
     ColaRescate *-- Civil : NodoRescate
     GestorArchivos ..> Record
     GestorArchivos ..> Garaje
+    GestorArchivos ..> ResultadoArcade
     Helicoptero *-- Animacion
     Obstaculo *-- Animacion
     Misil *-- Animacion
