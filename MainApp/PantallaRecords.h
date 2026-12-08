@@ -12,7 +12,7 @@ class PantallaRecords : public QWidget{
     Q_OBJECT
 
     public:
-        explicit PantallaRecords(QWidget *widgetPadre = nullptr);
+        PantallaRecords(QWidget *widgetPadre = nullptr);
 
         void actualizar();
 

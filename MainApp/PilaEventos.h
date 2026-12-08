@@ -17,12 +17,10 @@ class PilaEventos{
         void apilar(const QString &descripcion);
         QString desapilar();
         bool estaVacia() const;
-        int getCantidad() const;
         void vaciar();
 
     private:
         NodoEvento *tope;
-        int cantidad;
 };
 
 #endif

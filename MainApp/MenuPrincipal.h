@@ -10,7 +10,7 @@ class MenuPrincipal : public QWidget{
     Q_OBJECT
 
     public:
-        explicit MenuPrincipal(QWidget *widgetPadre = nullptr);
+        MenuPrincipal(QWidget *widgetPadre = nullptr);
 
         QString getNombreJugador() const;
         void setNombreJugador(const QString &nombre);

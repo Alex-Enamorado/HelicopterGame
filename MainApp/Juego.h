@@ -26,7 +26,7 @@ class Juego : public QGraphicsScene{
     Q_OBJECT
 
     public:
-        explicit Juego(QObject *objetoPadre = nullptr);
+        Juego(QObject *objetoPadre = nullptr);
         ~Juego();
 
         void iniciar(int numeroNivel, int puntajeInicial = 0);

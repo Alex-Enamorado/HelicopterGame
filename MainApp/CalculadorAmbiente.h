@@ -9,7 +9,7 @@ class CalculadorAmbiente : public QObject{
     Q_OBJECT
 
     public:
-        explicit CalculadorAmbiente(QObject *objetoPadre = nullptr);
+        CalculadorAmbiente(QObject *objetoPadre = nullptr);
 
     public slots:
         void iniciar();

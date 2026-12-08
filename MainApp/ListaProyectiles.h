@@ -18,18 +18,16 @@ class ListaProyectiles{
 
         void insertar(Proyectil *proyectil);
         void actualizar(double segundosTranscurridos, double avance);
-        int revisarImpactos(GestorObstaculos &gestorObstaculos);
+        void revisarImpactos(GestorObstaculos &gestorObstaculos);
         bool revisarImpactoCon(QGraphicsItem *objetivo);
-        int revisarImpactosMisiles(ColaMisiles &misiles);
+        void revisarImpactosMisiles(ColaMisiles &misiles);
         void vaciar();
-        int getCantidad() const;
 
     private:
         NodoProyectil *eliminarNodo(NodoProyectil *anterior, NodoProyectil *actual);
         int buscarImpacto(Proyectil *proyectil, GestorObstaculos &gestorObstaculos) const;
 
         NodoProyectil *cabeza;
-        int cantidad;
 };
 
 #endif

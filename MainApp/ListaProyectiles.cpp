@@ -4,7 +4,6 @@ using namespace std;
 
 ListaProyectiles::ListaProyectiles(){
     cabeza = nullptr;
-    cantidad = 0;
 }
 
 ListaProyectiles::~ListaProyectiles(){
@@ -17,7 +16,6 @@ void ListaProyectiles::insertar(Proyectil *proyectil){
     nuevo->proyectil = proyectil;
     nuevo->siguiente = cabeza;
     cabeza = nuevo;
-    cantidad++;
 }
 
 // Mueve todas las balas y elimina las que salieron por la derecha
@@ -36,9 +34,8 @@ void ListaProyectiles::actualizar(double segundosTranscurridos, double avance){
 }
 
 // Si una bala toca un obstaculo, la bala desaparece; si era un dron, queda derribado
-// (Juego hace la explosion y lo libera). Devuelve cuantos obstaculos derribo.
-int ListaProyectiles::revisarImpactos(GestorObstaculos &gestorObstaculos){
-    int derribados = 0;
+// (Juego hace la explosion y lo libera)
+void ListaProyectiles::revisarImpactos(GestorObstaculos &gestorObstaculos){
     NodoProyectil *anterior = nullptr;
     NodoProyectil *actual = cabeza;
     while(actual != nullptr){
@@ -47,7 +44,6 @@ int ListaProyectiles::revisarImpactos(GestorObstaculos &gestorObstaculos){
             Obstaculo *obstaculo = gestorObstaculos.getObstaculo(indiceImpacto);
             if(obstaculo->esDestructible()){
                 obstaculo->derribar(true);
-                derribados++;
             }
             actual = eliminarNodo(anterior, actual);
         } else {
@@ -55,24 +51,20 @@ int ListaProyectiles::revisarImpactos(GestorObstaculos &gestorObstaculos){
             actual = actual->siguiente;
         }
     }
-    return derribados;
 }
 
 // Las balas del jugador tambien derriban misiles; la bala que pega desaparece
-int ListaProyectiles::revisarImpactosMisiles(ColaMisiles &misiles){
-    int derribados = 0;
+void ListaProyectiles::revisarImpactosMisiles(ColaMisiles &misiles){
     NodoProyectil *anterior = nullptr;
     NodoProyectil *actual = cabeza;
     while(actual != nullptr){
         if(misiles.recibirDisparo(actual->proyectil)){
-            derribados++;
             actual = eliminarNodo(anterior, actual);
         } else {
             anterior = actual;
             actual = actual->siguiente;
         }
     }
-    return derribados;
 }
 
 // Busca la primera bala que toca al objetivo (por ejemplo el helicoptero), la borra y avisa
@@ -96,10 +88,6 @@ void ListaProyectiles::vaciar(){
     }
 }
 
-int ListaProyectiles::getCantidad() const{
-    return cantidad;
-}
-
 // Desconecta el nodo de la lista, libera la bala y el nodo, y devuelve el siguiente
 NodoProyectil *ListaProyectiles::eliminarNodo(NodoProyectil *anterior, NodoProyectil *actual){
     NodoProyectil *siguiente = actual->siguiente;
@@ -111,7 +99,6 @@ NodoProyectil *ListaProyectiles::eliminarNodo(NodoProyectil *anterior, NodoProye
 
     delete actual->proyectil;
     delete actual;
-    cantidad--;
     return siguiente;
 }
 

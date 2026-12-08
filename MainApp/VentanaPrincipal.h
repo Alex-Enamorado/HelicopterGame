@@ -15,7 +15,7 @@ class VentanaPrincipal : public QStackedWidget{
     Q_OBJECT
 
     public:
-        explicit VentanaPrincipal(QWidget *widgetPadre = nullptr);
+        VentanaPrincipal(QWidget *widgetPadre = nullptr);
 
     private slots:
         void mostrarMenu();

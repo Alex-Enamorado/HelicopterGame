@@ -16,7 +16,7 @@ class PantallaRuleta : public QWidget{
     Q_OBJECT
 
     public:
-        explicit PantallaRuleta(QWidget *widgetPadre = nullptr);
+        PantallaRuleta(QWidget *widgetPadre = nullptr);
 
         void actualizar();
 

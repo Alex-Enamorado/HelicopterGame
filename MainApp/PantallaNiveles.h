@@ -12,7 +12,7 @@ class PantallaNiveles : public QWidget{
     Q_OBJECT
 
     public:
-        explicit PantallaNiveles(QWidget *widgetPadre = nullptr);
+        PantallaNiveles(QWidget *widgetPadre = nullptr);
 
         void actualizar();
 

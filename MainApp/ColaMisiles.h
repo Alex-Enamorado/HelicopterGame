@@ -18,7 +18,6 @@ class ColaMisiles{
         void encolar(Misil *misil);
         Misil *desencolar();
         bool estaVacia() const;
-        int getCantidad() const;
         void actualizar(double segundosTranscurridos, double avance, double objetivoX, double objetivoY);
         Misil *buscarImpacto(QGraphicsItem *objetivo) const;
         Misil *buscarDerribado() const;
@@ -28,7 +27,6 @@ class ColaMisiles{
     private:
         NodoMisil *frente;
         NodoMisil *final;
-        int cantidad;
 };
 
 #endif

@@ -1,5 +1,4 @@
 #include "Helicoptero.h"
-#include <QPixmap>
 #include <QGraphicsScene>
 #include <algorithm>
 

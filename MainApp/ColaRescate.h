@@ -17,14 +17,12 @@ class ColaRescate{
         void encolar(Civil *civil);
         Civil *desencolar();
         bool estaVacia() const;
-        int getCantidad() const;
         void actualizarCiviles(double segundosTranscurridos, double avance);
         void vaciar();
 
     private:
         NodoRescate *frente;
         NodoRescate *final;
-        int cantidad;
 };
 
 #endif

@@ -5,7 +5,6 @@ using namespace std;
 ColaRescate::ColaRescate(){
     frente = nullptr;
     final = nullptr;
-    cantidad = 0;
 }
 
 ColaRescate::~ColaRescate(){
@@ -24,7 +23,6 @@ void ColaRescate::encolar(Civil *civil){
         final->siguiente = nuevo;
     }
     final = nuevo;
-    cantidad++;
 }
 
 // Saca el civil del frente; borra el nodo pero devuelve el civil para que lo maneje quien llama
@@ -41,16 +39,11 @@ Civil *ColaRescate::desencolar(){
     }
 
     delete nodoSale;
-    cantidad--;
     return civil;
 }
 
 bool ColaRescate::estaVacia() const{
     return frente == nullptr;
-}
-
-int ColaRescate::getCantidad() const{
-    return cantidad;
 }
 
 // Recorre la cola del frente al final moviendo a cada civil

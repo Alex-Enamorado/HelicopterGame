@@ -9,7 +9,7 @@ class PantallaInstrucciones : public QWidget{
     Q_OBJECT
 
     public:
-        explicit PantallaInstrucciones(QWidget *widgetPadre = nullptr);
+        PantallaInstrucciones(QWidget *widgetPadre = nullptr);
 
     signals:
         void volver();

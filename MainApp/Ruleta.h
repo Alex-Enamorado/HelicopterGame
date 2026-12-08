@@ -11,7 +11,7 @@ class Ruleta : public QWidget{
     Q_OBJECT
 
     public:
-        explicit Ruleta(QWidget *widgetPadre = nullptr);
+        Ruleta(QWidget *widgetPadre = nullptr);
 
         void girar();
         bool estaGirando() const;

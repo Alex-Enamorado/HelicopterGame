@@ -5,7 +5,6 @@ using namespace std;
 ColaMisiles::ColaMisiles(){
     frente = nullptr;
     final = nullptr;
-    cantidad = 0;
 }
 
 ColaMisiles::~ColaMisiles(){
@@ -24,7 +23,6 @@ void ColaMisiles::encolar(Misil *misil){
         final->siguiente = nuevo;
     }
     final = nuevo;
-    cantidad++;
 }
 
 // Saca el misil del frente; borra el nodo y devuelve el misil para que quien llama lo libere
@@ -41,16 +39,11 @@ Misil *ColaMisiles::desencolar(){
     }
 
     delete nodoSale;
-    cantidad--;
     return misil;
 }
 
 bool ColaMisiles::estaVacia() const{
     return frente == nullptr;
-}
-
-int ColaMisiles::getCantidad() const{
-    return cantidad;
 }
 
 // Mueve todos los misiles; despues saca por el frente los que ya terminaron
