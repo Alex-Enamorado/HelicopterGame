@@ -100,6 +100,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 
 - [x] El límite para tocar el suelo o el helipad sube de 300 a 400 px/s (`velocidadAterrizajeSegura`): con la gravedad de 900 px/s² bastaba caer 50 píxeles sin empujar para perder una vida; ahora hay que caer unos 90. El techo sigue en 300 px/s con su propia constante (`velocidadTechoSegura`)
 - [x] Probado soltando el helicóptero en caída libre en el nivel 1: con 400, las caídas de 50 y 80 px no quitan vida y las de 110 y 150 px sí; con el límite anterior la de 80 px ya quitaba vida
+- [x] Instrucciones, diagrama de aterrizaje, prueba 31, informe, manuales, presentación y `MainApp/DOCUMENTACION.md` actualizados con el límite nuevo
 
 ## Objetos resaltados (8 de diciembre)
 

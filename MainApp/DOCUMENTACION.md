@@ -74,7 +74,7 @@ x  = x + (vx + vientoX) * dt         (vientoX = 0 si está apoyado)
 angulo = vy / 25 (máx. 18°), rotacion += (angulo - rotacion) * min(1, 5 * dt)
 ```
 
-Aterrizar a más de 300 px/s quita una vida (en el nivel 3, tolerancia cero: destruye el helicóptero).
+Aterrizar a más de 400 px/s quita una vida (en el nivel 3, tolerancia cero: destruye el helicóptero); chocar con el techo a más de 300 px/s, también.
 
 ## Estructuras de datos (sin contenedores de la biblioteca estándar)
 

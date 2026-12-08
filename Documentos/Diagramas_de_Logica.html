@@ -45,7 +45,7 @@ flowchart TD
   C --> F{"Base del helicoptero toca la superficie?"}
   E --> F
   F -->|no| X["Sigue en el aire"]
-  F -->|si| G{"velocidadY mayor a 300 px/s?"}
+  F -->|si| G{"velocidadY mayor a 400 px/s?"}
   G -->|si, nivel 3| H["Tolerancia cero: helicoptero destruido"]
   G -->|si, niveles 1 y 2| I["Pierde una vida"]
   G -->|no| J["aterrizar: velocidadY = 0"]
