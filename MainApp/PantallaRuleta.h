@@ -5,7 +5,8 @@
 #include <QColor>
 #include <QLabel>
 #include <QPushButton>
-#include <QButtonGroup>
+#include <QHBoxLayout>
+#include <QGridLayout>
 #include "Constantes.h"
 #include "Ruleta.h"
 #include "GestorArchivos.h"
@@ -29,9 +30,19 @@ class PantallaRuleta : public QWidget{
     private slots:
         void girar();
         void recibirPremio(int skin);
-        void elegirSkin(int skin);
+        // Sin lambdas: un slot por cada boton de skin
+        void elegirSkin0();
+        void elegirSkin1();
+        void elegirSkin2();
+        void elegirSkin3();
+        void elegirSkin4();
+        void elegirSkin5();
+        void elegirSkin6();
 
     private:
+        QHBoxLayout *crearFilaMonedas();
+        QGridLayout *crearCuadriculaSkins();
+        void elegirSkin(int skin);
         void mostrarGaraje();
 
         QPixmap imagenFondo;
@@ -42,7 +53,6 @@ class PantallaRuleta : public QWidget{
         QPushButton *botonGirar;
         QPushButton *botonVolver;
         QPushButton *botonesSkin[cantidadSkins];
-        QButtonGroup *grupoSkins;   // da el numero del boton de skin que se toco
         GestorArchivos archivos;
         Garaje garaje;
 };
