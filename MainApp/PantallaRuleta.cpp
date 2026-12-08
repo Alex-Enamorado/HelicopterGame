@@ -72,6 +72,19 @@ PantallaRuleta::PantallaRuleta(QWidget *widgetPadre)
     }
     connect(grupoSkins, &QButtonGroup::idClicked, this, &PantallaRuleta::elegirSkin);
 
+    // Skin secreta: una skin cualquiera toda en negro, siempre bloqueada (no esta en el grupo, no se puede elegir).
+    // El icono se agrega para el modo deshabilitado, asi Qt no lo aclara y se sigue viendo negro
+    QIcon iconoSecreto;
+    iconoSecreto.addPixmap(crearSilueta(cargarSprite(":/helicoptero/idle_00.png", 1)), QIcon::Disabled);
+    QPushButton *botonSecreto = new QPushButton("???", this);
+    botonSecreto->setFixedSize(216, 44);
+    botonSecreto->setIcon(iconoSecreto);
+    botonSecreto->setIconSize(QSize(64, 32));
+    botonSecreto->setEnabled(false);
+    botonSecreto->setStyleSheet("QPushButton{background-color:#787882; border:3px solid #303038; color:#101014;"
+                                "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}");
+    cuadriculaSkins->addWidget(botonSecreto, cantidadSkins / 2, cantidadSkins % 2);
+
     botonVolver = crearBotonConImagen(":/ui/btn_main_menu_00.png", this, 1.5);
     connect(botonVolver, &QPushButton::clicked, this, &PantallaRuleta::volver);
 
