@@ -45,7 +45,8 @@ void Hud::crearFranjaSuperior(QGraphicsScene *escena){
     textoPuntaje->setZValue(11);
 }
 
-// Panel WIND del pack debajo de la franja: la flecha va en el hueco (67, 6) y las barras en (13, 27)
+// Panel WIND del pack debajo de la franja: el anemometro va en el hueco (67, 6) y las barras en (13, 27).
+// La rosa de los vientos mide 48 x 48 y no cabe en el panel, por eso va a su derecha
 void Hud::crearPanelViento(QGraphicsScene *escena){
     QGraphicsPixmapItem *panelViento = escena->addPixmap(cargarSprite(":/viento/hud_wind_panel_00.png", 1));
     panelViento->setPos(10, 63);
@@ -56,10 +57,17 @@ void Hud::crearPanelViento(QGraphicsScene *escena){
     barrasViento = escena->addPixmap(imagenesFuerzaViento[0]);
     barrasViento->setPos(10 + 13, 63 + 27);
     barrasViento->setZValue(11);
-    flechaViento = escena->addPixmap(QPixmap());
-    flechaViento->setPos(10 + 67, 63 + 6);
-    flechaViento->setZValue(11);
-    flechaViento->hide();
+
+    animacionAnemometro.cargar(":/viento/anemometer_spin", 4, 0.15, true, false, 1);
+    anemometro = escena->addPixmap(animacionAnemometro.frameActual());
+    anemometro->setPos(10 + 67, 63 + 6);
+    anemometro->setZValue(11);
+
+    // Sin viento se ve la rosa sin aguja
+    rosaSinAguja = cargarSprite(":/viento/compass_rose_base_00.png", 1);
+    rosaVientos = escena->addPixmap(rosaSinAguja);
+    rosaVientos->setPos(10 + 108 + 6, 63 - 2);
+    rosaVientos->setZValue(10);
 }
 
 // Indicador de combustible: el marco vacio del pack y encima una barra que se achica
@@ -216,12 +224,18 @@ int Hud::fuerzaViento(double vientoX, double vientoY){
     return fuerza;
 }
 
-// Panel WIND: barras con la fuerza y una flecha animada hacia donde empuja el viento
+// Panel WIND: barras con la fuerza, el anemometro y la rosa con la aguja hacia donde empuja el viento
 void Hud::mostrarViento(double vientoX, double vientoY, double segundosTranscurridos){
     int fuerza = fuerzaViento(vientoX, vientoY);
     barrasViento->setPixmap(imagenesFuerzaViento[fuerza]);
+
+    // El anemometro gira mas rapido con mas fuerza: con fuerza 2 su tiempo corre el doble.
+    // Con fuerza 0 el tiempo no avanza y se queda quieto
+    animacionAnemometro.actualizar(segundosTranscurridos * fuerza);
+    anemometro->setPixmap(animacionAnemometro.frameActual());
+
     if(fuerza == 0){
-        flechaViento->hide();
+        rosaVientos->setPixmap(rosaSinAguja);
         direccionViento = "";
         return;
     }
@@ -240,14 +254,13 @@ void Hud::mostrarViento(double vientoX, double vientoY, double segundosTranscurr
         direccion = direccion + "w";
     }
 
-    // Solo se cargan los frames cuando cambia la direccion
+    // Solo se cargan los frames cuando cambia la direccion; la aguja tiembla un poco (4 frames)
     if(direccion != direccionViento){
         direccionViento = direccion;
-        animacionFlecha.cargar(":/viento/wind_arrow_" + direccion, 4, 0.1, true, false, 1);
+        animacionRosa.cargar(":/viento/compass_rose_" + direccion, 4, 0.12, true, false, 1);
     }
-    animacionFlecha.actualizar(segundosTranscurridos);
-    flechaViento->setPixmap(animacionFlecha.frameActual());
-    flechaViento->show();
+    animacionRosa.actualizar(segundosTranscurridos);
+    rosaVientos->setPixmap(animacionRosa.frameActual());
 }
 
 // La barra cambia de largo y de color: verde, amarilla y roja

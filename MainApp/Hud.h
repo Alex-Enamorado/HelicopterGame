@@ -44,11 +44,14 @@ class Hud{
         QGraphicsTextItem *textoNivel;
         QGraphicsTextItem *textoTiempo;
         QGraphicsTextItem *textoPuntaje;
-        QGraphicsPixmapItem *flechaViento;
         QGraphicsPixmapItem *barrasViento;
         QPixmap imagenesFuerzaViento[4];   // barras de fuerza 0, 1, 2 y 3
-        Animacion animacionFlecha;
-        QString direccionViento;            // direccion de la flecha cargada (vacio = calma)
+        QGraphicsPixmapItem *anemometro;
+        Animacion animacionAnemometro;
+        QGraphicsPixmapItem *rosaVientos;
+        QPixmap rosaSinAguja;
+        Animacion animacionRosa;
+        QString direccionViento;            // direccion de la aguja cargada (vacio = calma)
         QGraphicsPixmapItem *indicadorCombustible;
         QGraphicsRectItem *barraCombustible;
         QGraphicsTextItem *textoMunicion;

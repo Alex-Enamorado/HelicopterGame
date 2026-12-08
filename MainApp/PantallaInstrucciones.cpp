@@ -54,8 +54,9 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "sobre el helipad y espera a que suban\n"
         "los civiles. Cada choque, bala, misil\n"
         "o explosion quita una vida. El panel\n"
-        "WIND muestra hacia donde empuja el\n"
-        "viento y su fuerza (0 a 3 barras).",
+        "WIND muestra la fuerza del viento\n"
+        "(0 a 3 barras) y la aguja de la rosa\n"
+        "apunta hacia donde empuja.",
         this
     );
 
