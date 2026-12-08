@@ -11,11 +11,12 @@ struct Record{
     int nivel = 0;     // nivel al que llego
 };
 
-// Monedas del jugador y skins que ya compro en el SHOP (leerGaraje() le pone los valores)
+// Monedas del jugador, skins y mejoras que ya compro en el SHOP (leerGaraje() le pone los valores)
 struct Garaje{
     int monedas = 0;
     int skinActual = 0;
-    bool tieneSkin[cantidadSkins];   // true si ya se gano esa skin
+    bool tieneSkin[cantidadSkins];       // true si ya se gano esa skin
+    bool tieneMejora[cantidadMejoras];   // true si ya compro el arma o el escudo
 };
 
 // La mejor partida del modo arcade (leerMejorArcade() le pone los valores)
@@ -28,7 +29,7 @@ struct ResultadoArcade{
 
 // Lee y escribe los archivos de texto del juego con fstream:
 // records.txt (top 10), tiempos.txt (mejor tiempo por nivel), partida.txt (partida guardada),
-// progreso.txt (niveles desbloqueados), jugador.txt (ultimo nombre usado), skins.txt (monedas y skins)
+// progreso.txt (niveles desbloqueados), jugador.txt (ultimo nombre usado), skins.txt (monedas, skins y mejoras)
 // y arcade.txt (mejor partida del modo arcade)
 class GestorArchivos{
     public:

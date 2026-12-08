@@ -23,6 +23,7 @@ class Hud{
         void mostrarCombustible(bool visible, double porcentaje);
         void mostrarMunicion(int balas);
         void mostrarMonedas(int monedas);
+        void mostrarEscudo(bool visible, double tiempoActivo, double tiempoRecarga);
         void mostrarAlerta(const QString &texto, double segundos);
         void actualizarAlerta(double segundosTranscurridos);
         void ocultarAlerta();
@@ -35,6 +36,7 @@ class Hud{
         void crearPanelViento(QGraphicsScene *escena);
         void crearIndicadorCombustible(QGraphicsScene *escena);
         void crearPanelBalasYMonedas(QGraphicsScene *escena);
+        void crearPanelEscudo(QGraphicsScene *escena);
         void crearAvisosYMensajes(QGraphicsScene *escena);
         void centrarTexto(QGraphicsTextItem *texto);
         QGraphicsTextItem *crearTexto(QGraphicsScene *escena, double x, double y);
@@ -57,6 +59,8 @@ class Hud{
         QGraphicsRectItem *barraCombustible;
         QGraphicsTextItem *textoMunicion;
         QGraphicsTextItem *textoMonedas;
+        QGraphicsRectItem *panelEscudo;
+        QGraphicsTextItem *textoEscudo;
         QGraphicsTextItem *textoAlerta;
         double tiempoAlerta = 0;
         QPixmap corazonLleno;

@@ -3,8 +3,9 @@
 #include <QObject>
 #include <QTimer>
 
-// Vive en un hilo secundario (QThread). Calcula el viento, las turbulencias y hacia donde
-// dispara la artilleria, y manda el resultado al hilo principal con senales; nunca toca la interfaz.
+// Vive en un hilo secundario (QThread). Calcula el viento, las turbulencias, hacia donde
+// dispara la artilleria y hacia donde vuelan los misiles, y manda el resultado al hilo
+// principal con senales; nunca toca la interfaz.
 class CalculadorAmbiente : public QObject{
     Q_OBJECT
 
@@ -19,11 +20,13 @@ class CalculadorAmbiente : public QObject{
     signals:
         void vientoCalculado(double vientoX, double vientoY);
         void disparoArtilleria(double objetivoX, double objetivoY);
+        void guiaMisiles(double objetivoX, double objetivoY);
 
     private slots:
         void calcular();
 
     private:
+        void calcularGuiaMisiles();
         double numeroAlAzar(double minimo, double maximo) const;
 
         QTimer *temporizador = nullptr;   // se crea en iniciar(), ya dentro del hilo
@@ -36,7 +39,8 @@ class CalculadorAmbiente : public QObject{
         double objetivoRafagaY = 0;
         double tiempoCambioRafaga = 0;
 
-        // Radar: ultima posicion y velocidad del helicoptero que mando el hilo principal
+        // Radar: ultima posicion y velocidad del helicoptero que mando el hilo principal.
+        // Lo usan la artilleria y la guia de los misiles
         bool artilleria = false;
         double radarX = 0;
         double radarY = 0;

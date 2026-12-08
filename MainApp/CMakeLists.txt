@@ -45,6 +45,7 @@ add_executable(HelicopterRescue WIN32
     PantallaRecords.h PantallaRecords.cpp
     PantallaTienda.h PantallaTienda.cpp
     Sonidos.h Sonidos.cpp
+    Escudo.h Escudo.cpp
 )
 
 target_link_libraries(HelicopterRescue PRIVATE Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Multimedia)

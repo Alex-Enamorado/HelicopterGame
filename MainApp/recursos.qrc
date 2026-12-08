@@ -359,4 +359,27 @@
         <file alias="moneda.wav">../Recursos/Sonidos/moneda.wav</file>
         <file alias="musica.wav">../Recursos/Sonidos/musica.wav</file>
     </qresource>
+    <qresource prefix="/escudo">
+        <file alias="shield_activate_00.png">../Recursos/HelicopterRescue/shield/shield_activate_00.png</file>
+        <file alias="shield_activate_01.png">../Recursos/HelicopterRescue/shield/shield_activate_01.png</file>
+        <file alias="shield_activate_02.png">../Recursos/HelicopterRescue/shield/shield_activate_02.png</file>
+        <file alias="shield_activate_03.png">../Recursos/HelicopterRescue/shield/shield_activate_03.png</file>
+        <file alias="shield_hit_00.png">../Recursos/HelicopterRescue/shield/shield_hit_00.png</file>
+        <file alias="shield_hit_01.png">../Recursos/HelicopterRescue/shield/shield_hit_01.png</file>
+        <file alias="shield_hit_02.png">../Recursos/HelicopterRescue/shield/shield_hit_02.png</file>
+        <file alias="shield_idle_00.png">../Recursos/HelicopterRescue/shield/shield_idle_00.png</file>
+        <file alias="shield_idle_01.png">../Recursos/HelicopterRescue/shield/shield_idle_01.png</file>
+        <file alias="shield_idle_02.png">../Recursos/HelicopterRescue/shield/shield_idle_02.png</file>
+        <file alias="shield_idle_03.png">../Recursos/HelicopterRescue/shield/shield_idle_03.png</file>
+        <file alias="shield_low_00.png">../Recursos/HelicopterRescue/shield/shield_low_00.png</file>
+        <file alias="shield_low_01.png">../Recursos/HelicopterRescue/shield/shield_low_01.png</file>
+    </qresource>
+    <qresource prefix="/mejoras">
+        <file alias="upgrade_shield_card_00.png">../Recursos/HelicopterRescue/upgrades/upgrade_shield_card_00.png</file>
+        <file alias="upgrade_shield_card_01.png">../Recursos/HelicopterRescue/upgrades/upgrade_shield_card_01.png</file>
+        <file alias="upgrade_shield_card_02.png">../Recursos/HelicopterRescue/upgrades/upgrade_shield_card_02.png</file>
+        <file alias="upgrade_weapons_card_00.png">../Recursos/HelicopterRescue/upgrades/upgrade_weapons_card_00.png</file>
+        <file alias="upgrade_weapons_card_01.png">../Recursos/HelicopterRescue/upgrades/upgrade_weapons_card_01.png</file>
+        <file alias="upgrade_weapons_card_02.png">../Recursos/HelicopterRescue/upgrades/upgrade_weapons_card_02.png</file>
+    </qresource>
 </RCC>

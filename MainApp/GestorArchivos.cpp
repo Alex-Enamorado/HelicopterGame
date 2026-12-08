@@ -359,10 +359,11 @@ void GestorArchivos::guardarUltimoJugador(const QString &nombre){
     }
 }
 
-// skins.txt tiene tres renglones: las monedas, la skin que se usa
-// y un 1 o un 0 por cada skin, segun si ya se gano (por ejemplo 1001000)
+// skins.txt tiene cuatro renglones: las monedas, la skin que se usa, un 1 o un 0 por cada skin
+// segun si ya se gano (por ejemplo 1001000) y un 1 o un 0 por el arma y el escudo (por ejemplo 10).
+// Los archivos de antes no tienen el cuarto renglon: se leen sin mejoras
 Garaje GestorArchivos::leerGaraje() const{
-    // Valores de la primera vez: sin monedas y solo con la skin original
+    // Valores de la primera vez: sin monedas, solo con la skin original y sin mejoras
     Garaje garaje;
     garaje.monedas = 0;
     garaje.skinActual = 0;
@@ -370,6 +371,9 @@ Garaje GestorArchivos::leerGaraje() const{
         garaje.tieneSkin[i] = false;
     }
     garaje.tieneSkin[0] = true;
+    for(int i = 0; i < cantidadMejoras; i++){
+        garaje.tieneMejora[i] = false;
+    }
 
     ifstream archivo(rutaDe("skins.txt"));
     if(!archivo.is_open()){
@@ -378,10 +382,19 @@ Garaje GestorArchivos::leerGaraje() const{
     string lineaMonedas;
     string lineaSkin;
     string lineaSkins;
+    string lineaMejoras;
     getline(archivo, lineaMonedas);
     getline(archivo, lineaSkin);
     getline(archivo, lineaSkins);
+    getline(archivo, lineaMejoras);
     archivo.close();
+
+    QString textoMejoras = QString::fromStdString(lineaMejoras);
+    for(int i = 0; i < cantidadMejoras; i++){
+        if(i < textoMejoras.length() && textoMejoras[i] == '1'){
+            garaje.tieneMejora[i] = true;
+        }
+    }
 
     QString textoMonedas = QString::fromStdString(lineaMonedas);
     bool monedasValidas = false;
@@ -419,6 +432,14 @@ void GestorArchivos::guardarGaraje(const Garaje &garaje){
     archivo << garaje.skinActual << '\n';
     for(int i = 0; i < cantidadSkins; i++){
         if(garaje.tieneSkin[i]){
+            archivo << '1';
+        } else {
+            archivo << '0';
+        }
+    }
+    archivo << '\n';
+    for(int i = 0; i < cantidadMejoras; i++){
+        if(garaje.tieneMejora[i]){
             archivo << '1';
         } else {
             archivo << '0';

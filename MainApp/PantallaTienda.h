@@ -11,7 +11,7 @@
 #include "Constantes.h"
 #include "GestorArchivos.h"
 
-// Pantalla SHOP: se compran skins con las monedas que sueltan los enemigos
+// Pantalla SHOP: con las monedas se compran skins y mejoras (el arma y el escudo)
 // y se elige con cual skin vuela el helicoptero (todo se guarda en skins.txt)
 class PantallaTienda : public QWidget{
     Q_OBJECT
@@ -37,15 +37,24 @@ class PantallaTienda : public QWidget{
         void mostrarSkin4();
         void mostrarSkin5();
         void mostrarSkin6();
+        // Un slot por cada boton de mejora
+        void mostrarMejora0();
+        void mostrarMejora1();
 
     private:
         QVBoxLayout *crearVistaPrevia();
         QHBoxLayout *crearFilaMonedas();
         QGridLayout *crearCuadriculaSkins();
+        QHBoxLayout *crearFilaMejoras();
         void mostrarSkin(int skin);
+        void mostrarMejora(int mejora);
         void mostrarGaraje();
+        void mostrarBotonesSkins();
+        void mostrarBotonesMejoras();
         void mostrarVistaPrevia();
         void mostrarBotonAccion();
+        void comprarMejora();
+        QString descripcionMejora(int mejora) const;
 
         QPixmap imagenFondo;
         QColor colorCielo;
@@ -55,9 +64,11 @@ class PantallaTienda : public QWidget{
         QLabel *textoMensaje;
         QPushButton *botonAccion;
         QPushButton *botonesSkin[cantidadSkins];
+        QPushButton *botonesMejora[cantidadMejoras];
         GestorArchivos archivos;
         Garaje garaje;
-        int skinMostrada = 0;   // la skin que se ve grande a la izquierda
+        int skinMostrada = 0;     // la skin que se ve grande a la izquierda
+        int mejoraMostrada = -1;  // la mejora que se ve grande (-1 = se ve una skin)
 };
 
 #endif

@@ -34,4 +34,20 @@ const QString carpetasSkins[cantidadSkins] = { ":/helicoptero", ":/skins/desert"
 // Monedas que cuesta cada skin (la primera ya es del jugador)
 const int preciosSkins[cantidadSkins] = { 0, 15, 20, 20, 25, 30, 40 };
 
+// Mejoras que se compran en el SHOP: el arma (disparar con X) y el escudo (con C)
+const int cantidadMejoras = 2;
+const int mejoraArma = 0;
+const int mejoraEscudo = 1;
+const QString nombresMejoras[cantidadMejoras] = { "ARMA", "ESCUDO" };
+const QString teclasMejoras[cantidadMejoras] = { "X", "C" };
+const int preciosMejoras[cantidadMejoras] = { 5, 15 };
+// Tarjetas del pack: _00 comprada, _01 la que se ve en grande, _02 bloqueada
+const QString tarjetasMejoras[cantidadMejoras] = { ":/mejoras/upgrade_weapons_card", ":/mejoras/upgrade_shield_card" };
+
+// Escudo: cuantos segundos dura encendido y cada cuantos segundos se puede volver a usar
+const double duracionEscudo = 5;
+const double recargaEscudo = 15;
+// Monedas que da cada civil rescatado (asi se puede comprar el arma sin haber disparado)
+const int monedasPorRescate = 1;
+
 #endif

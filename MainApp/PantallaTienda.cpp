@@ -26,7 +26,7 @@ PantallaTienda::PantallaTienda(QWidget *widgetPadre)
     imagenFondo = cargarSprite(":/fondos/map1_city.png");
     colorCielo = imagenFondo.toImage().pixelColor(0, 0);
 
-    QLabel *titulo = new QLabel("SHOP DE SKINS", this);
+    QLabel *titulo = new QLabel("SHOP DE SKINS Y MEJORAS", this);
     titulo->setStyleSheet("color:#f0c030; font-family:Consolas; font-size:40px; font-weight:bold; background:transparent;");
 
     textoMensaje = new QLabel(this);
@@ -73,7 +73,8 @@ PantallaTienda::PantallaTienda(QWidget *widgetPadre)
     actualizar();
 }
 
-// A la izquierda: la skin en grande, su nombre y precio, y el boton para comprarla o usarla
+// A la izquierda: la skin o mejora en grande, su nombre y precio, el boton para comprarla
+// o usarla y, abajo, los botones de las mejoras
 QVBoxLayout *PantallaTienda::crearVistaPrevia(){
     vistaPrevia = new QLabel(this);
     vistaPrevia->setFixedSize(380, 200);
@@ -96,13 +97,37 @@ QVBoxLayout *PantallaTienda::crearVistaPrevia(){
                                "QPushButton:disabled{background-color:#606878; color:#c0c8d8;}");
     connect(botonAccion, &QPushButton::clicked, this, &PantallaTienda::comprarOUsar);
 
+    QLabel *textoMejoras = new QLabel("MEJORAS (toca una para verla)", this);
+    textoMejoras->setStyleSheet("color:#ffffff; font-family:Consolas; font-size:14px; font-weight:bold;"
+                                "background-color:rgba(16, 24, 56, 230); padding:2px 4px;");
+    QHBoxLayout *filaMejoras = crearFilaMejoras();
+
     QVBoxLayout *columna = new QVBoxLayout();
     columna->setSpacing(8);
     columna->addWidget(vistaPrevia);
     columna->addWidget(textoSkinMostrada);
     columna->addWidget(botonAccion);
+    columna->addWidget(textoMejoras);
+    columna->addLayout(filaMejoras);
     columna->addStretch(1);
     return columna;
+}
+
+// Un boton por mejora con su tarjeta del pack (64 x 76), el nombre, la tecla y el precio
+QHBoxLayout *PantallaTienda::crearFilaMejoras(){
+    QHBoxLayout *filaMejoras = new QHBoxLayout();
+    filaMejoras->setSpacing(8);
+    for(int i = 0; i < cantidadMejoras; i++){
+        botonesMejora[i] = new QPushButton(this);
+        botonesMejora[i]->setFixedSize(186, 86);
+        botonesMejora[i]->setIconSize(QSize(64, 76));
+        botonesMejora[i]->setFocusPolicy(Qt::NoFocus);
+        botonesMejora[i]->setCursor(Qt::PointingHandCursor);
+        filaMejoras->addWidget(botonesMejora[i]);
+    }
+    connect(botonesMejora[0], &QPushButton::clicked, this, &PantallaTienda::mostrarMejora0);
+    connect(botonesMejora[1], &QPushButton::clicked, this, &PantallaTienda::mostrarMejora1);
+    return filaMejoras;
 }
 
 // Icono de moneda del HUD y el texto con las monedas que hay
@@ -163,14 +188,23 @@ QGridLayout *PantallaTienda::crearCuadriculaSkins(){
 void PantallaTienda::actualizar(){
     garaje = archivos.leerGaraje();
     skinMostrada = garaje.skinActual;
-    textoMensaje->setText("Toca una skin para verla. Las monedas caen de los drones y helicopteros "
-                          "enemigos que derribas.");
+    mejoraMostrada = -1;
+    textoMensaje->setText("Toca una skin o una mejora para verla. Ganas monedas rescatando civiles "
+                          "y derribando enemigos.");
     mostrarGaraje();
 }
 
-// Dibuja de nuevo las monedas, los botones de skins, la vista previa y el boton de comprar
+// Dibuja de nuevo las monedas, los botones, la vista previa y el boton de comprar
 void PantallaTienda::mostrarGaraje(){
     textoMonedas->setText("MONEDAS: " + QString::number(garaje.monedas));
+    mostrarBotonesSkins();
+    mostrarBotonesMejoras();
+    mostrarVistaPrevia();
+    mostrarBotonAccion();
+}
+
+// Cada skin dice si esta en uso, si ya es del jugador o cuanto cuesta
+void PantallaTienda::mostrarBotonesSkins(){
     for(int i = 0; i < cantidadSkins; i++){
         QString texto;
         QString estilo;
@@ -185,18 +219,53 @@ void PantallaTienda::mostrarGaraje(){
             texto = nombresSkins[i] + "  " + QString::number(preciosSkins[i]);
             estilo = estiloSkinSinComprar;
         }
-        if(i == skinMostrada && i != garaje.skinActual){
+        // El borde blanco solo va si se esta viendo una skin (y no una mejora)
+        if(mejoraMostrada < 0 && i == skinMostrada && i != garaje.skinActual){
             estilo = estilo + estiloBordeBlanco;
         }
         botonesSkin[i]->setText(texto);
         botonesSkin[i]->setStyleSheet(estilo);
     }
-    mostrarVistaPrevia();
-    mostrarBotonAccion();
 }
 
-// La skin que se ve se dibuja 4 veces mas grande, con su nombre y su precio abajo
+// Cada mejora muestra su tarjeta: normal si ya se compro, gris con candado si no
+void PantallaTienda::mostrarBotonesMejoras(){
+    for(int i = 0; i < cantidadMejoras; i++){
+        QString texto = nombresMejoras[i] + "\nTecla " + teclasMejoras[i] + "\n";
+        QString estilo;
+        QString rutaTarjeta;
+        if(garaje.tieneMejora[i]){
+            texto += "COMPRADA";
+            estilo = estiloSkin;
+            rutaTarjeta = tarjetasMejoras[i] + "_00.png";
+        } else {
+            texto += QString::number(preciosMejoras[i]) + " monedas";
+            estilo = estiloSkinSinComprar;
+            rutaTarjeta = tarjetasMejoras[i] + "_02.png";
+        }
+        if(i == mejoraMostrada){
+            estilo = estilo + estiloBordeBlanco;
+        }
+        botonesMejora[i]->setText(texto);
+        botonesMejora[i]->setStyleSheet(estilo);
+        botonesMejora[i]->setIcon(QIcon(cargarSprite(rutaTarjeta, 1)));
+    }
+}
+
+// Lo que se ve se dibuja en grande (la skin 4 veces y la tarjeta 2), con su nombre y su precio abajo
 void PantallaTienda::mostrarVistaPrevia(){
+    if(mejoraMostrada >= 0){
+        vistaPrevia->setPixmap(cargarSprite(tarjetasMejoras[mejoraMostrada] + "_01.png", 2));
+        QString texto = nombresMejoras[mejoraMostrada] + " (tecla " + teclasMejoras[mejoraMostrada] + ")\n";
+        if(garaje.tieneMejora[mejoraMostrada]){
+            texto += "Ya es tuya";
+        } else {
+            texto += "Precio: " + QString::number(preciosMejoras[mejoraMostrada]) + " monedas";
+        }
+        textoSkinMostrada->setText(texto);
+        return;
+    }
+
     QPixmap imagen = cargarSprite(carpetasSkins[skinMostrada] + "/idle_00.png", 4);
     vistaPrevia->setPixmap(imagen);
 
@@ -209,8 +278,19 @@ void PantallaTienda::mostrarVistaPrevia(){
     textoSkinMostrada->setText(texto);
 }
 
-// El boton dice EN USO, USAR o COMPRAR segun la skin que se ve
+// El boton dice EN USO, USAR o COMPRAR segun la skin que se ve; con una mejora, YA ES TUYA o COMPRAR
 void PantallaTienda::mostrarBotonAccion(){
+    if(mejoraMostrada >= 0){
+        if(garaje.tieneMejora[mejoraMostrada]){
+            botonAccion->setText("YA ES TUYA");
+            botonAccion->setEnabled(false);
+        } else {
+            botonAccion->setText("COMPRAR  (" + QString::number(preciosMejoras[mejoraMostrada]) + " monedas)");
+            botonAccion->setEnabled(true);
+        }
+        return;
+    }
+
     if(skinMostrada == garaje.skinActual){
         botonAccion->setText("EN USO");
         botonAccion->setEnabled(false);
@@ -251,9 +331,42 @@ void PantallaTienda::mostrarSkin6(){
     mostrarSkin(6);
 }
 
+void PantallaTienda::mostrarMejora0(){
+    mostrarMejora(0);
+}
+
+void PantallaTienda::mostrarMejora1(){
+    mostrarMejora(1);
+}
+
+// Que hace cada mejora (se muestra al verla y al comprarla)
+QString PantallaTienda::descripcionMejora(int mejora) const{
+    if(mejora == mejoraArma){
+        return "Dispara con X (gasta balas).";
+    }
+    return "Con C prendes una burbuja que te protege " + QString::number(duracionEscudo)
+           + " s; se puede usar cada " + QString::number(recargaEscudo) + " s.";
+}
+
+// Pone en grande la tarjeta de la mejora que se toco y explica que hace
+void PantallaTienda::mostrarMejora(int mejora){
+    mejoraMostrada = mejora;
+    QString nombre = nombresMejoras[mejora];
+    if(garaje.tieneMejora[mejora]){
+        textoMensaje->setText("Ya tienes el " + nombre + ". " + descripcionMejora(mejora));
+    } else {
+        QString precio = QString::number(preciosMejoras[mejora]);
+        QString monedas = QString::number(garaje.monedas);
+        textoMensaje->setText("El " + nombre + " cuesta " + precio + " monedas (tienes " + monedas + "). "
+                              + descripcionMejora(mejora));
+    }
+    mostrarGaraje();
+}
+
 // Pone en grande la skin que se toco y explica que se puede hacer con ella
 void PantallaTienda::mostrarSkin(int skin){
     skinMostrada = skin;
+    mejoraMostrada = -1;
     QString nombre = nombresSkins[skin];
     if(skin == garaje.skinActual){
         textoMensaje->setText("Ya vuelas con la skin " + nombre + ".");
@@ -269,6 +382,11 @@ void PantallaTienda::mostrarSkin(int skin){
 
 // Si la skin ya es del jugador se la pone; si no, la compra si le alcanzan las monedas
 void PantallaTienda::comprarOUsar(){
+    if(mejoraMostrada >= 0){
+        comprarMejora();
+        return;
+    }
+
     int skin = skinMostrada;
     QString nombre = nombresSkins[skin];
     if(garaje.tieneSkin[skin]){
@@ -282,8 +400,8 @@ void PantallaTienda::comprarOUsar(){
     int precio = preciosSkins[skin];
     if(garaje.monedas < precio){
         int faltan = precio - garaje.monedas;
-        textoMensaje->setText("Te faltan " + QString::number(faltan) + " monedas. Derriba drones y "
-                              "helicopteros enemigos y recoge sus monedas.");
+        textoMensaje->setText("Te faltan " + QString::number(faltan) + " monedas. Rescata civiles y "
+                              "derriba enemigos para juntar mas.");
         return;
     }
 
@@ -294,6 +412,29 @@ void PantallaTienda::comprarOUsar(){
     archivos.guardarGaraje(garaje);
     textoMensaje->setText("Compraste la skin " + nombre + " por " + QString::number(precio)
                           + " monedas. Ya esta puesta en tu helicoptero.");
+    mostrarGaraje();
+}
+
+// Compra la mejora que se ve si le alcanzan las monedas; queda lista para la proxima partida
+void PantallaTienda::comprarMejora(){
+    int mejora = mejoraMostrada;
+    if(garaje.tieneMejora[mejora]){
+        return;
+    }
+    QString nombre = nombresMejoras[mejora];
+    int precio = preciosMejoras[mejora];
+    if(garaje.monedas < precio){
+        int faltan = precio - garaje.monedas;
+        textoMensaje->setText("Te faltan " + QString::number(faltan) + " monedas para el " + nombre
+                              + ". Rescata civiles y derriba enemigos para juntar mas.");
+        return;
+    }
+
+    garaje.monedas = garaje.monedas - precio;
+    garaje.tieneMejora[mejora] = true;
+    archivos.guardarGaraje(garaje);
+    textoMensaje->setText("Compraste el " + nombre + " por " + QString::number(precio) + " monedas. "
+                          + descripcionMejora(mejora));
     mostrarGaraje();
 }
 

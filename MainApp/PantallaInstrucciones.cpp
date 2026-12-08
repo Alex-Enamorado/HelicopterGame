@@ -43,7 +43,8 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  ABAJO              Bajar mas rapido\n"
         "  IZQUIERDA          Moverse hacia atras\n"
         "  DERECHA            Avanzar\n"
-        "  X                  Disparar (gasta 1 bala)\n"
+        "  X                  Disparar (arma del SHOP)\n"
+        "  C                  Escudo 5 s (cada 15 s)\n"
         "  P                  Pausa\n"
         "  M / N              Musica / sonidos\n"
         "  ENTER              Seguir o reintentar\n"
@@ -55,9 +56,8 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "los civiles. Cada choque, bala, misil\n"
         "o explosion quita una vida; el techo\n"
         "tambien, si llegas a mas de 300 px/s.\n"
-        "El panel WIND muestra la fuerza del\n"
-        "viento (0 a 3 barras) y la aguja de la\n"
-        "rosa apunta hacia donde empuja.",
+        "WIND: fuerza del viento (0 a 3 barras)\n"
+        "y la aguja apunta hacia donde empuja.",
         this
     );
 
@@ -65,9 +65,9 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "RECOGE EN EL AIRE (tocalos al volar)\n"
         "  Caja AMMO     +15 balas\n"
         "  Bidon rojo    +35% de combustible\n"
-        "  Monedas       caen de los enemigos que\n"
-        "                derribas. Gastalas en\n"
-        "                SHOP para comprar skins.\n"
+        "  Monedas       caen de los enemigos; cada\n"
+        "                civil rescatado da 1 mas.\n"
+        "                SHOP: skins, arma y escudo.\n"
         "\n"
         "NIVEL 1  Zona Urbana Sitiada\n"
         "  5 civiles, viento en calma.\n"

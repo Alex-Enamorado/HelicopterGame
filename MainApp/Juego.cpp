@@ -18,6 +18,8 @@ Juego::Juego(QObject *objetoPadre)
     helicoptero = new Helicoptero();
     helicoptero->setZValue(3);
     addItem(helicoptero);
+    // El escudo es hijo del helicoptero: lo sigue, gira con el y se borra con el
+    escudo = new Escudo(helicoptero);
 
     connect(&temporizadorJuego, &QTimer::timeout, this, &Juego::actualizarCuadro);
 
@@ -30,6 +32,7 @@ Juego::Juego(QObject *objetoPadre)
     connect(calculadorAmbiente, &CalculadorAmbiente::vientoCalculado, this, &Juego::recibirViento);
     connect(this, &Juego::radarActualizado, calculadorAmbiente, &CalculadorAmbiente::actualizarRadar);
     connect(calculadorAmbiente, &CalculadorAmbiente::disparoArtilleria, this, &Juego::recibirDisparoArtilleria);
+    connect(calculadorAmbiente, &CalculadorAmbiente::guiaMisiles, this, &Juego::recibirGuiaMisiles);
     hiloAmbiente.start();
 }
 
@@ -67,6 +70,9 @@ void Juego::empezar(){
     // El helicoptero usa la skin que el jugador eligio en el SHOP (skins.txt)
     Garaje garaje = archivos.leerGaraje();
     helicoptero->cargarSkin(carpetasSkins[garaje.skinActual]);
+    // Sin el arma no se dispara con X, y sin el escudo la C no hace nada
+    tieneArma = garaje.tieneMejora[mejoraArma];
+    tieneEscudo = garaje.tieneMejora[mejoraEscudo];
     monedasGuardadas = garaje.monedas;
     monedasNivel = 0;
     reiniciarPartida();
@@ -102,7 +108,11 @@ void Juego::reiniciarPartida(){
     // El helicoptero empieza apoyado en el suelo, listo para despegar
     helicoptero->reiniciar(150, 0);
     helicoptero->aterrizar(alturaSuelo);
+    escudo->apagar();
     fondo.cargar(nivel.getRutaFondo());
+    // Hasta que el radar del hilo mande su primer calculo, los misiles apuntan al helicoptero
+    guiaMisilesX = centroHelicopteroX();
+    guiaMisilesY = centroHelicopteroY();
 
     // El hilo recibe el viento del nivel; mientras llega el primer calculo no hay viento
     emit configurarAmbiente(nivel.getVientoX(), nivel.getVientoY(), nivel.getTurbulencia(), nivel.getTieneArtilleria());
@@ -142,6 +152,7 @@ void Juego::reiniciarPartida(){
     hud.mostrarCombustible(nivel.getUsaCombustible(), combustible);
     hud.mostrarMunicion(municion);
     hud.mostrarMonedas(monedasGuardadas + monedasNivel);
+    hud.mostrarEscudo(tieneEscudo, 0, 0);
 }
 
 // Bucle principal: el QTimer lo llama cada 16 ms aproximadamente
@@ -159,10 +170,11 @@ void Juego::actualizarCuadro(){
     }
 
     moverMundo(segundosTranscurridos);
+    escudo->actualizar(segundosTranscurridos);
     revisarReglas(segundosTranscurridos);
     actualizarTiempoLimite(segundosTranscurridos);
 
-    // El radar del hilo secundario recibe donde esta el helicoptero (para la artilleria)
+    // El radar del hilo secundario recibe donde esta el helicoptero (para la artilleria y los misiles)
     double velocidadX = helicoptero->getVelocidadX();
     double velocidadY = helicoptero->getVelocidadY();
     emit radarActualizado(centroHelicopteroX(), centroHelicopteroY(), velocidadX, velocidadY);
@@ -294,6 +306,7 @@ void Juego::actualizarHud(double segundosTranscurridos){
     hud.mostrarCombustible(nivel.getUsaCombustible(), combustible);
     hud.mostrarMunicion(municion);
     hud.mostrarMonedas(monedasGuardadas + monedasNivel);
+    hud.mostrarEscudo(tieneEscudo, escudo->getTiempoActivo(), escudo->getTiempoRecarga());
     hud.actualizarAlerta(segundosTranscurridos);
 }
 
@@ -332,6 +345,13 @@ void Juego::recibirDisparoArtilleria(double objetivoX, double objetivoY){
         objetivoX = anchoEscena - 40;
     }
     gestorObstaculos.crearRafaga(objetivoX, objetivoY);
+}
+
+// Slot que recibe del radar del hilo secundario el punto hacia donde vuelan los misiles.
+// Solo lo guarda: los misiles se mueven en el bucle principal, porque la escena es de este hilo
+void Juego::recibirGuiaMisiles(double objetivoX, double objetivoY){
+    guiaMisilesX = objetivoX;
+    guiaMisilesY = objetivoY;
 }
 
 // El techo es la franja del HUD. El suelo es la calle, o el helipad si esta encima de uno
@@ -445,7 +465,7 @@ void Juego::revisarColisiones(){
             if(obstaculo->esDestructible()){
                 obstaculo->derribar(false);
             }
-            recibirDanio(obstaculo->descripcionChoque());
+            recibirImpacto(obstaculo->descripcionChoque());
             return;
         }
     }
@@ -454,13 +474,13 @@ void Juego::revisarColisiones(){
     Misil *misilQueToca = misiles.buscarImpacto(helicoptero);
     if(misilQueToca != nullptr){
         misilQueToca->derribar(false);
-        recibirDanio("Impacto de misil");
+        recibirImpacto("Impacto de misil");
         return;
     }
 
     // La bala enemiga que toca al helicoptero se borra de su lista y quita una vida
     if(balasEnemigas.revisarImpactoCon(helicoptero)){
-        recibirDanio("Impacto de bala enemiga");
+        recibirImpacto("Impacto de bala enemiga");
     }
 }
 
@@ -532,6 +552,8 @@ void Juego::actualizarRescate(double segundosTranscurridos){
         puntoRescate->subirCivil();
         rescatados++;
         puntaje += 100;
+        // Cada civil da una moneda: asi se junta para el arma aunque todavia no se pueda disparar
+        monedasNivel += monedasPorRescate;
         efectos.crear(BRILLO, centroHelicopteroX(), helicoptero->y());
         sonidos.reproducir(SONIDO_RESCATE);
         registrarEvento("Civil rescatado");
@@ -659,6 +681,11 @@ void Juego::actualizarCombustible(double segundosTranscurridos){
 
 // Crea una bala en la punta del helicoptero; hay que esperar 0.25 s entre disparos y tener balas
 void Juego::disparar(){
+    // El arma se compra en el SHOP
+    if(!tieneArma){
+        hud.mostrarAlerta("COMPRA EL ARMA EN EL SHOP", 1.5);
+        return;
+    }
     if(tiempoDesdeDisparo < 0.25){
         return;
     }
@@ -679,6 +706,22 @@ void Juego::disparar(){
     addItem(bala);
     proyectiles.insertar(bala);
     sonidos.reproducir(SONIDO_DISPARO);
+}
+
+// El escudo se compra en el SHOP; dura duracionEscudo segundos y se recarga en recargaEscudo
+void Juego::activarEscudo(){
+    if(!tieneEscudo){
+        hud.mostrarAlerta("COMPRA EL ESCUDO EN EL SHOP", 1.5);
+        return;
+    }
+    if(helicoptero->estaDestruido()){
+        return;
+    }
+    if(!escudo->estaListo()){
+        return;
+    }
+    escudo->activar();
+    sonidos.reproducir(SONIDO_RECARGA);
 }
 
 // Guarda el evento en la pila con el tiempo de juego en que ocurrio
@@ -704,6 +747,16 @@ QString Juego::textoBitacora(){
         texto += "\n(ninguno)";
     }
     return texto;
+}
+
+// Choques con obstaculos, misiles y balas enemigas: con el escudo encendido no quitan vida.
+// Los golpes contra el techo y los aterrizajes bruscos no pasan por aqui: el escudo no los evita
+void Juego::recibirImpacto(const QString &causa){
+    if(escudo->estaActivo()){
+        escudo->bloquearGolpe();
+        return;
+    }
+    recibirDanio(causa);
 }
 
 void Juego::recibirDanio(const QString &causa){
@@ -785,7 +838,8 @@ void Juego::actualizarMisiles(double segundosTranscurridos, double avance){
         }
     }
 
-    misiles.actualizar(segundosTranscurridos, avance, centroHelicopteroX(), centroHelicopteroY());
+    // Los misiles corrigen su altura hacia el punto que calculo el hilo secundario
+    misiles.actualizar(segundosTranscurridos, avance, guiaMisilesX, guiaMisilesY);
 }
 
 // El misil sale por la derecha, cerca de la altura a la que va el helicoptero
@@ -883,6 +937,8 @@ void Juego::perder(const QString &causa){
     sonidos.pausarMusica();
     sonidos.reproducir(SONIDO_DERROTA);
     soltarTeclas();
+    escudo->apagar();
+    hud.mostrarEscudo(tieneEscudo, 0, 0);
     hud.mostrarViento(0, 0, 0);
     hud.ocultarAlerta();
     hud.ocultarNivel();
@@ -915,6 +971,8 @@ void Juego::ganar(){
     sonidos.pausarMusica();
     sonidos.reproducir(SONIDO_VICTORIA);
     soltarTeclas();
+    escudo->apagar();
+    hud.mostrarEscudo(tieneEscudo, 0, 0);
 
     int bono = calcularBono();
     puntaje += bono;
@@ -1061,7 +1119,7 @@ void Juego::procesarTecla(int codigoTecla, bool estaPresionada){
     }
 }
 
-// ESPACIO o ARRIBA suben, ABAJO baja mas rapido, IZQUIERDA y DERECHA mueven, X dispara
+// ESPACIO o ARRIBA suben, ABAJO baja mas rapido, IZQUIERDA y DERECHA mueven, X dispara y C prende el escudo
 void Juego::procesarTeclaDeVuelo(int codigoTecla, bool estaPresionada){
     switch(codigoTecla){
         case Qt::Key_Space: {
@@ -1092,6 +1150,12 @@ void Juego::procesarTeclaDeVuelo(int codigoTecla, bool estaPresionada){
         case Qt::Key_X: {
             if(estaPresionada){
                 disparar();
+            }
+            break;
+        }
+        case Qt::Key_C: {
+            if(estaPresionada){
+                activarEscudo();
             }
             break;
         }

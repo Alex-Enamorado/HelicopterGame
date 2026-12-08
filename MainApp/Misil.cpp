@@ -30,7 +30,7 @@ void Misil::actualizar(double segundosTranscurridos, double avance, double objet
         return;
     }
 
-    // Mientras el helicoptero esta delante, el misil acelera hacia su altura
+    // Mientras el objetivo esta delante, el misil acelera hacia su altura
     double centroY = y() + pixmap().height() / 2.0;
     if(x() > objetivoX){
         if(objetivoY > centroY){

@@ -5,7 +5,8 @@
 
 enum EstadoMisil { VOLANDO, DERRIBADO, TERMINADO };
 
-// Misil enemigo: entra por la derecha y va corrigiendo su altura hacia el helicoptero
+// Misil enemigo: entra por la derecha y va corrigiendo su altura hacia el punto
+// que calcula el radar del hilo secundario (donde va a estar el helicoptero)
 class Misil : public QGraphicsPixmapItem{
     public:
         Misil(double centroX, double centroY);

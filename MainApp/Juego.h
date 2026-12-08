@@ -17,6 +17,7 @@
 #include "Nivel.h"
 #include "CalculadorAmbiente.h"
 #include "GestorArchivos.h"
+#include "Escudo.h"
 #include "Sonidos.h"
 
 enum EstadoJuego { JUGANDO, GANADO, PERDIDO, PAUSADO };
@@ -46,6 +47,7 @@ class Juego : public QGraphicsScene{
         void actualizarCuadro();
         void recibirViento(double vientoX, double vientoY);
         void recibirDisparoArtilleria(double objetivoX, double objetivoY);
+        void recibirGuiaMisiles(double objetivoX, double objetivoY);
 
     private:
         void empezar();
@@ -84,8 +86,10 @@ class Juego : public QGraphicsScene{
         void guardarMonedas();
         void actualizarCombustible(double segundosTranscurridos);
         void disparar();
+        void activarEscudo();
         void registrarEvento(const QString &descripcion);
         QString textoBitacora();
+        void recibirImpacto(const QString &causa);
         void recibirDanio(const QString &causa);
         void perder(const QString &causa);
         void ganar();
@@ -107,16 +111,19 @@ class Juego : public QGraphicsScene{
         PilaEventos bitacora;
         Hud hud;
         Helicoptero *helicoptero;
+        Escudo *escudo;                         // hijo del helicoptero; se borra con el
         PuntoRescate *puntoRescate = nullptr;   // solo hay uno a la vez, o ninguno
         QTimer temporizadorJuego;
         QElapsedTimer relojEntreCuadros;
         qint64 nanosegundosAnteriores = 0;
 
-        // Hilo secundario del viento; el calculador vive en ese hilo
+        // Hilo secundario del viento, la artilleria y los misiles; el calculador vive en ese hilo
         QThread hiloAmbiente;
         CalculadorAmbiente *calculadorAmbiente;
         double vientoActualX = 0;
         double vientoActualY = 0;
+        double guiaMisilesX = 0;      // punto hacia donde vuelan los misiles (lo calcula el hilo)
+        double guiaMisilesY = 0;
 
         EstadoJuego estado = JUGANDO;
         int puntaje = 0;              // se acumula de un nivel al siguiente
@@ -147,6 +154,8 @@ class Juego : public QGraphicsScene{
         int municion = municionInicial;
         int monedasGuardadas = 0;   // las que ya estaban en skins.txt al empezar
         int monedasNivel = 0;       // las recogidas desde la ultima vez que se guardaron
+        bool tieneArma = false;     // mejoras compradas en el SHOP (skins.txt)
+        bool tieneEscudo = false;
         bool tocaCombustible = false;   // para alternar bidones y cajas de balas
 
         double tiempoParaOleada = 20;

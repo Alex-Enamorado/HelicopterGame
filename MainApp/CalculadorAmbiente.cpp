@@ -1,10 +1,13 @@
 #include "CalculadorAmbiente.h"
+#include "Constantes.h"
 #include <QRandomGenerator>
 
 using namespace std;
 
 // Paso de tiempo del calculo, en segundos (el temporizador del hilo va cada 50 ms)
 const double pasoAmbiente = 0.05;
+// Los misiles apuntan adonde va a estar el helicoptero dentro de este tiempo, en segundos
+const double anticipacionMisiles = 0.3;
 
 CalculadorAmbiente::CalculadorAmbiente(QObject *objetoPadre)
     : QObject(objetoPadre){
@@ -60,6 +63,8 @@ void CalculadorAmbiente::calcular(){
 
     emit vientoCalculado(vientoBaseX + rafagaX, vientoBaseY + rafagaY);
 
+    calcularGuiaMisiles();
+
     // Artilleria: apunta adonde va a estar el helicoptero en 0.6 s, con un poco de error
     if(artilleria){
         tiempoParaArtilleria -= pasoAmbiente;
@@ -70,6 +75,24 @@ void CalculadorAmbiente::calcular(){
             emit disparoArtilleria(objetivoX, objetivoY);
         }
     }
+}
+
+// Trayectoria de los misiles: con el radar calcula el punto hacia donde tienen que volar.
+// Es la altura a la que va a estar el helicoptero en 0.3 s, asi el misil corrige antes
+// de que el helicoptero llegue. En X no se adelanta: cuando el mundo avanza, el helicoptero
+// se queda quieto en la pantalla aunque tenga velocidad
+void CalculadorAmbiente::calcularGuiaMisiles(){
+    double objetivoX = radarX;
+    double objetivoY = radarY + radarVelocidadY * anticipacionMisiles;
+
+    // El punto no sale de la zona donde vuela el helicoptero (entre el HUD y el suelo)
+    if(objetivoY < altoHud + 20){
+        objetivoY = altoHud + 20;
+    }
+    if(objetivoY > alturaSuelo - 20){
+        objetivoY = alturaSuelo - 20;
+    }
+    emit guiaMisiles(objetivoX, objetivoY);
 }
 
 // QRandomGenerator::global() se puede usar desde cualquier hilo

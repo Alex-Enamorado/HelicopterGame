@@ -14,6 +14,7 @@ Hud::Hud(QGraphicsScene *escena){
     crearPanelViento(escena);
     crearIndicadorCombustible(escena);
     crearPanelBalasYMonedas(escena);
+    crearPanelEscudo(escena);
     crearAvisosYMensajes(escena);
 }
 
@@ -100,6 +101,20 @@ void Hud::crearPanelBalasYMonedas(QGraphicsScene *escena){
     textoMonedas = crearTexto(escena, 948, 62);
     textoMonedas->setDefaultTextColor(QColor(255, 220, 90));
     textoMonedas->setZValue(11);
+}
+
+// Debajo del panel de balas: si el escudo esta listo, encendido o recargando.
+// Solo se ve si el jugador ya compro el escudo
+void Hud::crearPanelEscudo(QGraphicsScene *escena){
+    QPen bordeDorado(QColor(240, 192, 48), 3);
+    QBrush fondoAzul(QColor(16, 24, 56, 210));
+    panelEscudo = escena->addRect(816, 104, 196, 30, bordeDorado, fondoAzul);
+    panelEscudo->setZValue(10);
+    textoEscudo = crearTexto(escena, 822, 104);
+    textoEscudo->setFont(QFont("Consolas", 13, QFont::Bold));
+    textoEscudo->setZValue(11);
+    panelEscudo->hide();
+    textoEscudo->hide();
 }
 
 // Aviso grande, panel de fin de mision y cartel del nivel (todos empiezan escondidos)
@@ -323,6 +338,36 @@ void Hud::mostrarMunicion(int balas){
 
 void Hud::mostrarMonedas(int monedas){
     textoMonedas->setPlainText(QString::number(monedas));
+}
+
+// Encendido: celeste con los segundos que le quedan. Recargando: gris con los segundos que faltan
+void Hud::mostrarEscudo(bool visible, double tiempoActivo, double tiempoRecarga){
+    if(!visible){
+        panelEscudo->hide();
+        textoEscudo->hide();
+        return;
+    }
+    // Se redondea hacia arriba: con 4.2 segundos dice 5, asi no muestra 0 mientras sigue encendido
+    int segundosActivo = (int)tiempoActivo;
+    if(segundosActivo < tiempoActivo){
+        segundosActivo++;
+    }
+    int segundosRecarga = (int)tiempoRecarga;
+    if(segundosRecarga < tiempoRecarga){
+        segundosRecarga++;
+    }
+    if(tiempoActivo > 0){
+        textoEscudo->setPlainText("C ESCUDO: " + QString::number(segundosActivo) + " s");
+        textoEscudo->setDefaultTextColor(QColor(110, 220, 255));
+    } else if(tiempoRecarga > 0){
+        textoEscudo->setPlainText("C RECARGA: " + QString::number(segundosRecarga) + " s");
+        textoEscudo->setDefaultTextColor(QColor(150, 160, 180));
+    } else {
+        textoEscudo->setPlainText("C ESCUDO: LISTO");
+        textoEscudo->setDefaultTextColor(QColor(110, 230, 110));
+    }
+    panelEscudo->show();
+    textoEscudo->show();
 }
 
 void Hud::mostrarAlerta(const QString &texto, double segundos){
