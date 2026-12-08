@@ -19,8 +19,8 @@ const double velocidadAterrizajeSegura = 400;  // px/s; si toca el suelo mas rap
 const double velocidadTechoSegura = 300;        // px/s; si choca contra el techo mas rapido se dana
 
 // Municion: cada disparo gasta una bala y las cajas que flotan en el aire dan mas
-const int municionInicial = 30;
-const int municionMaxima = 60;
+const int municionInicial = 15;
+const int municionMaxima = 30;
 const int balasPorCaja = 15;
 
 // Skins del helicoptero: la 0 es la original y las demas se compran en el SHOP
@@ -32,7 +32,7 @@ const QString carpetasSkins[cantidadSkins] = { ":/helicoptero", ":/skins/desert"
                                                ":/skins/navy", ":/skins/civil", ":/skins/stealth",
                                                ":/skins/space" };
 // Monedas que cuesta cada skin (la primera ya es del jugador)
-const int preciosSkins[cantidadSkins] = { 0, 15, 20, 20, 25, 30, 40 };
+const int preciosSkins[cantidadSkins] = { 0, 100, 150, 200, 400, 750, 999};
 
 // Mejoras que se compran en el SHOP: el arma (disparar con X) y el escudo (con C)
 const int cantidadMejoras = 2;
@@ -40,7 +40,7 @@ const int mejoraArma = 0;
 const int mejoraEscudo = 1;
 const QString nombresMejoras[cantidadMejoras] = { "ARMA", "ESCUDO" };
 const QString teclasMejoras[cantidadMejoras] = { "X", "C" };
-const int preciosMejoras[cantidadMejoras] = { 5, 15 };
+const int preciosMejoras[cantidadMejoras] = { 50, 250};
 // Tarjetas del pack: _00 comprada, _01 la que se ve en grande, _02 bloqueada
 const QString tarjetasMejoras[cantidadMejoras] = { ":/mejoras/upgrade_weapons_card", ":/mejoras/upgrade_shield_card" };
 
