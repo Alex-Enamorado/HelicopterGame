@@ -11,70 +11,85 @@ void Nivel::cargar(int numeroNivel){
     numero = numeroNivel;
 
     if(numero == 1){
-        nombre = "Zona Urbana Sitiada";
-        rutaFondo = ":/fondos/map1_city.png";
-        rutaBanner = ":/ui/banner_level_1_00.png";
-        metaCiviles = 5;
-        tiempoLimite = 120;
-        separacionMinima = 450;
-        separacionMaxima = 700;
-        probabilidadDron = 30;
-        // Viento en calma
-        vientoX = 0;
-        vientoY = 0;
-        turbulencia = 0;
-        usaCombustible = false;
-        // Fuego leve: los drones disparan poco
-        probabilidadHeli = 0;
-        intervaloDisparoEnemigo = 4;
-        misilesPorOleada = 0;
-        tieneArtilleria = false;
-        toleranciaCero = false;
+        cargarNivel1();
     } else if(numero == 2){
-        nombre = "Valle de Conflicto";
-        rutaFondo = ":/fondos/map2_jungle.png";
-        rutaBanner = ":/ui/banner_level_2_00.png";
-        metaCiviles = 10;
-        tiempoLimite = 170;
-        separacionMinima = 400;
-        separacionMaxima = 620;
-        probabilidadDron = 45;
-        // Viento constante que empuja hacia los obstaculos y un poco hacia abajo
-        vientoX = 45;
-        vientoY = 120;
-        turbulencia = 0;
-        // Combustible limitado: hay que recoger bidones en el aire para repostar
-        usaCombustible = true;
-        probabilidadHeli = 10;
-        intervaloDisparoEnemigo = 3;
-        // Oleadas pequenas de misiles
-        misilesPorOleada = 2;
-        intervaloOleada = 20;
-        tieneArtilleria = false;
-        toleranciaCero = false;
+        cargarNivel2();
     } else {
-        nombre = "Base Enemiga bajo Tormenta";
-        rutaFondo = ":/fondos/map3_snow.png";
-        rutaBanner = ":/ui/banner_level_3_00.png";
-        metaCiviles = 15;
-        tiempoLimite = 200;
-        separacionMinima = 350;
-        separacionMaxima = 550;
-        probabilidadDron = 45;
-        // Tormenta: poco viento de fondo, pero rafagas fuertes que cambian al azar
-        vientoX = 30;
-        vientoY = 0;
-        turbulencia = 450;
-        usaCombustible = true;
-        probabilidadHeli = 20;
-        intervaloDisparoEnemigo = 2.2;
-        // Misiles moviles mas seguidos
-        misilesPorOleada = 3;
-        intervaloOleada = 14;
-        // Artilleria pesada y tolerancia cero a los aterrizajes bruscos
-        tieneArtilleria = true;
-        toleranciaCero = true;
+        cargarNivel3();
     }
+}
+
+// Ciudad: 5 civiles, viento en calma y fuego leve
+void Nivel::cargarNivel1(){
+    nombre = "Zona Urbana Sitiada";
+    rutaFondo = ":/fondos/map1_city.png";
+    rutaBanner = ":/ui/banner_level_1_00.png";
+    metaCiviles = 5;
+    tiempoLimite = 120;
+    separacionMinima = 450;
+    separacionMaxima = 700;
+    probabilidadDron = 30;
+    // Viento en calma
+    vientoX = 0;
+    vientoY = 0;
+    turbulencia = 0;
+    usaCombustible = false;
+    // Fuego leve: los drones disparan poco
+    probabilidadHeli = 0;
+    intervaloDisparoEnemigo = 4;
+    misilesPorOleada = 0;
+    tieneArtilleria = false;
+    toleranciaCero = false;
+}
+
+// Selva: 10 civiles, viento constante, combustible y misiles
+void Nivel::cargarNivel2(){
+    nombre = "Valle de Conflicto";
+    rutaFondo = ":/fondos/map2_jungle.png";
+    rutaBanner = ":/ui/banner_level_2_00.png";
+    metaCiviles = 10;
+    tiempoLimite = 170;
+    separacionMinima = 400;
+    separacionMaxima = 620;
+    probabilidadDron = 45;
+    // Viento constante que empuja hacia los obstaculos y un poco hacia abajo
+    vientoX = 45;
+    vientoY = 120;
+    turbulencia = 0;
+    // Combustible limitado: hay que recoger bidones en el aire para repostar
+    usaCombustible = true;
+    probabilidadHeli = 10;
+    intervaloDisparoEnemigo = 3;
+    // Oleadas pequenas de misiles
+    misilesPorOleada = 2;
+    intervaloOleada = 20;
+    tieneArtilleria = false;
+    toleranciaCero = false;
+}
+
+// Nieve: 15 civiles, tormenta, artilleria, mas misiles y tolerancia cero
+void Nivel::cargarNivel3(){
+    nombre = "Base Enemiga bajo Tormenta";
+    rutaFondo = ":/fondos/map3_snow.png";
+    rutaBanner = ":/ui/banner_level_3_00.png";
+    metaCiviles = 15;
+    tiempoLimite = 200;
+    separacionMinima = 350;
+    separacionMaxima = 550;
+    probabilidadDron = 45;
+    // Tormenta: poco viento de fondo, pero rafagas fuertes que cambian al azar
+    vientoX = 30;
+    vientoY = 0;
+    turbulencia = 450;
+    usaCombustible = true;
+    probabilidadHeli = 20;
+    intervaloDisparoEnemigo = 2.2;
+    // Misiles moviles mas seguidos
+    misilesPorOleada = 3;
+    intervaloOleada = 14;
+    // Artilleria pesada y tolerancia cero a los aterrizajes bruscos
+    tieneArtilleria = true;
+    toleranciaCero = true;
 }
 
 bool Nivel::esUltimo() const{

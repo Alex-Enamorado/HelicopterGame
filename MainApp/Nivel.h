@@ -29,6 +29,10 @@ class Nivel{
         bool getToleranciaCero() const;
 
     private:
+        void cargarNivel1();
+        void cargarNivel2();
+        void cargarNivel3();
+
         int numero = 1;
         QString nombre;
         QString rutaFondo;
