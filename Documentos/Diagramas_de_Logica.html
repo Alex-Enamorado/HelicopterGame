@@ -29,9 +29,9 @@ flowchart TD
   L --> M["generarElementos y generarRecolectables: obstaculo, helipad, bidon o caja de balas"]
   M --> N["revisarColisiones: obstaculos, artilleria, misiles y balas"]
   N --> N2["revisarRecolectables: bidones, cajas de balas y monedas"]
-  N2 --> O["actualizarRescate y actualizarCombustible"]
+  N2 --> O["actualizarRescate, actualizarCombustible y soltarCorrientes (viento)"]
   O --> P["Restar tiempo, en 0 perder"]
-  P --> Q["Enviar radar al hilo y actualizar el HUD"]
+  P --> Q["Enviar radar al hilo y actualizar el HUD (panel WIND)"]
 </pre>
 </section>
 
@@ -87,14 +87,19 @@ flowchart TD
 <h1>Ruleta de skins</h1>
 <pre class="mermaid">
 flowchart TD
-  A["Clic en GIRAR"] --> B{"monedas mayor o igual a 10?"}
+  S0["Menu: boton SHOP"] --> A["Clic en GIRAR"]
+  A --> B{"monedas mayor o igual a 10?"}
   B -->|no| C["Aviso: faltan monedas"]
   B -->|si| D["monedas - 10 y guardar skins.txt"]
   D --> E["velocidad al azar: 600 a 1099 grados/s"]
-  E --> F["Cada 16 ms: angulo += velocidad * dt, velocidad -= 260 * dt"]
-  F --> G{"velocidad menor o igual a 0?"}
+  E --> F["Cada 16 ms: angulo += velocidad * dt"]
+  F --> S1{"Flecha en el sector secreto (negro) y velocidad menor a 60?"}
+  S1 -->|si| S2["velocidad = 60: sigue hasta salir del sector secreto"]
+  S1 -->|no| S3["velocidad -= 260 * dt"]
+  S2 --> G{"velocidad menor o igual a 0?"}
+  S3 --> G
   G -->|no| F
-  G -->|si| H["sector = (360 - angulo) / 60, skin = sector + 1"]
+  G -->|si| H["sector = (360 - angulo) / (360 / 7), skin = sector + 1 (nunca el secreto)"]
   H --> I{"Ya tenia esa skin?"}
   I -->|si| J["Se devuelven 5 monedas"]
   I -->|no| K["Gana la skin y queda puesta"]

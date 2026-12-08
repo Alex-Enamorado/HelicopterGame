@@ -40,7 +40,7 @@ classDiagram
         +continuar() signal
         +niveles() signal
         +records() signal
-        +ruleta() signal
+        +ruleta() signal (boton SHOP)
         +setPuedeContinuar(bool)
     }
     class PantallaInstrucciones {
@@ -69,6 +69,7 @@ classDiagram
         -QTimer temporizador
         -double angulo
         -double velocidad
+        -int sectorSecreto
         +girar()
         -avanzarGiro() slot
         -sectorEnFlecha() int
@@ -136,7 +137,11 @@ classDiagram
         +crearRafaga(double, double)
         +destruir(int)
     }
-    class Efecto
+    class Efecto {
+        -TipoEfecto tipo
+        -double velocidadX
+        -double velocidadY
+    }
     class Recolectable {
         -TipoRecolectable tipo
         -double alturaBase
@@ -214,6 +219,9 @@ classDiagram
         +mostrarCombustible(bool, double)
         +mostrarMunicion(int)
         +mostrarMonedas(int)
+        +mostrarViento(double, double, double)
+        +fuerzaViento(double, double)$ int
+        -Animacion animacionFlecha
         +formatearTiempo(double)$ QString
     }
     class Nivel {
@@ -291,6 +299,7 @@ classDiagram
     Obstaculo *-- Animacion
     Misil *-- Animacion
     Recolectable *-- Animacion
+    Hud *-- Animacion
 </pre>
 <script>mermaid.initialize({ startOnLoad: true, theme: "default", classDiagram: { useMaxWidth: false } });</script>
 </body>
