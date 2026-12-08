@@ -14,7 +14,7 @@ QPixmap cargarSprite(const QString &ruta, double escala){
     return imagen.scaled(ancho, alto, Qt::IgnoreAspectRatio, Qt::FastTransformation);
 }
 
-// Devuelve una copia de la imagen con todos sus pixeles visibles en negro
+// Devuelve una copia de la imagen con todos sus pixeles visibles del color pedido
 QPixmap crearSilueta(const QPixmap &imagen, const QColor &color){
     // QImage deja leer y cambiar pixel por pixel
     QImage pixeles = imagen.toImage();

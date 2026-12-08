@@ -3,7 +3,7 @@
 #include <QWidget>
 #include <QPixmap>
 #include <QColor>
-#include <QLineEdit>
+#include <QLabel>
 #include <QPushButton>
 
 class MenuPrincipal : public QWidget{
@@ -12,7 +12,6 @@ class MenuPrincipal : public QWidget{
     public:
         MenuPrincipal(QWidget *widgetPadre = nullptr);
 
-        QString getNombreJugador() const;
         void setNombreJugador(const QString &nombre);
         void setPuedeContinuar(bool hayPartida);
 
@@ -25,6 +24,7 @@ class MenuPrincipal : public QWidget{
         void tienda();
         void instrucciones();
         void salir();
+        void cerrarSesion();
 
     protected:
         void paintEvent(QPaintEvent *) override;
@@ -32,7 +32,7 @@ class MenuPrincipal : public QWidget{
     private:
         QPixmap imagenFondo;
         QColor colorCielo;
-        QLineEdit *campoNombre;
+        QLabel *textoNombre;
         QPushButton *botonContinuar;
 };
 

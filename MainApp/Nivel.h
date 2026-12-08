@@ -52,7 +52,7 @@ class Nivel{
         int misilesPorOleada = 0;      // 0 = sin misiles
         double intervaloOleada = 20;   // segundos entre una oleada y la siguiente
         bool tieneArtilleria = false;  // el hilo secundario calcula hacia donde dispara
-        bool toleranciaCero = false;   // un aterrizaje brusco destruye el helicoptero
+        bool toleranciaCero = false;   // un aterrizaje brusco o un golpe fuerte contra el techo destruye el helicoptero
 };
 
 #endif

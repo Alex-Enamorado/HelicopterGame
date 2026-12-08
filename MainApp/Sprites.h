@@ -13,7 +13,7 @@ const int grosorContorno = 3;
 QPixmap cargarSprite(const QString &ruta, double escala = 2);
 
 // Devuelve la misma imagen toda de un color (negro para la skin secreta, rojo para los contornos)
-QPixmap crearSilueta(const QPixmap &imagen, const QColor &color = QColor(0, 0, 0));
+QPixmap crearSilueta(const QPixmap &imagen, const QColor &color);
 
 // Devuelve el contorno rojo de una imagen: grosorContorno pixeles mas grande por cada lado
 QPixmap crearContorno(const QPixmap &imagen);
@@ -22,6 +22,6 @@ QPixmap crearContorno(const QPixmap &imagen);
 QGraphicsPixmapItem *crearItemContorno(QGraphicsPixmapItem *objeto);
 
 // Crea un boton que solo muestra una imagen del pack
-QPushButton *crearBotonConImagen(const QString &rutaImagen, QWidget *widgetPadre, double escala = 2);
+QPushButton *crearBotonConImagen(const QString &rutaImagen, QWidget *widgetPadre, double escala);
 
 #endif

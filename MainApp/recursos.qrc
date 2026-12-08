@@ -10,6 +10,9 @@
         <file alias="btn_levels_00.png">../Recursos/HelicopterRescue/ui/btn_levels_00.png</file>
         <file alias="btn_records_00.png">../Recursos/HelicopterRescue/ui/btn_records_00.png</file>
         <file alias="btn_shop_00.png">../Recursos/HelicopterRescue/ui/btn_shop_00.png</file>
+        <file alias="btn_login_00.png">../Recursos/HelicopterRescue/ui/btn_login_00.png</file>
+        <file alias="btn_register_00.png">../Recursos/HelicopterRescue/ui/btn_register_00.png</file>
+        <file alias="btn_logout_00.png">../Recursos/HelicopterRescue/ui/btn_logout_00.png</file>
         <file alias="btn_arcade_00.png">../Recursos/HelicopterRescue/ui/btn_arcade_00.png</file>
         <file alias="btn_instructions_00.png">../Recursos/HelicopterRescue/ui/btn_instructions_00.png</file>
         <file alias="hud_fuel_gauge_03.png">../Recursos/HelicopterRescue/ui/hud_fuel_gauge_03.png</file>
@@ -360,13 +363,6 @@
         <file alias="musica.wav">../Recursos/Sonidos/musica.wav</file>
     </qresource>
     <qresource prefix="/escudo">
-        <file alias="shield_activate_00.png">../Recursos/HelicopterRescue/shield/shield_activate_00.png</file>
-        <file alias="shield_activate_01.png">../Recursos/HelicopterRescue/shield/shield_activate_01.png</file>
-        <file alias="shield_activate_02.png">../Recursos/HelicopterRescue/shield/shield_activate_02.png</file>
-        <file alias="shield_activate_03.png">../Recursos/HelicopterRescue/shield/shield_activate_03.png</file>
-        <file alias="shield_hit_00.png">../Recursos/HelicopterRescue/shield/shield_hit_00.png</file>
-        <file alias="shield_hit_01.png">../Recursos/HelicopterRescue/shield/shield_hit_01.png</file>
-        <file alias="shield_hit_02.png">../Recursos/HelicopterRescue/shield/shield_hit_02.png</file>
         <file alias="shield_idle_00.png">../Recursos/HelicopterRescue/shield/shield_idle_00.png</file>
         <file alias="shield_idle_01.png">../Recursos/HelicopterRescue/shield/shield_idle_01.png</file>
         <file alias="shield_idle_02.png">../Recursos/HelicopterRescue/shield/shield_idle_02.png</file>

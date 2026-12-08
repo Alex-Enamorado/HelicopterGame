@@ -11,8 +11,8 @@ const double subidaGranada = 0.7;      // segundos que tarda la granada en subir
 const double duracionFrameRafaga = 0.3;   // fogonazo, explosion y humo duran esto cada uno
 
 // El tema es el numero de nivel: cada escenario tiene su propio obstaculo alto y bajo
-Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema)
-    : tipo(tipoDeObstaculo){
+Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema){
+    tipo = tipoDeObstaculo;
     if(tipo == TORRE){
         if(tema == 2){
             animacion.cargar(":/obstaculos/prop_palm", 1, 1.0);
@@ -47,9 +47,11 @@ Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema)
     }
     velocidadY = rapidezVertical;
     // La rafaga empieza como granada; los demas con el primer frame de su animacion.
-    // Con todos menos la rafaga se puede chocar: llevan un contorno rojo (la explosion ya se ve sola)
+    // Todo lo que hace dano lleva un contorno rojo; la granada solo mientras sube (la explosion ya se ve sola)
     if(tipo == RAFAGA){
         setPixmap(imagenGranada);
+        contorno = crearItemContorno(this);
+        contorno->setPixmap(crearContorno(imagenGranada));
     } else {
         setPixmap(animacion.frameActual());
         animacion.prepararContornos();
@@ -79,7 +81,11 @@ void Obstaculo::actualizar(double segundosTranscurridos, double avance){
     double nuevaX = x() - avance + velocidadX * segundosTranscurridos;
     setX(nuevaX);
 
-    if(tipo == TORRE || tipo == CASA){
+    // La torre y la casa no hacen nada mas: estan quietas en el suelo
+    if(tipo == TORRE){
+        return;
+    }
+    if(tipo == CASA){
         return;
     }
 
@@ -133,11 +139,20 @@ void Obstaculo::actualizarRafaga(double segundosTranscurridos){
     if(centroY > objetivoY){
         return;   // todavia no llega
     }
-    // Llego: la explosion queda centrada donde estaba la granada
+    // Llego: se pone justo en su altura y explota ahi
+    setY(objetivoY - pixmap().height() / 2.0);
+    explotar();
+}
+
+// La granada explota donde esta: al llegar a su altura o al chocar con el helicoptero.
+// La explosion queda centrada donde estaba la granada y ya no se ve su contorno
+void Obstaculo::explotar(){
     double centroX = x() + pixmap().width() / 2.0;
+    double centroY = y() + pixmap().height() / 2.0;
     exploto = true;
     setPixmap(animacion.frameActual());
-    colocarCentro(centroX, objetivoY);
+    colocarCentro(centroX, centroY);
+    contorno->hide();
 }
 
 // Pone el centro del sprite en el punto dado
@@ -150,19 +165,29 @@ void Obstaculo::colocarCentro(double centroX, double centroY){
 
 // Solo la rafaga termina sola, cuando ya se vio su explosion
 bool Obstaculo::termino() const{
-    return tipo == RAFAGA && animacion.termino();
+    if(tipo != RAFAGA){
+        return false;
+    }
+    return animacion.termino();
 }
 
 // La rafaga es una granada mientras sube, antes de explotar
 bool Obstaculo::esGranada() const{
-    return tipo == RAFAGA && !exploto;
+    if(tipo != RAFAGA){
+        return false;
+    }
+    if(exploto){
+        return false;
+    }
+    return true;
 }
 
-// La granada que sube no hace dano; la rafaga solo lastima en el fogonazo y la explosion, no en el humo
+// La granada hace dano si toca al helicoptero mientras sube; ya explotada, solo lastima
+// en el fogonazo y la explosion, no en el humo
 bool Obstaculo::esPeligroso() const{
     if(tipo == RAFAGA){
         if(!exploto){
-            return false;
+            return true;
         }
         double finExplosion = 2 * duracionFrameRafaga;
         return tiempoExplosion < finExplosion;
@@ -172,15 +197,30 @@ bool Obstaculo::esPeligroso() const{
 
 // Las balas atraviesan la explosion de la artilleria
 bool Obstaculo::detieneBalas() const{
-    return tipo != RAFAGA;
+    if(tipo == RAFAGA){
+        return false;
+    }
+    return true;
 }
 
 bool Obstaculo::esDestructible() const{
-    return tipo == DRON || tipo == HELI_ENEMIGO;
+    if(tipo == DRON){
+        return true;
+    }
+    if(tipo == HELI_ENEMIGO){
+        return true;
+    }
+    return false;
 }
 
 bool Obstaculo::puedeDisparar() const{
-    return tipo == DRON || tipo == HELI_ENEMIGO;
+    if(tipo == DRON){
+        return true;
+    }
+    if(tipo == HELI_ENEMIGO){
+        return true;
+    }
+    return false;
 }
 
 // Cuenta el tiempo hasta el siguiente disparo; el helicoptero enemigo dispara mas seguido

@@ -4,22 +4,32 @@
 
 using namespace std;
 
-// Estilo de los botones de skins que ya son del jugador
-const QString estiloSkin =
+// Estilos de los botones de skins y mejoras. Lo que ya es del jugador tiene el texto blanco
+// y lo que falta comprar, gris. El boton de lo que se ve en grande lleva el borde blanco
+const QString estiloComprado =
     "QPushButton{background-color:rgba(16, 24, 56, 230); border:3px solid #606878; color:#ffffff;"
     "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}"
     "QPushButton:hover{background-color:#1e3270;}";
-// Las que todavia no se compran tienen el texto gris
-const QString estiloSkinSinComprar =
+const QString estiloCompradoSeleccionado =
+    "QPushButton{background-color:rgba(16, 24, 56, 230); border:3px solid #ffffff; color:#ffffff;"
+    "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}"
+    "QPushButton:hover{background-color:#1e3270;}";
+const QString estiloSinComprar =
     "QPushButton{background-color:rgba(16, 24, 56, 230); border:3px solid #606878; color:#7080a0;"
     "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}"
     "QPushButton:hover{background-color:#1e3270;}";
+const QString estiloSinComprarSeleccionado =
+    "QPushButton{background-color:rgba(16, 24, 56, 230); border:3px solid #ffffff; color:#7080a0;"
+    "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}"
+    "QPushButton:hover{background-color:#1e3270;}";
 // La skin que se esta usando lleva el borde dorado
-const QString estiloSkinElegida =
+const QString estiloEnUso =
     "QPushButton{background-color:#1e3270; border:3px solid #f0c030; color:#f0c030;"
     "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}";
-// Se agrega al final del estilo para marcar con borde blanco la skin que se ve en grande
-const QString estiloBordeBlanco = "QPushButton{border-color:#ffffff;}";
+// La skin secreta: gris oscuro, no se puede comprar
+const QString estiloSecreto =
+    "QPushButton{background-color:#787882; border:3px solid #303038; color:#101014;"
+    "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}";
 
 PantallaTienda::PantallaTienda(QWidget *widgetPadre)
     : QWidget(widgetPadre){
@@ -149,6 +159,9 @@ QHBoxLayout *PantallaTienda::crearFilaMonedas(){
 QGridLayout *PantallaTienda::crearCuadriculaSkins(){
     QGridLayout *cuadriculaSkins = new QGridLayout();
     cuadriculaSkins->setSpacing(8);
+    // Dos botones por fila: al llenar la columna 1 se pasa a la siguiente fila
+    int fila = 0;
+    int columna = 0;
     for(int i = 0; i < cantidadSkins; i++){
         QPixmap imagenSkin = cargarSprite(carpetasSkins[i] + "/idle_00.png", 1);
         botonesSkin[i] = new QPushButton(this);
@@ -157,8 +170,12 @@ QGridLayout *PantallaTienda::crearCuadriculaSkins(){
         botonesSkin[i]->setIconSize(QSize(64, 32));
         botonesSkin[i]->setFocusPolicy(Qt::NoFocus);
         botonesSkin[i]->setCursor(Qt::PointingHandCursor);
-        // Fila i / 2 y columna i % 2: dos botones por fila
-        cuadriculaSkins->addWidget(botonesSkin[i], i / 2, i % 2);
+        cuadriculaSkins->addWidget(botonesSkin[i], fila, columna);
+        columna++;
+        if(columna == 2){
+            columna = 0;
+            fila++;
+        }
     }
     connect(botonesSkin[0], &QPushButton::clicked, this, &PantallaTienda::mostrarSkin0);
     connect(botonesSkin[1], &QPushButton::clicked, this, &PantallaTienda::mostrarSkin1);
@@ -168,19 +185,16 @@ QGridLayout *PantallaTienda::crearCuadriculaSkins(){
     connect(botonesSkin[5], &QPushButton::clicked, this, &PantallaTienda::mostrarSkin5);
     connect(botonesSkin[6], &QPushButton::clicked, this, &PantallaTienda::mostrarSkin6);
 
-    // Skin secreta: una skin cualquiera toda en negro, siempre bloqueada (no tiene slot, no se puede comprar).
-    // El icono se agrega para el modo deshabilitado, asi Qt no lo aclara y se sigue viendo negro
-    QPixmap silueta = crearSilueta(cargarSprite(":/helicoptero/idle_00.png", 1));
-    QIcon iconoSecreto;
-    iconoSecreto.addPixmap(silueta, QIcon::Disabled);
+    // Skin secreta: una skin cualquiera toda en negro. No se conecta a ningun slot,
+    // asi que al tocarla no pasa nada y nunca se puede comprar
+    QPixmap silueta = crearSilueta(cargarSprite(":/helicoptero/idle_00.png", 1), QColor(0, 0, 0));
     QPushButton *botonSecreto = new QPushButton("???", this);
     botonSecreto->setFixedSize(216, 44);
-    botonSecreto->setIcon(iconoSecreto);
+    botonSecreto->setIcon(QIcon(silueta));
     botonSecreto->setIconSize(QSize(64, 32));
-    botonSecreto->setEnabled(false);
-    botonSecreto->setStyleSheet("QPushButton{background-color:#787882; border:3px solid #303038; color:#101014;"
-                                "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}");
-    cuadriculaSkins->addWidget(botonSecreto, cantidadSkins / 2, cantidadSkins % 2);
+    botonSecreto->setFocusPolicy(Qt::NoFocus);
+    botonSecreto->setStyleSheet(estiloSecreto);
+    cuadriculaSkins->addWidget(botonSecreto, fila, columna);
     return cuadriculaSkins;
 }
 
@@ -206,55 +220,69 @@ void PantallaTienda::mostrarGaraje(){
 // Cada skin dice si esta en uso, si ya es del jugador o cuanto cuesta
 void PantallaTienda::mostrarBotonesSkins(){
     for(int i = 0; i < cantidadSkins; i++){
-        QString texto;
-        QString estilo;
+        // La skin que se ve en grande (si no se esta viendo una mejora)
+        bool seleccionada = false;
+        if(mejoraMostrada == -1){
+            if(i == skinMostrada){
+                seleccionada = true;
+            }
+        }
+
         if(i == garaje.skinActual){
-            texto = "> " + nombresSkins[i];
-            estilo = estiloSkinElegida;
+            botonesSkin[i]->setText("> " + nombresSkins[i]);
+            botonesSkin[i]->setStyleSheet(estiloEnUso);
         } else if(garaje.tieneSkin[i]){
-            texto = nombresSkins[i];
-            estilo = estiloSkin;
+            botonesSkin[i]->setText(nombresSkins[i]);
+            if(seleccionada){
+                botonesSkin[i]->setStyleSheet(estiloCompradoSeleccionado);
+            } else {
+                botonesSkin[i]->setStyleSheet(estiloComprado);
+            }
         } else {
             // Las que faltan muestran su precio
-            texto = nombresSkins[i] + "  " + QString::number(preciosSkins[i]);
-            estilo = estiloSkinSinComprar;
+            botonesSkin[i]->setText(nombresSkins[i] + "  " + QString::number(preciosSkins[i]));
+            if(seleccionada){
+                botonesSkin[i]->setStyleSheet(estiloSinComprarSeleccionado);
+            } else {
+                botonesSkin[i]->setStyleSheet(estiloSinComprar);
+            }
         }
-        // El borde blanco solo va si se esta viendo una skin (y no una mejora)
-        if(mejoraMostrada < 0 && i == skinMostrada && i != garaje.skinActual){
-            estilo = estilo + estiloBordeBlanco;
-        }
-        botonesSkin[i]->setText(texto);
-        botonesSkin[i]->setStyleSheet(estilo);
     }
 }
 
 // Cada mejora muestra su tarjeta: normal si ya se compro, gris con candado si no
 void PantallaTienda::mostrarBotonesMejoras(){
     for(int i = 0; i < cantidadMejoras; i++){
-        QString texto = nombresMejoras[i] + "\nTecla " + teclasMejoras[i] + "\n";
-        QString estilo;
-        QString rutaTarjeta;
-        if(garaje.tieneMejora[i]){
-            texto += "COMPRADA";
-            estilo = estiloSkin;
-            rutaTarjeta = tarjetasMejoras[i] + "_00.png";
-        } else {
-            texto += QString::number(preciosMejoras[i]) + " monedas";
-            estilo = estiloSkinSinComprar;
-            rutaTarjeta = tarjetasMejoras[i] + "_02.png";
-        }
+        // La mejora que se ve en grande
+        bool seleccionada = false;
         if(i == mejoraMostrada){
-            estilo = estilo + estiloBordeBlanco;
+            seleccionada = true;
         }
-        botonesMejora[i]->setText(texto);
-        botonesMejora[i]->setStyleSheet(estilo);
-        botonesMejora[i]->setIcon(QIcon(cargarSprite(rutaTarjeta, 1)));
+
+        QString texto = nombresMejoras[i] + "\nTecla " + teclasMejoras[i] + "\n";
+        if(garaje.tieneMejora[i]){
+            botonesMejora[i]->setText(texto + "COMPRADA");
+            botonesMejora[i]->setIcon(QIcon(cargarSprite(tarjetasMejoras[i] + "_00.png", 1)));
+            if(seleccionada){
+                botonesMejora[i]->setStyleSheet(estiloCompradoSeleccionado);
+            } else {
+                botonesMejora[i]->setStyleSheet(estiloComprado);
+            }
+        } else {
+            botonesMejora[i]->setText(texto + QString::number(preciosMejoras[i]) + " monedas");
+            botonesMejora[i]->setIcon(QIcon(cargarSprite(tarjetasMejoras[i] + "_02.png", 1)));
+            if(seleccionada){
+                botonesMejora[i]->setStyleSheet(estiloSinComprarSeleccionado);
+            } else {
+                botonesMejora[i]->setStyleSheet(estiloSinComprar);
+            }
+        }
     }
 }
 
 // Lo que se ve se dibuja en grande (la skin 4 veces y la tarjeta 2), con su nombre y su precio abajo
 void PantallaTienda::mostrarVistaPrevia(){
-    if(mejoraMostrada >= 0){
+    if(mejoraMostrada != -1){
         vistaPrevia->setPixmap(cargarSprite(tarjetasMejoras[mejoraMostrada] + "_01.png", 2));
         QString texto = nombresMejoras[mejoraMostrada] + " (tecla " + teclasMejoras[mejoraMostrada] + ")\n";
         if(garaje.tieneMejora[mejoraMostrada]){
@@ -280,7 +308,7 @@ void PantallaTienda::mostrarVistaPrevia(){
 
 // El boton dice EN USO, USAR o COMPRAR segun la skin que se ve; con una mejora, YA ES TUYA o COMPRAR
 void PantallaTienda::mostrarBotonAccion(){
-    if(mejoraMostrada >= 0){
+    if(mejoraMostrada != -1){
         if(garaje.tieneMejora[mejoraMostrada]){
             botonAccion->setText("YA ES TUYA");
             botonAccion->setEnabled(false);
@@ -382,7 +410,7 @@ void PantallaTienda::mostrarSkin(int skin){
 
 // Si la skin ya es del jugador se la pone; si no, la compra si le alcanzan las monedas
 void PantallaTienda::comprarOUsar(){
-    if(mejoraMostrada >= 0){
+    if(mejoraMostrada != -1){
         comprarMejora();
         return;
     }
@@ -442,4 +470,9 @@ void PantallaTienda::paintEvent(QPaintEvent *){
     QPainter pintor(this);
     pintor.fillRect(rect(), colorCielo);
     pintor.drawPixmap(0, height() - imagenFondo.height(), imagenFondo);
+}
+
+// Las monedas, skins y mejoras son de cada cuenta (skins.txt en su carpeta)
+void PantallaTienda::setUsuario(const QString &usuario){
+    archivos.setUsuario(usuario);
 }

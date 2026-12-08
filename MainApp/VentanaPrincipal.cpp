@@ -5,6 +5,7 @@ using namespace std;
 VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     : QStackedWidget(widgetPadre){
     // Todos tienen como padre a la ventana, Qt los borra al cerrarla
+    pantallaLogin = new PantallaLogin(this);
     menuPrincipal = new MenuPrincipal(this);
     pantallaInstrucciones = new PantallaInstrucciones(this);
     pantallaNiveles = new PantallaNiveles(this);
@@ -13,21 +14,21 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     juego = new Juego(this);
     vistaJuego = new VistaJuego(juego, this);
 
+    addWidget(pantallaLogin);
     addWidget(menuPrincipal);
     addWidget(pantallaInstrucciones);
     addWidget(pantallaNiveles);
     addWidget(pantallaRecords);
     addWidget(pantallaTienda);
     addWidget(vistaJuego);
-    setCurrentWidget(menuPrincipal);
+    // Lo primero es entrar con una cuenta
+    setCurrentWidget(pantallaLogin);
 
     setFixedSize(1024, 600);
     setWindowTitle("Helicopter Rescue");
 
-    // El menu aparece con el ultimo nombre que se uso (jugador.txt)
-    menuPrincipal->setNombreJugador(archivos.leerUltimoJugador());
-    revisarPartidaGuardada();
-
+    connect(pantallaLogin, &PantallaLogin::sesionIniciada, this, &VentanaPrincipal::iniciarSesion);
+    connect(pantallaLogin, &PantallaLogin::salir, this, &VentanaPrincipal::close);
     connect(menuPrincipal, &MenuPrincipal::jugar, this, &VentanaPrincipal::iniciarJuego);
     connect(menuPrincipal, &MenuPrincipal::arcade, this, &VentanaPrincipal::iniciarArcade);
     connect(menuPrincipal, &MenuPrincipal::continuar, this, &VentanaPrincipal::continuarPartida);
@@ -36,6 +37,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     connect(menuPrincipal, &MenuPrincipal::tienda, this, &VentanaPrincipal::mostrarTienda);
     connect(menuPrincipal, &MenuPrincipal::instrucciones, this, &VentanaPrincipal::mostrarInstrucciones);
     connect(menuPrincipal, &MenuPrincipal::salir, this, &VentanaPrincipal::close);
+    connect(menuPrincipal, &MenuPrincipal::cerrarSesion, this, &VentanaPrincipal::cerrarSesion);
     connect(pantallaInstrucciones, &PantallaInstrucciones::volver, this, &VentanaPrincipal::mostrarMenu);
     connect(pantallaNiveles, &PantallaNiveles::volver, this, &VentanaPrincipal::mostrarMenu);
     connect(pantallaNiveles, &PantallaNiveles::nivelElegido, this, &VentanaPrincipal::jugarNivel);
@@ -44,13 +46,30 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     connect(juego, &Juego::salirAlMenu, this, &VentanaPrincipal::mostrarMenu);
 }
 
+// Al entrar, cada parte que guarda datos de la cuenta pasa a usar la carpeta de ese usuario:
+// la partida guardada, los niveles desbloqueados, las monedas, las skins y las mejoras
+void VentanaPrincipal::iniciarSesion(const QString &usuario){
+    archivos.setUsuario(usuario);
+    pantallaNiveles->setUsuario(usuario);
+    pantallaTienda->setUsuario(usuario);
+    juego->setJugador(usuario);
+    menuPrincipal->setNombreJugador(usuario);
+    mostrarMenu();
+}
+
+// Vuelve a la pantalla de entrar para que juegue otra cuenta
+void VentanaPrincipal::cerrarSesion(){
+    pantallaLogin->actualizar();
+    setCurrentWidget(pantallaLogin);
+}
+
 void VentanaPrincipal::mostrarMenu(){
     juego->detener();
     revisarPartidaGuardada();
     setCurrentWidget(menuPrincipal);
 }
 
-// CONTINUE se habilita solo si partida.txt tiene una partida valida
+// CONTINUE se habilita solo si la cuenta tiene una partida valida en su partida.txt
 void VentanaPrincipal::revisarPartidaGuardada(){
     QString nombre;
     int nivel = 1;
@@ -78,14 +97,6 @@ void VentanaPrincipal::mostrarInstrucciones(){
     setCurrentWidget(pantallaInstrucciones);
 }
 
-// Toma el nombre del menu, lo limpia, lo guarda y se lo pasa al juego
-void VentanaPrincipal::prepararJugador(){
-    QString nombre = GestorArchivos::limpiarNombre(menuPrincipal->getNombreJugador());
-    menuPrincipal->setNombreJugador(nombre);
-    archivos.guardarUltimoJugador(nombre);
-    juego->setJugador(nombre);
-}
-
 // PLAY: partida nueva desde el nivel 1
 void VentanaPrincipal::iniciarJuego(){
     empezarPartida(1, 0);
@@ -93,13 +104,12 @@ void VentanaPrincipal::iniciarJuego(){
 
 // ARCADE: modo infinito, siempre desde la etapa 1
 void VentanaPrincipal::iniciarArcade(){
-    prepararJugador();
     setCurrentWidget(vistaJuego);
     vistaJuego->setFocus();
     juego->iniciarArcade();
 }
 
-// CONTINUE: sigue la partida guardada, con el nivel, el puntaje y el piloto que tenia
+// CONTINUE: sigue la partida guardada de la cuenta, con el nivel y el puntaje que tenia
 void VentanaPrincipal::continuarPartida(){
     QString nombre;
     int nivel = 1;
@@ -108,7 +118,6 @@ void VentanaPrincipal::continuarPartida(){
         revisarPartidaGuardada();
         return;
     }
-    menuPrincipal->setNombreJugador(nombre);
     empezarPartida(nivel, puntaje);
 }
 
@@ -118,7 +127,6 @@ void VentanaPrincipal::jugarNivel(int numeroNivel){
 }
 
 void VentanaPrincipal::empezarPartida(int numeroNivel, int puntajeInicial){
-    prepararJugador();
     setCurrentWidget(vistaJuego);
     vistaJuego->setFocus();
     juego->iniciar(numeroNivel, puntajeInicial);

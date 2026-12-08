@@ -248,8 +248,11 @@ int Hud::fuerzaViento(double vientoX, double vientoY){
     if(fuerzaY < 0){
         fuerzaY = -fuerzaY;
     }
-    if(fuerzaX <= 10 && fuerzaY <= 80){
-        return 0;
+    // Calma: muy poco viento de lado y muy poco hacia arriba o abajo
+    if(fuerzaX <= 10){
+        if(fuerzaY <= 80){
+            return 0;
+        }
     }
 
     // Se usa la parte que empuja mas

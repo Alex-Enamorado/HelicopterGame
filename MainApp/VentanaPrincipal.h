@@ -1,6 +1,7 @@
 #ifndef VENTANAPRINCIPAL_H
 #define VENTANAPRINCIPAL_H
 #include <QStackedWidget>
+#include "PantallaLogin.h"
 #include "MenuPrincipal.h"
 #include "PantallaInstrucciones.h"
 #include "PantallaNiveles.h"
@@ -10,7 +11,7 @@
 #include "VistaJuego.h"
 #include "GestorArchivos.h"
 
-// Ventana de 1024x600 que cambia entre el menu, las instrucciones, los niveles, los records, el shop y el juego
+// Ventana de 1024x600 que cambia entre la pantalla de entrar, el menu, las instrucciones, los niveles, los records, el shop y el juego
 // (por niveles o en modo arcade)
 class VentanaPrincipal : public QStackedWidget{
     Q_OBJECT
@@ -19,6 +20,8 @@ class VentanaPrincipal : public QStackedWidget{
         VentanaPrincipal(QWidget *widgetPadre = nullptr);
 
     private slots:
+        void iniciarSesion(const QString &usuario);
+        void cerrarSesion();
         void mostrarMenu();
         void mostrarInstrucciones();
         void iniciarJuego();
@@ -30,10 +33,10 @@ class VentanaPrincipal : public QStackedWidget{
         void jugarNivel(int numeroNivel);
 
     private:
-        void prepararJugador();
         void empezarPartida(int numeroNivel, int puntajeInicial);
         void revisarPartidaGuardada();
 
+        PantallaLogin *pantallaLogin;
         MenuPrincipal *menuPrincipal;
         PantallaInstrucciones *pantallaInstrucciones;
         PantallaNiveles *pantallaNiveles;

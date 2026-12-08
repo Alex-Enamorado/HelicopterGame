@@ -53,9 +53,9 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "OBJETIVO\n"
         "Aterriza despacio (menos de 400 px/s)\n"
         "sobre el helipad y espera a que suban\n"
-        "los civiles. Cada choque, bala, misil\n"
-        "o explosion quita una vida; el techo\n"
-        "tambien, si llegas a mas de 300 px/s.\n"
+        "los civiles. Cada choque, bala, misil,\n"
+        "granada o explosion quita una vida; el\n"
+        "techo tambien, si llegas a mas de 300 px/s.\n"
         "WIND: fuerza del viento (0 a 3 barras)\n"
         "y la aguja apunta hacia donde empuja.",
         this
@@ -76,9 +76,9 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  combustible limitado.\n"
         "NIVEL 3  Base Enemiga bajo Tormenta\n"
         "  15 civiles, rafagas, artilleria y\n"
-        "  tolerancia cero al aterrizar.\n"
-        "ARCADE  Sin fin: cada minuto cambia\n"
-        "  la zona y todo es mas dificil.",
+        "  tolerancia cero en suelo y techo.\n"
+        "ARCADE  Sin fin: ciudad, selva y luego\n"
+        "  nieve; cada 3 minutos mas dificil.",
         this
     );
 

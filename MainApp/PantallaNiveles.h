@@ -14,6 +14,7 @@ class PantallaNiveles : public QWidget{
     public:
         PantallaNiveles(QWidget *widgetPadre = nullptr);
 
+        void setUsuario(const QString &usuario);
         void actualizar();
 
     signals:

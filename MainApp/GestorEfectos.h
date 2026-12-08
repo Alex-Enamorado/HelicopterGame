@@ -6,7 +6,7 @@
 // Arreglo dinamico de punteros con los efectos que se estan viendo
 class GestorEfectos{
     public:
-        GestorEfectos(QGraphicsScene *escena);
+        GestorEfectos(QGraphicsScene *escenaDelJuego);
         ~GestorEfectos();
 
         void crear(TipoEfecto tipo, double centroX, double centroY);

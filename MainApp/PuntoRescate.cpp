@@ -37,7 +37,13 @@ bool PuntoRescate::estaSobreHelipad(QGraphicsPixmapItem *helicoptero) const{
     double centroHelicoptero = helicoptero->x() + helicoptero->pixmap().width() / 2.0;
     double bordeIzquierdo = helipad->x();
     double bordeDerecho = helipad->x() + helipad->pixmap().width();
-    return centroHelicoptero >= bordeIzquierdo && centroHelicoptero <= bordeDerecho;
+    if(centroHelicoptero < bordeIzquierdo){
+        return false;
+    }
+    if(centroHelicoptero > bordeDerecho){
+        return false;
+    }
+    return true;
 }
 
 double PuntoRescate::getAlturaHelipad() const{

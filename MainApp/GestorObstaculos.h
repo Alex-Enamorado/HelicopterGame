@@ -6,7 +6,7 @@
 // Crea, mueve y libera los obstaculos usando un arreglo dinamico de punteros
 class GestorObstaculos{
     public:
-        GestorObstaculos(QGraphicsScene *escena);
+        GestorObstaculos(QGraphicsScene *escenaDelJuego);
         ~GestorObstaculos();
 
         void crearObstaculo(int probabilidadDron, int probabilidadHeli, int tema);

@@ -6,7 +6,7 @@
 // Arreglo dinamico de punteros con los recolectables que hay en pantalla
 class GestorRecolectables{
     public:
-        GestorRecolectables(QGraphicsScene *escena);
+        GestorRecolectables(QGraphicsScene *escenaDelJuego);
         ~GestorRecolectables();
 
         void crear(TipoRecolectable tipo, double centroX, double centroY);

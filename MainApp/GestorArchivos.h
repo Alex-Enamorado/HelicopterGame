@@ -27,13 +27,19 @@ struct ResultadoArcade{
     int etapa = 1;         // etapa a la que llego
 };
 
-// Lee y escribe los archivos de texto del juego con fstream:
-// records.txt (top 10), tiempos.txt (mejor tiempo por nivel), partida.txt (partida guardada),
-// progreso.txt (niveles desbloqueados), jugador.txt (ultimo nombre usado), skins.txt (monedas, skins y mejoras)
-// y arcade.txt (mejor partida del modo arcade)
+// Lee y escribe los archivos de texto del juego con fstream.
+// Compartidos por todas las cuentas: cuentas.txt (usuarios y la huella de su clave), records.txt (top 10),
+// tiempos.txt (mejor tiempo por nivel), arcade.txt (mejor partida del arcade) y jugador.txt (ultima cuenta usada).
+// De cada cuenta, en su carpeta cuentas/<usuario>: partida.txt (partida guardada),
+// progreso.txt (niveles desbloqueados) y skins.txt (monedas, skins y mejoras)
 class GestorArchivos{
     public:
         GestorArchivos();
+
+        void setUsuario(const QString &usuario);
+        QString buscarCuenta(const QString &usuario) const;
+        bool crearCuenta(const QString &usuario, const QString &clave);
+        bool revisarClave(const QString &usuario, const QString &clave) const;
 
         int leerRecords(Record lista[], int maximo) const;
         int guardarRecord(const QString &nombre, int puntaje, int nivel);
@@ -64,8 +70,11 @@ class GestorArchivos{
     private:
         // En el .h se escribe std:: porque aqui no se pone using namespace std
         std::string rutaDe(const QString &nombreArchivo) const;
+        std::string rutaDeCuenta(const QString &nombreArchivo) const;
+        QString calcularHuella(const QString &usuario, const QString &clave) const;
 
-        QString carpeta;   // carpeta de datos del usuario (AppData en Windows)
+        QString carpeta;         // carpeta de datos del juego (AppData en Windows)
+        QString carpetaCuenta;   // carpeta de la cuenta que inicio sesion
 };
 
 #endif

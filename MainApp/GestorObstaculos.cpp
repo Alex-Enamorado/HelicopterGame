@@ -4,8 +4,8 @@
 
 using namespace std;
 
-GestorObstaculos::GestorObstaculos(QGraphicsScene *escena)
-    : escena(escena){
+GestorObstaculos::GestorObstaculos(QGraphicsScene *escenaDelJuego){
+    escena = escenaDelJuego;
     capacidad = 12;
     obstaculos = new Obstaculo*[capacidad];
     for(int i = 0; i < capacidad; i++){
@@ -60,7 +60,9 @@ void GestorObstaculos::actualizar(double segundosTranscurridos, double avance){
     for(int i = 0; i < capacidad; i++){
         if(obstaculos[i] != nullptr){
             obstaculos[i]->actualizar(segundosTranscurridos, avance);
-            if(obstaculos[i]->salioDePantalla() || obstaculos[i]->termino()){
+            if(obstaculos[i]->salioDePantalla()){
+                destruir(i);
+            } else if(obstaculos[i]->termino()){
                 destruir(i);
             }
         }
@@ -69,7 +71,10 @@ void GestorObstaculos::actualizar(double segundosTranscurridos, double avance){
 
 // delete tambien lo quita de la escena; la casilla queda en nullptr para no dejar un puntero colgante
 void GestorObstaculos::destruir(int indice){
-    if(indice < 0 || indice >= capacidad){
+    if(indice < 0){
+        return;
+    }
+    if(indice >= capacidad){
         return;
     }
     delete obstaculos[indice];
@@ -89,7 +94,10 @@ int GestorObstaculos::getCapacidad() const{
 }
 
 Obstaculo *GestorObstaculos::getObstaculo(int indice) const{
-    if(indice < 0 || indice >= capacidad){
+    if(indice < 0){
+        return nullptr;
+    }
+    if(indice >= capacidad){
         return nullptr;
     }
     return obstaculos[indice];

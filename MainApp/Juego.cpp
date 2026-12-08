@@ -55,7 +55,7 @@ void Juego::iniciar(int numeroNivel, int puntajeInicial){
 }
 
 // Modo arcade: no hay meta de civiles ni tiempo limite, se juega hasta perder las vidas.
-// Cada minuto sube la etapa: cambia la zona y todo se pone mas dificil
+// Cada minuto sube la etapa: ciudad, selva y despues siempre nieve, y todo se pone mas dificil
 void Juego::iniciarArcade(){
     modoArcade = true;
     puntaje = 0;
@@ -83,9 +83,11 @@ void Juego::empezar(){
     sonidos.iniciarMusica();
 }
 
-// El nombre que se escribio en el menu; se usa en los records y en la partida guardada
+// La cuenta que inicio sesion: su nombre sale en los records y sus monedas, skins, mejoras,
+// partida y progreso se guardan en su carpeta
 void Juego::setJugador(const QString &nombre){
-    nombreJugador = GestorArchivos::limpiarNombre(nombre);
+    nombreJugador = nombre;
+    archivos.setUsuario(nombre);
 }
 
 void Juego::detener(){
@@ -263,7 +265,7 @@ void Juego::actualizarTiempoLimite(double segundosTranscurridos){
 }
 
 // Arcade: el tiempo cuenta hacia arriba y cada segundosPorEtapa sube la etapa.
-// Cambia la zona (fondo, viento y reglas), se llena el tanque y se suma un bono
+// Carga la zona de la etapa (fondo, viento y reglas), se llena el tanque y se suma un bono
 void Juego::actualizarEtapa(double segundosTranscurridos){
     tiempoJugado += segundosTranscurridos;
     double finDeEtapa = etapa * segundosPorEtapa;
@@ -359,9 +361,24 @@ void Juego::revisarLimites(){
     if(helicoptero->y() < altoHud){
         // Si choca contra el techo muy rapido (mas de velocidadTechoSegura), el golpe lo dana.
         // La velocidad se revisa antes de tocarTecho(), que la deja en 0 (negativa = subiendo)
-        bool subiaMuyRapido = helicoptero->getVelocidadY() < -velocidadTechoSegura;
-        if(estado == JUGANDO && subiaMuyRapido && !helicoptero->esInvulnerable()){
-            recibirDanio("Choque con el techo");
+        bool golpeFuerte = false;
+        if(helicoptero->getVelocidadY() < -velocidadTechoSegura){
+            golpeFuerte = true;
+        }
+        if(estado != JUGANDO){
+            golpeFuerte = false;
+        }
+        if(helicoptero->esInvulnerable()){
+            golpeFuerte = false;
+        }
+        if(golpeFuerte){
+            // En el nivel 3 hay tolerancia cero: se pierden todas las vidas que quedaban
+            if(nivel.getToleranciaCero()){
+                vidas = 1;
+                recibirDanio("Choque con el techo (tolerancia cero)");
+            } else {
+                recibirDanio("Choque con el techo");
+            }
         }
         helicoptero->tocarTecho(altoHud);
     }
@@ -379,8 +396,17 @@ void Juego::revisarLimites(){
     double baseHelicoptero = helicoptero->y() + helicoptero->pixmap().height();
     if(baseHelicoptero > superficie){
         // Tolerancia de velocidad: si llega al suelo muy rapido, el golpe lo dana
-        bool llegoMuyRapido = helicoptero->getVelocidadY() > velocidadAterrizajeSegura;
-        if(estado == JUGANDO && llegoMuyRapido && !helicoptero->esInvulnerable()){
+        bool aterrizajeBrusco = false;
+        if(helicoptero->getVelocidadY() > velocidadAterrizajeSegura){
+            aterrizajeBrusco = true;
+        }
+        if(estado != JUGANDO){
+            aterrizajeBrusco = false;
+        }
+        if(helicoptero->esInvulnerable()){
+            aterrizajeBrusco = false;
+        }
+        if(aterrizajeBrusco){
             // En el nivel 3 hay tolerancia cero: se pierden todas las vidas que quedaban
             if(nivel.getToleranciaCero()){
                 vidas = 1;
@@ -453,17 +479,24 @@ void Juego::revisarColisiones(){
 
     for(int i = 0; i < gestorObstaculos.getCapacidad(); i++){
         Obstaculo *obstaculo = gestorObstaculos.getObstaculo(i);
-        // Las casillas vacias, lo ya derribado y el aviso de la artilleria no hacen dano
+        // Las casillas vacias, lo ya derribado y el humo de la artilleria no hacen dano
         if(obstaculo == nullptr){
             continue;
         }
-        if(obstaculo->estaDerribado() || !obstaculo->esPeligroso()){
+        if(obstaculo->estaDerribado()){
+            continue;
+        }
+        if(!obstaculo->esPeligroso()){
             continue;
         }
         if(helicoptero->collidesWithItem(obstaculo)){
             // El dron se destruye al chocar; la torre y la casa se quedan
             if(obstaculo->esDestructible()){
                 obstaculo->derribar(false);
+            }
+            // La granada de la artilleria explota donde toca al helicoptero
+            if(obstaculo->esGranada()){
+                obstaculo->explotar();
             }
             recibirImpacto(obstaculo->descripcionChoque());
             return;
@@ -492,7 +525,10 @@ void Juego::dispararEnemigos(double segundosTranscurridos){
         if(obstaculo == nullptr){
             continue;
         }
-        if(!obstaculo->puedeDisparar() || obstaculo->estaDerribado()){
+        if(!obstaculo->puedeDisparar()){
+            continue;
+        }
+        if(obstaculo->estaDerribado()){
             continue;
         }
         bool enPantalla = obstaculo->x() + obstaculo->pixmap().width() < anchoEscena;
@@ -580,9 +616,13 @@ void Juego::generarRecolectables(double avance){
     distanciaParaRecolectable = QRandomGenerator::global()->bounded(800, 1200);
 
     TipoRecolectable tipo = MUNICION;
-    bool necesitaCombustible = tocaCombustible || combustible < 50;
-    if(nivel.getUsaCombustible() && necesitaCombustible){
-        tipo = COMBUSTIBLE;
+    if(nivel.getUsaCombustible()){
+        if(tocaCombustible){
+            tipo = COMBUSTIBLE;
+        }
+        if(combustible < 50){
+            tipo = COMBUSTIBLE;
+        }
     }
     // Se alterna: si esta vez tocaba bidon, la siguiente no, y al reves
     tocaCombustible = !tocaCombustible;
@@ -592,7 +632,10 @@ void Juego::generarRecolectables(double avance){
 
 // El helicoptero recoge lo que toca mientras vuela
 void Juego::revisarRecolectables(){
-    if(estado != JUGANDO || helicoptero->estaDestruido()){
+    if(estado != JUGANDO){
+        return;
+    }
+    if(helicoptero->estaDestruido()){
         return;
     }
     // recoger() pone en tipo lo que se recogio; se repite por si toca varios a la vez
@@ -753,7 +796,6 @@ QString Juego::textoBitacora(){
 // Los golpes contra el techo y los aterrizajes bruscos no pasan por aqui: el escudo no los evita
 void Juego::recibirImpacto(const QString &causa){
     if(escudo->estaActivo()){
-        escudo->bloquearGolpe();
         return;
     }
     recibirDanio(causa);
@@ -784,18 +826,22 @@ void Juego::procesarDerribos(){
 void Juego::procesarObstaculosDerribados(){
     for(int i = 0; i < gestorObstaculos.getCapacidad(); i++){
         Obstaculo *obstaculo = gestorObstaculos.getObstaculo(i);
-        if(obstaculo != nullptr && obstaculo->estaDerribado()){
-            double centroX = obstaculo->x() + obstaculo->pixmap().width() / 2.0;
-            double centroY = obstaculo->y() + obstaculo->pixmap().height() / 2.0;
-            efectos.crear(EXPLOSION_GRANDE, centroX, centroY);
-            sonidos.reproducir(SONIDO_EXPLOSION);
-            if(obstaculo->fueDerribadoPorJugador()){
-                puntaje += obstaculo->getPuntos();
-                registrarEvento(obstaculo->descripcionDerribo());
-                soltarMonedas(centroX, centroY, obstaculo->getMonedas());
-            }
-            gestorObstaculos.destruir(i);
+        if(obstaculo == nullptr){
+            continue;
         }
+        if(!obstaculo->estaDerribado()){
+            continue;
+        }
+        double centroX = obstaculo->x() + obstaculo->pixmap().width() / 2.0;
+        double centroY = obstaculo->y() + obstaculo->pixmap().height() / 2.0;
+        efectos.crear(EXPLOSION_GRANDE, centroX, centroY);
+        sonidos.reproducir(SONIDO_EXPLOSION);
+        if(obstaculo->fueDerribadoPorJugador()){
+            puntaje += obstaculo->getPuntos();
+            registrarEvento(obstaculo->descripcionDerribo());
+            soltarMonedas(centroX, centroY, obstaculo->getMonedas());
+        }
+        gestorObstaculos.destruir(i);
     }
 }
 
@@ -905,7 +951,13 @@ void Juego::soltarCorrientes(double segundosTranscurridos){
         return;
     }
     // Las corrientes solo salen cuando el viento sopla de lado
-    bool hayVientoDeLado = vientoActualX > 10 || vientoActualX < -10;
+    bool hayVientoDeLado = false;
+    if(vientoActualX > 10){
+        hayVientoDeLado = true;
+    }
+    if(vientoActualX < -10){
+        hayVientoDeLado = true;
+    }
     if(!hayVientoDeLado){
         return;
     }

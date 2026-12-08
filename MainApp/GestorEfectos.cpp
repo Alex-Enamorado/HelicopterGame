@@ -2,8 +2,8 @@
 
 using namespace std;
 
-GestorEfectos::GestorEfectos(QGraphicsScene *escena)
-    : escena(escena){
+GestorEfectos::GestorEfectos(QGraphicsScene *escenaDelJuego){
+    escena = escenaDelJuego;
     capacidad = 40;   // alcanza para explosiones, humo, corrientes y la estela de las granadas
     efectos = new Efecto*[capacidad];
     for(int i = 0; i < capacidad; i++){
@@ -25,7 +25,9 @@ void GestorEfectos::crear(TipoEfecto tipo, double centroX, double centroY){
             // El polvo queda debajo del helicoptero y las corrientes detras de todo lo que vuela
             if(tipo == POLVO){
                 efectos[i]->setZValue(2.5);
-            } else if(tipo == CORRIENTE_DERECHA || tipo == CORRIENTE_IZQUIERDA){
+            } else if(tipo == CORRIENTE_DERECHA){
+                efectos[i]->setZValue(1.5);
+            } else if(tipo == CORRIENTE_IZQUIERDA){
                 efectos[i]->setZValue(1.5);
             } else {
                 efectos[i]->setZValue(4);

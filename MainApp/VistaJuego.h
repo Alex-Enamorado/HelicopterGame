@@ -7,7 +7,7 @@
 // Muestra la escena del juego y le pasa las teclas presionadas
 class VistaJuego : public QGraphicsView{
     public:
-        VistaJuego(Juego *juego, QWidget *widgetPadre = nullptr);
+        VistaJuego(Juego *juegoAMostrar, QWidget *widgetPadre = nullptr);
 
     protected:
         void keyPressEvent(QKeyEvent *eventoTeclado) override;

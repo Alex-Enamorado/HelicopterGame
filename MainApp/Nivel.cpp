@@ -5,7 +5,10 @@ using namespace std;
 
 // Cada nivel pide mas civiles, deja los obstaculos mas juntos y tiene mas drones
 void Nivel::cargar(int numeroNivel){
-    if(numeroNivel < 1 || numeroNivel > cantidadNiveles){
+    if(numeroNivel < 1){
+        numeroNivel = 1;
+    }
+    if(numeroNivel > cantidadNiveles){
         numeroNivel = 1;
     }
     numero = numeroNivel;
@@ -88,16 +91,28 @@ void Nivel::cargarNivel3(){
     // Misiles moviles mas seguidos
     misilesPorOleada = 3;
     intervaloOleada = 14;
-    // Artilleria pesada y tolerancia cero a los aterrizajes bruscos
+    // Artilleria pesada y tolerancia cero a los golpes fuertes contra el suelo y el techo
     tieneArtilleria = true;
     toleranciaCero = true;
 }
 
-// Modo arcade: las zonas se repiten (ciudad, selva, nieve, ciudad...) y en cada vuelta todo es mas dificil.
+// Modo arcade: ciudad, selva y nieve; al llegar a la nieve (zona del nivel 3) se queda ahi.
+// Cada 3 etapas es una vuelta mas y todo es mas dificil.
 // Cada zona usa las reglas de su nivel, pero sin meta de civiles ni tiempo limite
 void Nivel::cargarArcade(int etapa){
-    int zona = (etapa - 1) % cantidadNiveles + 1;   // 1, 2, 3, 1, 2, 3...
-    int vuelta = (etapa - 1) / cantidadNiveles;     // 0 en la primera vuelta, 1 en la segunda...
+    // Etapas 1 y 2: zonas 1 y 2. De la etapa 3 en adelante, siempre la zona 3
+    int zona = etapa;
+    if(zona > cantidadNiveles){
+        zona = cantidadNiveles;
+    }
+    // La vuelta cuenta cuantas veces ya pasaron 3 etapas: a la etapa se le restan 3
+    // hasta que queda entre 1 y 3 (etapas 1 a 3: vuelta 0, 4 a 6: vuelta 1...)
+    int etapasQueQuedan = etapa;
+    int vuelta = 0;
+    while(etapasQueQuedan > cantidadNiveles){
+        etapasQueQuedan = etapasQueQuedan - cantidadNiveles;
+        vuelta++;
+    }
     cargar(zona);
     nombre = "ARCADE  ETAPA " + QString::number(etapa) + "\n" + nombre;
     rutaBanner = "";   // no hay cartel LEVEL, solo el texto

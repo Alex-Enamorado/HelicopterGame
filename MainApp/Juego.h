@@ -30,7 +30,7 @@ class Juego : public QGraphicsScene{
         Juego(QObject *objetoPadre = nullptr);
         ~Juego();
 
-        void iniciar(int numeroNivel, int puntajeInicial = 0);
+        void iniciar(int numeroNivel, int puntajeInicial);
         void iniciarArcade();
         void detener();
         void procesarTecla(int codigoTecla, bool estaPresionada);

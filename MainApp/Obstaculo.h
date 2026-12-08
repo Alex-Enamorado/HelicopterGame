@@ -9,7 +9,7 @@ enum TipoObstaculo { TORRE, CASA, DRON, HELI_ENEMIGO, RAFAGA };
 // Obstaculo del escenario: estatico (torre, casa) o dinamico (dron, helicoptero enemigo).
 // TORRE es el obstaculo alto y CASA el bajo; su imagen depende del escenario.
 // RAFAGA es el disparo de la artilleria: una granada sube desde el suelo y al llegar a su altura
-// explota; solo la explosion hace dano
+// explota. Hace dano la granada (si choca con el helicoptero explota ahi) y la explosion
 class Obstaculo : public QGraphicsPixmapItem{
     public:
         Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema);
@@ -18,6 +18,7 @@ class Obstaculo : public QGraphicsPixmapItem{
         bool salioDePantalla() const;
         void apuntar(double centroX, double centroY);
         void colocarCentro(double centroX, double centroY);
+        void explotar();
         bool termino() const;
         bool esGranada() const;
         bool esPeligroso() const;
@@ -38,7 +39,7 @@ class Obstaculo : public QGraphicsPixmapItem{
 
         TipoObstaculo tipo;
         Animacion animacion;
-        QGraphicsPixmapItem *contorno = nullptr;   // borde rojo (hijo del obstaculo); la rafaga no tiene
+        QGraphicsPixmapItem *contorno = nullptr;   // borde rojo (hijo del obstaculo); la rafaga lo esconde al explotar
         double velocidadX = 0;
         double velocidadY = 0;
         double rapidezVertical = 0;       // los que vuelan rebotan entre dos alturas

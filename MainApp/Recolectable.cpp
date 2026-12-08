@@ -3,8 +3,8 @@
 
 using namespace std;
 
-Recolectable::Recolectable(TipoRecolectable tipoDeRecolectable, double centroX, double centroY)
-    : tipo(tipoDeRecolectable){
+Recolectable::Recolectable(TipoRecolectable tipoDeRecolectable, double centroX, double centroY){
+    tipo = tipoDeRecolectable;
     // El bidon y la caja se ven a 1.5x; la moneda es mas pequena (1x)
     if(tipo == COMBUSTIBLE){
         animacion.cargar(":/recolectables/fuel_glint", 4, 0.12, true, false, 1.5);

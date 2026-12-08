@@ -14,6 +14,7 @@ add_executable(HelicopterRescue WIN32
     recursos.qrc
     MainApp.cpp
     Helicoptero.h helicoptero.cpp
+    PantallaLogin.h PantallaLogin.cpp
     MenuPrincipal.h MenuPrincipal.cpp
     VentanaPrincipal.h VentanaPrincipal.cpp
     VistaJuego.h VistaJuego.cpp

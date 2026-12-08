@@ -2,8 +2,8 @@
 
 using namespace std;
 
-GestorRecolectables::GestorRecolectables(QGraphicsScene *escena)
-    : escena(escena){
+GestorRecolectables::GestorRecolectables(QGraphicsScene *escenaDelJuego){
+    escena = escenaDelJuego;
     capacidad = 16;
     recolectables = new Recolectable*[capacidad];
     for(int i = 0; i < capacidad; i++){
@@ -44,7 +44,10 @@ void GestorRecolectables::actualizar(double segundosTranscurridos, double avance
 // Si el helicoptero toca uno, devuelve su tipo en tipoRecogido y lo libera
 bool GestorRecolectables::recoger(QGraphicsItem *helicoptero, TipoRecolectable &tipoRecogido){
     for(int i = 0; i < capacidad; i++){
-        if(recolectables[i] != nullptr && helicoptero->collidesWithItem(recolectables[i])){
+        if(recolectables[i] == nullptr){
+            continue;
+        }
+        if(helicoptero->collidesWithItem(recolectables[i])){
             tipoRecogido = recolectables[i]->getTipo();
             destruir(i);
             return true;

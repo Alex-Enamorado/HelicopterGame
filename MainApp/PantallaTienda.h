@@ -19,6 +19,7 @@ class PantallaTienda : public QWidget{
     public:
         PantallaTienda(QWidget *widgetPadre = nullptr);
 
+        void setUsuario(const QString &usuario);
         void actualizar();
 
     signals:

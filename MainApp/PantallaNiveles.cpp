@@ -102,3 +102,8 @@ void PantallaNiveles::paintEvent(QPaintEvent *){
     pintor.fillRect(rect(), colorCielo);
     pintor.drawPixmap(0, height() - imagenFondo.height(), imagenFondo);
 }
+
+// Los niveles desbloqueados son de cada cuenta (progreso.txt en su carpeta)
+void PantallaNiveles::setUsuario(const QString &usuario){
+    archivos.setUsuario(usuario);
+}

@@ -2,8 +2,9 @@
 
 using namespace std;
 
-VistaJuego::VistaJuego(Juego *juego, QWidget *widgetPadre)
-    : QGraphicsView(juego, widgetPadre), juego(juego){
+VistaJuego::VistaJuego(Juego *juegoAMostrar, QWidget *widgetPadre)
+    : QGraphicsView(juegoAMostrar, widgetPadre){
+    juego = juegoAMostrar;
     setFocusPolicy(Qt::StrongFocus);
     setFixedSize(1024, 600);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);

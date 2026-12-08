@@ -18,25 +18,15 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     QLabel *logoDelJuego = new QLabel(this);
     logoDelJuego->setPixmap(cargarSprite(":/ui/logo_00.png", 1.5));
 
-    // Nombre del piloto: se guarda en los records y en la partida
+    // Nombre de la cuenta que inicio sesion: es el que sale en los records
     QLabel *etiquetaNombre = new QLabel("PILOTO:", this);
     etiquetaNombre->setFixedHeight(38);
     etiquetaNombre->setStyleSheet("color:#f0c030; background-color:#101838; border:3px solid #f0c030;"
                                   "font-family:Consolas; font-size:20px; font-weight:bold; padding:0px 8px;");
-    campoNombre = new QLineEdit(this);
-    campoNombre->setMaxLength(12);
-    campoNombre->setFixedSize(220, 38);
-    campoNombre->setPlaceholderText("Tu nombre");
-    campoNombre->setStyleSheet(
-        "QLineEdit{"
-        "background-color:#101838;"
-        "border:3px solid #f0c030;"
-        "color:#ffffff;"
-        "font-family:Consolas;"
-        "font-size:20px;"
-        "padding-left:6px;"
-        "}"
-    );
+    textoNombre = new QLabel(this);
+    textoNombre->setFixedSize(220, 38);
+    textoNombre->setStyleSheet("color:#ffffff; background-color:#101838; border:3px solid #f0c030;"
+                               "font-family:Consolas; font-size:20px; padding-left:6px;");
 
     QPushButton *botonJugar = crearBotonConImagen(":/ui/btn_play_00.png", this, 1.5);
     // El pack no trae boton ARCADE: se armo con sus letras (Herramientas/crear_boton_arcade.ps1)
@@ -48,6 +38,8 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     // SHOP abre la tienda de skins
     QPushButton *botonTienda = crearBotonConImagen(":/ui/btn_shop_00.png", this, 1.5);
     QPushButton *botonSalir = crearBotonConImagen(":/ui/btn_exit_00.png", this, 1.5);
+    // LOGOUT cierra la sesion y vuelve a la pantalla de entrar
+    QPushButton *botonCerrarSesion = crearBotonConImagen(":/ui/btn_logout_00.png", this, 1.5);
 
     connect(botonJugar, &QPushButton::clicked, this, &MenuPrincipal::jugar);
     connect(botonArcade, &QPushButton::clicked, this, &MenuPrincipal::arcade);
@@ -57,11 +49,12 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     connect(botonInstrucciones, &QPushButton::clicked, this, &MenuPrincipal::instrucciones);
     connect(botonTienda, &QPushButton::clicked, this, &MenuPrincipal::tienda);
     connect(botonSalir, &QPushButton::clicked, this, &MenuPrincipal::salir);
+    connect(botonCerrarSesion, &QPushButton::clicked, this, &MenuPrincipal::cerrarSesion);
 
     QHBoxLayout *filaNombre = new QHBoxLayout();
     filaNombre->addStretch(1);
     filaNombre->addWidget(etiquetaNombre);
-    filaNombre->addWidget(campoNombre);
+    filaNombre->addWidget(textoNombre);
     filaNombre->addStretch(1);
 
     // Los seis botones del mismo ancho van en una cuadricula de tres columnas
@@ -79,11 +72,12 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     filaBotones->addLayout(cuadricula);
     filaBotones->addStretch(1);
 
-    // INSTRUCTIONS es mas ancho que los demas, por eso va en su propia fila junto a EXIT
+    // INSTRUCTIONS es mas ancho que los demas, por eso va en su propia fila junto a LOGOUT y EXIT
     QHBoxLayout *filaFinal = new QHBoxLayout();
     filaFinal->setSpacing(10);
     filaFinal->addStretch(1);
     filaFinal->addWidget(botonInstrucciones);
+    filaFinal->addWidget(botonCerrarSesion);
     filaFinal->addWidget(botonSalir);
     filaFinal->addStretch(1);
 
@@ -100,12 +94,8 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     disposicionVertical->addStretch(1);
 }
 
-QString MenuPrincipal::getNombreJugador() const{
-    return campoNombre->text();
-}
-
 void MenuPrincipal::setNombreJugador(const QString &nombre){
-    campoNombre->setText(nombre);
+    textoNombre->setText(nombre);
 }
 
 // CONTINUE solo se puede usar si hay una partida guardada (Qt lo dibuja gris si no)

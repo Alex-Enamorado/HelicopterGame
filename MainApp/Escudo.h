@@ -11,7 +11,6 @@ class Escudo : public QGraphicsPixmapItem{
 
         void activar();
         void actualizar(double segundosTranscurridos);
-        void bloquearGolpe();
         void apagar();
         bool estaActivo() const;
         bool estaListo() const;
@@ -19,18 +18,10 @@ class Escudo : public QGraphicsPixmapItem{
         double getTiempoRecarga() const;
 
     private:
-        void elegirAnimacion();
-        void centrar();
-
-        QGraphicsPixmapItem *duenio;   // el helicoptero que protege
-        Animacion animacionActivar;
-        Animacion animacionNormal;
-        Animacion animacionGolpe;
-        Animacion animacionAcabandose;
-        Animacion *animacionActual;
+        Animacion animacionNormal;        // la burbuja brillando
+        Animacion animacionAcabandose;    // la burbuja parpadeando, cuando ya se va a apagar
         double tiempoActivo = 0;    // segundos que le quedan encendido (0 = apagado)
         double tiempoRecarga = 0;   // segundos para poder usarlo otra vez (0 = listo)
-        double tiempoGolpe = 0;     // segundos que se ve el golpe que detuvo
 };
 
 #endif
