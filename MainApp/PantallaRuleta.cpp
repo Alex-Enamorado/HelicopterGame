@@ -7,17 +7,16 @@
 
 using namespace std;
 
-namespace{
-    const char *estiloSkin =
-        "QPushButton{background-color:rgba(16, 24, 56, 230); border:3px solid #606878; color:#ffffff;"
-        "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}"
-        "QPushButton:hover{background-color:#1e3270;}"
-        "QPushButton:disabled{color:#7080a0;}";
-    // La skin que se esta usando lleva el borde dorado
-    const char *estiloSkinElegida =
-        "QPushButton{background-color:#1e3270; border:3px solid #f0c030; color:#f0c030;"
-        "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}";
-}
+// Estilo de los botones de skins
+const QString estiloSkin =
+    "QPushButton{background-color:rgba(16, 24, 56, 230); border:3px solid #606878; color:#ffffff;"
+    "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}"
+    "QPushButton:hover{background-color:#1e3270;}"
+    "QPushButton:disabled{color:#7080a0;}";
+// La skin que se esta usando lleva el borde dorado
+const QString estiloSkinElegida =
+    "QPushButton{background-color:#1e3270; border:3px solid #f0c030; color:#f0c030;"
+    "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}";
 
 PantallaRuleta::PantallaRuleta(QWidget *widgetPadre)
     : QWidget(widgetPadre){

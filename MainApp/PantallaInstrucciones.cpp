@@ -7,22 +7,20 @@
 
 using namespace std;
 
-namespace{
-    // Los dos cuadros de texto usan el mismo estilo
-    QLabel *crearCuadroDeTexto(const QString &texto, QWidget *widgetPadre){
-        QLabel *cuadro = new QLabel(texto, widgetPadre);
-        cuadro->setFixedWidth(440);
-        cuadro->setAlignment(Qt::AlignTop | Qt::AlignLeft);
-        cuadro->setStyleSheet(
-            "color:#ffffff;"
-            "font-family:Consolas;"
-            "font-size:16px;"
-            "background-color:rgba(16, 24, 56, 235);"
-            "border:4px solid #f0c030;"
-            "padding:12px;"
-        );
-        return cuadro;
-    }
+// Los dos cuadros de texto usan el mismo estilo
+QLabel *crearCuadroDeTexto(const QString &texto, QWidget *widgetPadre){
+    QLabel *cuadro = new QLabel(texto, widgetPadre);
+    cuadro->setFixedWidth(440);
+    cuadro->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+    cuadro->setStyleSheet(
+        "color:#ffffff;"
+        "font-family:Consolas;"
+        "font-size:16px;"
+        "background-color:rgba(16, 24, 56, 235);"
+        "border:4px solid #f0c030;"
+        "padding:12px;"
+    );
+    return cuadro;
 }
 
 PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)

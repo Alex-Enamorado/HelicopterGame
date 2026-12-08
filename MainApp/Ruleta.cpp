@@ -6,16 +6,14 @@
 
 using namespace std;
 
-namespace{
-    const double desaceleracion = 260;       // grados por segundo que pierde en cada segundo
-    const double segundosPorCuadro = 0.016;  // el temporizador avanza cada 16 ms
-    const double velocidadSecreta = 60;      // en el sector secreto la rueda no va mas lento que esto
-    const double radio = 180;
-    // Cada sector tiene un color parecido al de su skin; el ultimo (gris) es el de la skin secreta
-    const QColor coloresSectores[] = { QColor(200, 160, 96), QColor(220, 230, 240), QColor(42, 90, 168),
-                                       QColor(200, 60, 60), QColor(48, 52, 56), QColor(90, 58, 154),
-                                       QColor(120, 120, 130) };
-}
+const double desaceleracion = 260;       // grados por segundo que pierde en cada segundo
+const double segundosPorCuadro = 0.016;  // el temporizador avanza cada 16 ms
+const double velocidadSecreta = 60;      // en el sector secreto la rueda no va mas lento que esto
+const double radio = 180;
+// Cada sector tiene un color parecido al de su skin; el ultimo (gris) es el de la skin secreta
+const QColor coloresSectores[] = { QColor(200, 160, 96), QColor(220, 230, 240), QColor(42, 90, 168),
+                                   QColor(200, 60, 60), QColor(48, 52, 56), QColor(90, 58, 154),
+                                   QColor(120, 120, 130) };
 
 Ruleta::Ruleta(QWidget *widgetPadre)
     : QWidget(widgetPadre){

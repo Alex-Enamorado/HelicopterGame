@@ -9,16 +9,14 @@
 
 using namespace std;
 
-namespace{
-    // Mismo estilo de panel que la pantalla de instrucciones
-    const char *estiloPanel =
-        "color:#ffffff;"
-        "font-family:Consolas;"
-        "font-size:17px;"
-        "background-color:rgba(16, 24, 56, 240);"
-        "border:4px solid #f0c030;"
-        "padding:12px;";
-}
+// Mismo estilo de panel que la pantalla de instrucciones
+const QString estiloPanel =
+    "color:#ffffff;"
+    "font-family:Consolas;"
+    "font-size:17px;"
+    "background-color:rgba(16, 24, 56, 240);"
+    "border:4px solid #f0c030;"
+    "padding:12px;";
 
 PantallaRecords::PantallaRecords(QWidget *widgetPadre)
     : QWidget(widgetPadre){
