@@ -15,7 +15,7 @@ const double segundosPorEtapa = 60;
 const int bonoEtapa = 250;
 const int vidasMaximas = 3;
 const int maximoRecords = 10;   // renglones de la tabla de records
-const double velocidadAterrizajeSegura = 300;  // px/s; si toca el suelo mas rapido se dana
+const double velocidadAterrizajeSegura = 300;  // px/s; si toca el suelo o el techo mas rapido se dana
 
 // Municion: cada disparo gasta una bala y las cajas que flotan en el aire dan mas
 const int municionInicial = 30;

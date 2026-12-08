@@ -87,8 +87,14 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Las explosiones de la artillería del nivel 3 parecían salir de la nada: el aviso era el fogonazo del pack, chico y transparente, en el mismo punto. Ahora cada disparo es una granada (la bala del pack girada hacia arriba) que sale del suelo y sube en 0.7 s hasta el punto donde explota (`Obstaculo::apuntar` y `actualizarRafaga`); el aviso dura lo mismo que antes, así que la dificultad no cambia
 - [x] La explosión usa los tres frames del pack (fogonazo, explosión y humo); solo los dos primeros hacen daño
 - [x] Estela de humo detrás de cada granada (`Juego::soltarHumoGranadas`): aunque se mire tarde, la columna muestra que el disparo vino del suelo; `GestorEfectos` pasa de 24 a 40 casillas
-- [x] Techo: tocarlo no hace daño (probado: 40 s pegado al techo del nivel 1 sin golpes). Las explosiones en el techo del nivel 3 eran la artillería: apunta adonde iría el helicóptero si siguiera subiendo, y ese punto se bajaba justo al techo, donde el helicóptero queda frenado. Ahora un disparo que se pasa del techo explota igual de lejos pero hacia abajo (`Juego::recibirDisparoArtilleria`)
-- [x] Captura del nivel 3 nueva (granada con su estela y explosión; la anterior era de una versión vieja del HUD), pruebas 28 (techo en el nivel 1) y 13 de casos límite (techo en el nivel 3), informe, manuales, presentación y `MainApp/DOCUMENTACION.md` actualizados
+- [x] Artillería en el techo: apunta adonde iría el helicóptero si siguiera subiendo, y ese punto se bajaba justo al techo, donde el helicóptero queda frenado. Ahora un disparo que se pasa del techo explota igual de lejos pero hacia abajo (`Juego::recibirDisparoArtilleria`)
+- [x] Captura del nivel 3 nueva (granada con su estela y explosión; la anterior era de una versión vieja del HUD), informe, manuales, presentación y `MainApp/DOCUMENTACION.md` actualizados
+
+## Choque con el techo (8 de diciembre)
+
+- [x] Si el helicóptero choca contra el techo a más de 300 px/s (el mismo límite que el aterrizaje), pierde una vida y queda «Choque con el techo» en la bitácora (`Juego::revisarLimites`); vale en todos los niveles y no usa la tolerancia cero del nivel 3, que es para los aterrizajes
+- [x] Probado en el nivel 1: subiendo a toda velocidad pierde una vida al primer choque y, pegado al techo, ninguna más; subiendo a menos de 200 px/s no pierde vidas; con subidas rápidas repetidas pierde una vida en cada choque
+- [x] Pantalla de instrucciones con la regla nueva
 
 ## Simplificación del código (7 de diciembre)
 

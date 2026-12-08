@@ -53,10 +53,11 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "Aterriza despacio (menos de 300 px/s)\n"
         "sobre el helipad y espera a que suban\n"
         "los civiles. Cada choque, bala, misil\n"
-        "o explosion quita una vida. El panel\n"
-        "WIND muestra la fuerza del viento\n"
-        "(0 a 3 barras) y la aguja de la rosa\n"
-        "apunta hacia donde empuja.",
+        "o explosion quita una vida; el techo\n"
+        "tambien, si llegas a mas de 300 px/s.\n"
+        "El panel WIND muestra la fuerza del\n"
+        "viento (0 a 3 barras) y la aguja de la\n"
+        "rosa apunta hacia donde empuja.",
         this
     );
 

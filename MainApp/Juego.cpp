@@ -337,6 +337,12 @@ void Juego::recibirDisparoArtilleria(double objetivoX, double objetivoY){
 // El techo es la franja del HUD. El suelo es la calle, o el helipad si esta encima de uno
 void Juego::revisarLimites(){
     if(helicoptero->y() < altoHud){
+        // Si choca contra el techo muy rapido, el golpe lo dana, igual que un aterrizaje brusco.
+        // La velocidad se revisa antes de tocarTecho(), que la deja en 0 (negativa = subiendo)
+        bool subiaMuyRapido = helicoptero->getVelocidadY() < -velocidadAterrizajeSegura;
+        if(estado == JUGANDO && subiaMuyRapido && !helicoptero->esInvulnerable()){
+            recibirDanio("Choque con el techo");
+        }
         helicoptero->tocarTecho(altoHud);
     }
 
