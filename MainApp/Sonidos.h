@@ -23,7 +23,7 @@ class Sonidos{
         bool alternarEfectos();
 
     private:
-        QSoundEffect efectos[cantidadSonidos];   // en el mismo orden que TipoSonido
+        QSoundEffect efectos[cantidadSonidos];   // una casilla por cada TipoSonido
         // La salida va antes que el reproductor para que el reproductor se destruya primero
         QAudioOutput salidaMusica;
         QMediaPlayer musica;

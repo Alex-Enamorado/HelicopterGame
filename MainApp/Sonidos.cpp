@@ -4,11 +4,18 @@
 using namespace std;
 
 Sonidos::Sonidos(){
-    // Mismo orden que el enum TipoSonido
-    const char *nombres[cantidadSonidos] = { "disparo", "explosion", "golpe", "rescate",
-                                             "repostaje", "alarma", "victoria", "derrota", "recarga", "moneda" };
+    // Cada efecto se carga una vez desde recursos.qrc
+    efectos[SONIDO_DISPARO].setSource(QUrl("qrc:/sonidos/disparo.wav"));
+    efectos[SONIDO_EXPLOSION].setSource(QUrl("qrc:/sonidos/explosion.wav"));
+    efectos[SONIDO_GOLPE].setSource(QUrl("qrc:/sonidos/golpe.wav"));
+    efectos[SONIDO_RESCATE].setSource(QUrl("qrc:/sonidos/rescate.wav"));
+    efectos[SONIDO_REPOSTAJE].setSource(QUrl("qrc:/sonidos/repostaje.wav"));
+    efectos[SONIDO_ALARMA].setSource(QUrl("qrc:/sonidos/alarma.wav"));
+    efectos[SONIDO_VICTORIA].setSource(QUrl("qrc:/sonidos/victoria.wav"));
+    efectos[SONIDO_DERROTA].setSource(QUrl("qrc:/sonidos/derrota.wav"));
+    efectos[SONIDO_RECARGA].setSource(QUrl("qrc:/sonidos/recarga.wav"));
+    efectos[SONIDO_MONEDA].setSource(QUrl("qrc:/sonidos/moneda.wav"));
     for(int i = 0; i < cantidadSonidos; i++){
-        efectos[i].setSource(QUrl(QString("qrc:/sonidos/") + nombres[i] + ".wav"));
         efectos[i].setVolume(0.45);
     }
 
