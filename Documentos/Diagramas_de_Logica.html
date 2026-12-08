@@ -11,7 +11,7 @@
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 </head>
 <body>
-<!-- Abrir con #bucle, #aterrizaje, #recolectables, #ruleta o #hilo para ver cada diagrama por separado -->
+<!-- Abrir con #bucle, #aterrizaje, #recolectables, #tienda o #hilo para ver cada diagrama por separado -->
 <section id="bucle">
 <h1>Bucle principal: Juego::actualizarCuadro() (cada 16 ms)</h1>
 <pre class="mermaid">
@@ -83,29 +83,25 @@ flowchart TD
 </pre>
 </section>
 
-<section id="ruleta">
-<h1>Ruleta de skins</h1>
+<section id="tienda">
+<h1>Compra de skins en el SHOP</h1>
 <pre class="mermaid">
 flowchart TD
-  S0["Menu: boton SHOP"] --> A["Clic en GIRAR"]
-  A --> B{"monedas mayor o igual a 10?"}
-  B -->|no| C["Aviso: faltan monedas"]
-  B -->|si| D["monedas - 10 y guardar skins.txt"]
-  D --> E["velocidad al azar: 600 a 1099 grados/s"]
-  E --> F["Cada 16 ms: angulo += velocidad * dt"]
-  F --> S1{"Flecha en el sector secreto (negro) y velocidad menor a 60?"}
-  S1 -->|si| S2["velocidad = 60: sigue hasta salir del sector secreto"]
-  S1 -->|no| S3["velocidad -= 260 * dt"]
-  S2 --> G{"velocidad menor o igual a 0?"}
-  S3 --> G
-  G -->|no| F
-  G -->|si| H["sector = (360 - angulo) / (360 / 7), skin = sector + 1 (nunca el secreto)"]
-  H --> I{"Ya tenia esa skin?"}
-  I -->|si| J["Se devuelven 5 monedas"]
-  I -->|no| K["Gana la skin y queda puesta"]
-  J --> L["guardarGaraje: skins.txt"]
+  S0["Menu: boton SHOP"] --> A["actualizar(): leer skins.txt, se muestra la skin en uso"]
+  A --> B["Clic en una skin: mostrarSkin(i)"]
+  B --> C["Vista previa 4x, nombre y precio"]
+  C --> D{"Que skin es?"}
+  D -->|la que esta en uso| E["Boton EN USO (deshabilitado)"]
+  D -->|ya comprada| F["Boton USAR"]
+  D -->|sin comprar| G["Boton COMPRAR (precio)"]
+  F --> H["skinActual = i"]
+  G --> I{"monedas mayor o igual al precio?"}
+  I -->|no| J["Aviso: cuantas monedas faltan"]
+  I -->|si| K["monedas - precio, tieneSkin[i] = true, skinActual = i"]
+  H --> L["guardarGaraje: skins.txt"]
   K --> L
   L --> M["Al empezar un nivel: helicoptero.cargarSkin(carpeta de la skin)"]
+  N["Skin secreta ???: boton deshabilitado y en negro, no se puede comprar"]
 </pre>
 </section>
 

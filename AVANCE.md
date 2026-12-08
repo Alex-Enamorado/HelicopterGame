@@ -64,6 +64,13 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Textos, diagramas, capturas y documentos actualizados con estos cambios
 - [ ] Publicar en GitHub Releases un .zip nuevo con estos cambios (el v1.0 es de la versión anterior)
 
+## Rosa de los vientos y SHOP (7 de diciembre)
+
+- [x] Panel WIND con la rosa de los vientos del pack (aguja en 8 direcciones, sin aguja en calma) y el anemómetro, que gira más rápido con más fuerza; se quitaron las flechas del `.qrc`
+- [x] La ruleta se cambió por un SHOP (`PantallaTienda`): cada skin tiene su precio (15 a 40 monedas en `preciosSkins`), se ve en grande al tocarla y un botón dice COMPRAR, USAR o EN USO; se borraron `Ruleta` y `PantallaRuleta`
+- [x] La skin secreta sigue en negro como «???» y no se puede comprar
+- [x] Diagramas (clases y compra en el SHOP), capturas (instrucciones, nivel 2, GAME OVER, SHOP, skin con monedas, sin balas y SHOP sin monedas) y documentos actualizados
+
 ## Simplificación del código (7 de diciembre)
 
 Se revisó todo el código para que se pueda explicar línea por línea, sin cambiar cómo funciona el juego. Después de cada cambio se compiló (también con `-Wall -Wextra`, sin advertencias) y se probó en pantalla con un programa que maneja el juego por código.

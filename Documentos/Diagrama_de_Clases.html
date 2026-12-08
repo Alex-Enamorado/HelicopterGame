@@ -26,7 +26,7 @@ classDiagram
         -MenuPrincipal menuPrincipal
         -PantallaNiveles pantallaNiveles
         -PantallaRecords pantallaRecords
-        -PantallaRuleta pantallaRuleta
+        -PantallaTienda pantallaTienda
         -Juego juego
         -GestorArchivos archivos
         -iniciarJuego()
@@ -40,7 +40,7 @@ classDiagram
         +continuar() signal
         +niveles() signal
         +records() signal
-        +ruleta() signal (boton SHOP)
+        +tienda() signal (boton SHOP)
         +setPuedeContinuar(bool)
     }
     class PantallaInstrucciones {
@@ -56,25 +56,15 @@ classDiagram
         +actualizar()
         -buscar()
     }
-    class PantallaRuleta {
-        -Ruleta ruleta
-        -QButtonGroup grupoSkins
+    class PantallaTienda {
+        -QPushButton botonesSkin[7]
+        -QLabel vistaPrevia
         -Garaje garaje
+        -int skinMostrada
         +actualizar()
-        -girar() slot
-        -recibirPremio(int) slot
-        -elegirSkin(int) slot
-    }
-    class Ruleta {
-        -QTimer temporizador
-        -double angulo
-        -double velocidad
-        -int sectorSecreto
-        +girar()
-        -avanzarGiro() slot
-        -sectorEnFlecha() int
-        +premioObtenido(int) signal
-        #paintEvent(QPaintEvent)
+        -mostrarSkin0() ... mostrarSkin6() slot
+        -comprarOUsar() slot
+        -mostrarBotonAccion()
     }
     class VistaJuego {
         #keyPressEvent(QKeyEvent)
@@ -221,7 +211,8 @@ classDiagram
         +mostrarMonedas(int)
         +mostrarViento(double, double, double)
         +fuerzaViento(double, double)$ int
-        -Animacion animacionFlecha
+        -Animacion animacionRosa
+        -Animacion animacionAnemometro
         +formatearTiempo(double)$ QString
     }
     class Nivel {
@@ -247,8 +238,7 @@ classDiagram
     QWidget <|-- PantallaInstrucciones
     QWidget <|-- PantallaNiveles
     QWidget <|-- PantallaRecords
-    QWidget <|-- PantallaRuleta
-    QWidget <|-- Ruleta
+    QWidget <|-- PantallaTienda
     QGraphicsView <|-- VistaJuego
     QGraphicsScene <|-- Juego
     QObject <|-- CalculadorAmbiente
@@ -264,9 +254,8 @@ classDiagram
     VentanaPrincipal *-- PantallaInstrucciones
     VentanaPrincipal *-- PantallaNiveles
     VentanaPrincipal *-- PantallaRecords
-    VentanaPrincipal *-- PantallaRuleta
-    PantallaRuleta *-- Ruleta
-    PantallaRuleta ..> Garaje
+    VentanaPrincipal *-- PantallaTienda
+    PantallaTienda ..> Garaje
     VentanaPrincipal *-- Juego
     VentanaPrincipal *-- VistaJuego
     VistaJuego --> Juego : teclas

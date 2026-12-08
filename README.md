@@ -6,8 +6,8 @@ Integrantes: **Alex Enamorado** y **Oscar Canahuati**.
 Juego 2D en C++ con Qt (QGraphicsScene / QGraphicsView). El jugador controla el empuje
 de un helicóptero de rescate, esquiva obstáculos, misiles y artillería, derriba enemigos,
 recoge en el aire bidones de combustible, cajas de balas y monedas, y aterriza en los helipads
-para que suban los civiles antes de que se acabe el tiempo. Con las monedas se gira una ruleta
-(botón SHOP) que regala skins para el helicóptero.
+para que suban los civiles antes de que se acabe el tiempo. Con las monedas se compran skins
+para el helicóptero en el SHOP.
 
 > Estado: **juego completo**. La lista de lo hecho está en [`AVANCE.md`](AVANCE.md).
 
@@ -83,8 +83,9 @@ medio de `MainApp/recursos.qrc` y quedan incrustados dentro del ejecutable.
   `new` y se liberan con `delete` al salir de la pantalla.
 - Efectos visuales (explosiones, humo, polvo, brillo y corrientes de viento) en otro arreglo de
   punteros (`Efecto**`).
-- **Viento**: panel WIND del pack con una flecha animada en 8 direcciones y barras de fuerza
-  (0 a 3); cuando hay viento horizontal cruzan corrientes de aire por la pantalla.
+- **Viento**: panel WIND del pack con barras de fuerza (0 a 3) y un anemómetro que gira más rápido
+  cuanto más sopla, y al lado la rosa de los vientos con la aguja en 8 direcciones; cuando hay
+  viento horizontal cruzan corrientes de aire por la pantalla.
 - Colisiones con la forma real de los sprites, 3 vidas e invulnerabilidad después de un golpe.
 - Tolerancia de velocidad al aterrizar (en el nivel 3, tolerancia cero).
 - Rescate: helipad con civiles en una **cola FIFO** (`NodoRescate`).
@@ -96,12 +97,10 @@ medio de `MainApp/recursos.qrc` y quedan incrustados dentro del ejecutable.
 - **Recolectables en el aire** en otro arreglo de punteros (`Recolectable**`): bidones de
   combustible (niveles 2 y 3, +35 %), cajas de balas (+15; se empieza con 30 y cada disparo gasta
   una) y monedas, que sueltan los drones (2) y helicópteros enemigos (3) al ser derribados.
-- **Ruleta de skins** (botón SHOP): cada giro cuesta 10 monedas y da una de las 6 skins del pack
-  (desierto, ártico, marina, rescate civil, nocturno y espacial). La rueda se dibuja con `QPainter`
-  y gira con desaceleración constante; si sale una skin repetida se devuelven 5 monedas. Tiene
-  además un sector con una skin secreta, toda en negro, que nunca sale: si la rueda va a frenar
-  ahí, sigue despacio hasta el sector siguiente (por eso ESPACIAL sale el doble). Las monedas y
-  las skins ganadas se guardan en `skins.txt`.
+- **SHOP de skins**: las 6 skins del pack (desierto, ártico, marina, rescate civil, nocturno y
+  espacial) se compran con monedas, de 15 a 40 cada una. Al tocar una skin se ve en grande con su
+  precio y un botón COMPRAR, USAR o EN USO. Hay además una skin secreta «???», toda en negro, que
+  no se puede comprar. Las monedas y las skins compradas se guardan en `skins.txt`.
 - Puntaje, top 10 de récords (ordenamiento por inserción y búsqueda lineal hechos a mano),
   mejor tiempo por nivel y partida guardada en **archivos de texto con `fstream`**.
 - Pausa (P y automática al perder el foco), sonido y música (`QSoundEffect`, `QMediaPlayer`).
@@ -144,8 +143,7 @@ classDiagram
     QWidget <|-- PantallaInstrucciones
     QWidget <|-- PantallaNiveles
     QWidget <|-- PantallaRecords
-    QWidget <|-- PantallaRuleta
-    QWidget <|-- Ruleta
+    QWidget <|-- PantallaTienda
     QGraphicsView <|-- VistaJuego
     QGraphicsScene <|-- Juego
     QObject <|-- CalculadorAmbiente
@@ -161,8 +159,7 @@ classDiagram
     VentanaPrincipal *-- PantallaInstrucciones
     VentanaPrincipal *-- PantallaNiveles
     VentanaPrincipal *-- PantallaRecords
-    VentanaPrincipal *-- PantallaRuleta
-    PantallaRuleta *-- Ruleta
+    VentanaPrincipal *-- PantallaTienda
     VentanaPrincipal *-- Juego
     VentanaPrincipal *-- VistaJuego
     VistaJuego --> Juego : teclas

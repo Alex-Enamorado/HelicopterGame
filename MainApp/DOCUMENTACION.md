@@ -17,13 +17,12 @@ y los sonidos (`../Recursos/Sonidos`) se declaran en `recursos.qrc` y quedan den
 | Archivo | Qué hace |
 |---|---|
 | `MainApp.cpp` | `main()`: crea la aplicación y la `VentanaPrincipal` |
-| `VentanaPrincipal` | `QStackedWidget` de 1024×600 que cambia entre menú, instrucciones, niveles, récords, ruleta y juego |
-| `MenuPrincipal` | Nombre del piloto y botones PLAY, CONTINUE, LEVELS, RECORDS, INSTRUCTIONS, SHOP y EXIT (imágenes del pack); SHOP abre la ruleta |
+| `VentanaPrincipal` | `QStackedWidget` de 1024×600 que cambia entre menú, instrucciones, niveles, récords, SHOP y juego |
+| `MenuPrincipal` | Nombre del piloto y botones PLAY, CONTINUE, LEVELS, RECORDS, INSTRUCTIONS, SHOP y EXIT (imágenes del pack); SHOP abre la tienda de skins |
 | `PantallaInstrucciones` | Controles, objetivo y reglas de cada nivel |
 | `PantallaNiveles` | Selección de niveles; los no ganados aparecen bloqueados |
 | `PantallaRecords` | Top 10, mejores tiempos y buscador de pilotos |
-| `PantallaRuleta` | Gasta monedas para girar la ruleta, muestra las skins ganadas y deja elegir con cuál volar (un slot por botón de skin); la secreta aparece como «???» bloqueada |
-| `Ruleta` | `QWidget` que dibuja la rueda con `QPainter` (6 sectores de skins y 1 de la skin secreta en negro) y la hace girar con desaceleración constante; en el sector secreto no baja de 60 °/s, así nunca se detiene ahí |
+| `PantallaTienda` | SHOP: al tocar una skin la muestra en grande con su precio; un botón la compra con monedas, la pone (USAR) o dice EN USO; la secreta aparece como «???» en negro y no se puede comprar |
 | `VistaJuego` | `QGraphicsView` que muestra la escena y le pasa las teclas al `Juego` |
 | `Juego` | `QGraphicsScene` con el bucle principal (`QTimer`), estados, reglas y el hilo secundario |
 | `CalculadorAmbiente` | Trabajador del hilo secundario (`QThread`): viento, turbulencias y artillería |
@@ -39,11 +38,11 @@ y los sonidos (`../Recursos/Sonidos`) se declaran en `recursos.qrc` y quedan den
 | `Civil` / `ColaRescate` / `PuntoRescate` | Civil, cola FIFO (`NodoRescate`) y helipad |
 | `PilaEventos` | Pila LIFO de la bitácora (`NodoEvento`) |
 | `GestorArchivos` | Archivos de texto con `fstream`, ordenamiento por inserción, búsqueda lineal y `struct Garaje` (monedas y skins) |
-| `Hud` | Vidas, rescatados, puntaje, nivel, combustible, tiempo, panel WIND (flecha en 8 direcciones y fuerza 0 a 3), balas, monedas, avisos y mensajes |
+| `Hud` | Vidas, rescatados, puntaje, nivel, combustible, tiempo, panel WIND (fuerza 0 a 3 y anemómetro que gira según la fuerza) y rosa de los vientos (aguja en 8 direcciones), balas, monedas, avisos y mensajes |
 | `Nivel` | Datos y reglas de cada uno de los 3 niveles |
 | `Sonidos` | Efectos (`QSoundEffect`) y música (`QMediaPlayer`) |
 | `Sprites` | `cargarSprite()` (escala sin suavizar), `crearSilueta()` (recorre los píxeles con dos `for` y pinta de negro los visibles) y `crearBotonConImagen()` |
-| `Constantes.h` | Medidas de la escena, vidas, niveles, récords, tolerancia de aterrizaje, munición, skins y precio de la ruleta |
+| `Constantes.h` | Medidas de la escena, vidas, niveles, récords, tolerancia de aterrizaje, munición, skins y precio de cada skin |
 
 ## Bucle del juego
 
@@ -118,9 +117,9 @@ de usarlas. Los archivos se leen con `getline` y cada campo se separa con `QStri
 | Nivel 2: viento, combustible, bidones en el aire (suben el tanque y se anotan en la bitácora), misiles | Correcto |
 | Cajas de balas: +15 al recogerlas, -1 por disparo, aviso SIN BALAS en 0 | Correcto |
 | Monedas al derribar drones y helicópteros; se guardan en `skins.txt` | Correcto |
-| Ruleta: cobra 10 monedas, la flecha marca la skin ganada, devuelve 5 si es repetida | Correcto |
+| SHOP: no compra si faltan monedas, cobra el precio exacto, la skin comprada queda puesta y USAR cambia de skin | Correcto |
 | Skin secreta: en 26 000 giros simulados nunca sale | Correcto |
-| Panel WIND: flecha y fuerza cambian con las ráfagas del nivel 3; calma en el nivel 1 | Correcto |
+| Panel WIND: la aguja de la rosa, la fuerza y el anemómetro cambian con las ráfagas del nivel 3; calma en el nivel 1 | Correcto |
 | La skin elegida se ve en el helicóptero al empezar el nivel | Correcto |
 | Nivel 3: turbulencias, artillería, helicóptero enemigo, tolerancia cero | Correcto |
 | Récords con renglones dañados en el archivo | Se ignoran |
