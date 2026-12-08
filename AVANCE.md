@@ -58,6 +58,10 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Diagramas (clases, bucle, aterrizaje y los nuevos de recolectables y ruleta) y capturas nuevas (menú, instrucciones, nivel 2, ruleta, skin con monedas, sin balas y ruleta sin monedas)
 - [x] Informe final, manual técnico, manual de usuario, fuentes y presentación (16 diapositivas) actualizados; la investigación del informe sigue la estructura del PDF (qué es, cómo funciona, por qué, dónde y código) y quedan 5 objetivos específicos
 - [x] `CMakeLists.txt` con los nombres exactos de `MainApp.cpp` y `Helicoptero.h` (en Windows daba igual, en Mac o Linux no compilaba)
+- [x] Pack nuevo (`HELICOPTER_RESCUE_asset_pack(1).zip`): panel WIND (flecha en 8 direcciones y fuerza 0 a 3) en lugar del texto VIENTO, y corrientes de aire con el viento
+- [x] Botón SHOP del pack en lugar del botón RULETA armado a mano (se borró ese script)
+- [x] Skin secreta en la ruleta: una skin cualquiera toda en negro, que nunca sale
+- [x] Textos, diagramas, capturas y documentos actualizados con estos cambios
 - [ ] Publicar en GitHub Releases un .zip nuevo con estos cambios (el v1.0 es de la versión anterior)
 
 ## Documentos

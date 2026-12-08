@@ -18,12 +18,12 @@ y los sonidos (`../Recursos/Sonidos`) se declaran en `recursos.qrc` y quedan den
 |---|---|
 | `MainApp.cpp` | `main()`: crea la aplicación y la `VentanaPrincipal` |
 | `VentanaPrincipal` | `QStackedWidget` de 1024×600 que cambia entre menú, instrucciones, niveles, récords, ruleta y juego |
-| `MenuPrincipal` | Nombre del piloto y botones PLAY, CONTINUE, LEVELS, RECORDS, INSTRUCTIONS, RULETA y EXIT (imágenes del pack) |
+| `MenuPrincipal` | Nombre del piloto y botones PLAY, CONTINUE, LEVELS, RECORDS, INSTRUCTIONS, SHOP y EXIT (imágenes del pack); SHOP abre la ruleta |
 | `PantallaInstrucciones` | Controles, objetivo y reglas de cada nivel |
 | `PantallaNiveles` | Selección de niveles; los no ganados aparecen bloqueados |
 | `PantallaRecords` | Top 10, mejores tiempos y buscador de pilotos |
-| `PantallaRuleta` | Gasta monedas para girar la ruleta, muestra las skins ganadas y deja elegir con cuál volar (`QButtonGroup`) |
-| `Ruleta` | `QWidget` que dibuja la rueda con `QPainter` (un sector por skin) y la hace girar con desaceleración constante |
+| `PantallaRuleta` | Gasta monedas para girar la ruleta, muestra las skins ganadas y deja elegir con cuál volar (`QButtonGroup`); la secreta aparece como «???» bloqueada |
+| `Ruleta` | `QWidget` que dibuja la rueda con `QPainter` (6 sectores de skins y 1 de la skin secreta en negro) y la hace girar con desaceleración constante; en el sector secreto no baja de 60 °/s, así nunca se detiene ahí |
 | `VistaJuego` | `QGraphicsView` que muestra la escena y le pasa las teclas al `Juego` |
 | `Juego` | `QGraphicsScene` con el bucle principal (`QTimer`), estados, reglas y el hilo secundario |
 | `CalculadorAmbiente` | Trabajador del hilo secundario (`QThread`): viento, turbulencias y artillería |
@@ -32,17 +32,17 @@ y los sonidos (`../Recursos/Sonidos`) se declaran en `recursos.qrc` y quedan den
 | `Fondo` | Dos copias de la imagen del nivel que se desplazan juntas |
 | `Obstaculo` | Torre o casa (según el escenario), dron, helicóptero enemigo o ráfaga de artillería |
 | `GestorObstaculos` / `GestorEfectos` / `GestorRecolectables` | Arreglos dinámicos de punteros `Obstaculo**` (12), `Efecto**` (24) y `Recolectable**` (16) |
-| `Efecto` | Explosión, humo, polvo o brillo que se ve una vez |
+| `Efecto` | Explosión, humo, polvo, brillo o corriente de viento que se ve una vez |
 | `Recolectable` | Bidón de combustible, caja de balas o moneda que flota en el aire y se recoge al tocarlo |
 | `Proyectil` / `ListaProyectiles` | Bala del jugador o enemiga y lista enlazada simple (`NodoProyectil`) |
 | `Misil` / `ColaMisiles` | Misil enemigo y cola FIFO de las oleadas (`NodoMisil`) |
 | `Civil` / `ColaRescate` / `PuntoRescate` | Civil, cola FIFO (`NodoRescate`) y helipad |
 | `PilaEventos` | Pila LIFO de la bitácora (`NodoEvento`) |
 | `GestorArchivos` | Archivos de texto con `fstream`, ordenamiento por inserción, búsqueda lineal y `struct Garaje` (monedas y skins) |
-| `Hud` | Vidas, rescatados, puntaje, nivel, combustible, tiempo, viento, balas, monedas, avisos y mensajes |
+| `Hud` | Vidas, rescatados, puntaje, nivel, combustible, tiempo, panel WIND (flecha en 8 direcciones y fuerza 0 a 3), balas, monedas, avisos y mensajes |
 | `Nivel` | Datos y reglas de cada uno de los 3 niveles |
 | `Sonidos` | Efectos (`QSoundEffect`) y música (`QMediaPlayer`) |
-| `Sprites` | `cargarSprite()` (escala sin suavizar) y `crearBotonConImagen()` |
+| `Sprites` | `cargarSprite()` (escala sin suavizar), `crearSilueta()` (imagen toda en negro) y `crearBotonConImagen()` |
 | `Constantes.h` | Medidas de la escena, vidas, niveles, récords, tolerancia de aterrizaje, munición, skins y precio de la ruleta |
 
 ## Bucle del juego
@@ -55,7 +55,7 @@ y los sonidos (`../Recursos/Sonidos`) se declaran en `recursos.qrc` y quedan den
 4. Mueve el mundo (cámara en x = 380): fondo, obstáculos, recolectables, balas, misiles y puntos de rescate.
 5. Disparos enemigos, oleadas de misiles, impactos y `procesarDerribos()` (explosiones, puntos, bitácora y monedas).
 6. Genera obstáculos, helipads y recolectables (bidones y cajas de balas) según la distancia recorrida.
-7. Revisa colisiones, recolectables que toca el helicóptero, rescate, combustible y cronómetro; manda la posición del helicóptero al hilo
+7. Revisa colisiones, recolectables que toca el helicóptero, rescate, combustible, corrientes de viento y cronómetro; manda la posición del helicóptero al hilo
    (radar) y actualiza el HUD.
 
 ## Hilo secundario
@@ -111,6 +111,8 @@ Las monedas se suman al archivo al ganar, al perder, al volver al menú y al cer
 | Cajas de balas: +15 al recogerlas, -1 por disparo, aviso SIN BALAS en 0 | Correcto |
 | Monedas al derribar drones y helicópteros; se guardan en `skins.txt` | Correcto |
 | Ruleta: cobra 10 monedas, la flecha marca la skin ganada, devuelve 5 si es repetida | Correcto |
+| Skin secreta: en 26 000 giros simulados nunca sale | Correcto |
+| Panel WIND: flecha y fuerza cambian con las ráfagas del nivel 3; calma en el nivel 1 | Correcto |
 | La skin elegida se ve en el helicóptero al empezar el nivel | Correcto |
 | Nivel 3: turbulencias, artillería, helicóptero enemigo, tolerancia cero | Correcto |
 | Récords con renglones dañados en el archivo | Se ignoran |

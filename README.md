@@ -7,7 +7,7 @@ Juego 2D en C++ con Qt (QGraphicsScene / QGraphicsView). El jugador controla el 
 de un helicóptero de rescate, esquiva obstáculos, misiles y artillería, derriba enemigos,
 recoge en el aire bidones de combustible, cajas de balas y monedas, y aterriza en los helipads
 para que suban los civiles antes de que se acabe el tiempo. Con las monedas se gira una ruleta
-que regala skins para el helicóptero.
+(botón SHOP) que regala skins para el helicóptero.
 
 > Estado: **juego completo**. La lista de lo hecho está en [`AVANCE.md`](AVANCE.md).
 
@@ -75,13 +75,16 @@ medio de `MainApp/recursos.qrc` y quedan incrustados dentro del ejecutable.
 ## Qué hay implementado
 
 - Menú con nombre del piloto y los botones del pack: PLAY, CONTINUE (partida guardada), LEVELS,
-  RECORDS, INSTRUCTIONS, RULETA y EXIT, todo en una sola ventana (`QStackedWidget`).
+  RECORDS, INSTRUCTIONS, SHOP y EXIT, todo en una sola ventana (`QStackedWidget`).
 - Física del helicóptero: gravedad, empuje, inercia, fricción lateral, rotación suave y viento.
 - Fondo que se desplaza (una sola imagen, sin parallax) y obstáculos propios de cada escenario.
 - Obstáculos en un **arreglo dinámico de punteros** (`Obstaculo**`): torres y casas (estáticos),
   drones y helicópteros enemigos (dinámicos, disparan) y ráfagas de artillería. Se crean con
   `new` y se liberan con `delete` al salir de la pantalla.
-- Efectos visuales (explosiones, humo, polvo, brillo) en otro arreglo de punteros (`Efecto**`).
+- Efectos visuales (explosiones, humo, polvo, brillo y corrientes de viento) en otro arreglo de
+  punteros (`Efecto**`).
+- **Viento**: panel WIND del pack con una flecha animada en 8 direcciones y barras de fuerza
+  (0 a 3); cuando hay viento horizontal cruzan corrientes de aire por la pantalla.
 - Colisiones con la forma real de los sprites, 3 vidas e invulnerabilidad después de un golpe.
 - Tolerancia de velocidad al aterrizar (en el nivel 3, tolerancia cero).
 - Rescate: helipad con civiles en una **cola FIFO** (`NodoRescate`).
@@ -93,9 +96,11 @@ medio de `MainApp/recursos.qrc` y quedan incrustados dentro del ejecutable.
 - **Recolectables en el aire** en otro arreglo de punteros (`Recolectable**`): bidones de
   combustible (niveles 2 y 3, +35 %), cajas de balas (+15; se empieza con 30 y cada disparo gasta
   una) y monedas, que sueltan los drones (2) y helicópteros enemigos (3) al ser derribados.
-- **Ruleta de skins**: cada giro cuesta 10 monedas y da una de las 6 skins del pack (desierto,
-  ártico, marina, rescate civil, nocturno y espacial). La rueda se dibuja con `QPainter` y gira
-  con desaceleración constante; si sale una skin repetida se devuelven 5 monedas. Las monedas y
+- **Ruleta de skins** (botón SHOP): cada giro cuesta 10 monedas y da una de las 6 skins del pack
+  (desierto, ártico, marina, rescate civil, nocturno y espacial). La rueda se dibuja con `QPainter`
+  y gira con desaceleración constante; si sale una skin repetida se devuelven 5 monedas. Tiene
+  además un sector con una skin secreta, toda en negro, que nunca sale: si la rueda va a frenar
+  ahí, sigue despacio hasta el sector siguiente (por eso ESPACIAL sale el doble). Las monedas y
   las skins ganadas se guardan en `skins.txt`.
 - Puntaje, top 10 de récords (ordenamiento por inserción y búsqueda lineal hechos a mano),
   mejor tiempo por nivel y partida guardada en **archivos de texto con `fstream`**.
@@ -117,7 +122,7 @@ HelicopterGame/
 ├── MainApp/                    código fuente (.h y .cpp), CMakeLists.txt y recursos.qrc
 ├── Recursos/HelicopterRescue/  sprites y fondos de pixel art que usa el juego
 ├── Recursos/Sonidos/           efectos y música (.wav generados con Herramientas/generar_sonidos.js)
-├── Herramientas/               scripts: generar sonidos, armar el botón RULETA y empaquetar
+├── Herramientas/               scripts: generar sonidos y empaquetar la versión para Windows
 ├── Documentos/                 manuales, informe final, presentación, diagramas, fuentes y capturas
 ├── Informe_Avance_Helicopter_Rescue.docx   informe de la fase de avance (60 %)
 ├── AVANCE.md                   lo hecho, por fase
