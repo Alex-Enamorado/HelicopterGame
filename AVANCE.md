@@ -96,6 +96,11 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Probado en el nivel 1: subiendo a toda velocidad pierde una vida al primer choque y, pegado al techo, ninguna más; subiendo a menos de 200 px/s no pierde vidas; con subidas rápidas repetidas pierde una vida en cada choque
 - [x] Pantalla de instrucciones con la regla nueva
 
+## Aterrizaje menos sensible (8 de diciembre)
+
+- [x] El límite para tocar el suelo o el helipad sube de 300 a 400 px/s (`velocidadAterrizajeSegura`): con la gravedad de 900 px/s² bastaba caer 50 píxeles sin empujar para perder una vida; ahora hay que caer unos 90. El techo sigue en 300 px/s con su propia constante (`velocidadTechoSegura`)
+- [x] Probado soltando el helicóptero en caída libre en el nivel 1: con 400, las caídas de 50 y 80 px no quitan vida y las de 110 y 150 px sí; con el límite anterior la de 80 px ya quitaba vida
+
 ## Objetos resaltados (8 de diciembre)
 
 - [x] Todo lo que quita vida al chocar lleva un contorno rojo de pixel art: torres, casas, palmeras, hangares, pinos y búnkers, drones, helicópteros enemigos, misiles y balas enemigas (las del jugador no). Así los obstáculos se distinguen de los edificios y árboles del fondo, que no chocan

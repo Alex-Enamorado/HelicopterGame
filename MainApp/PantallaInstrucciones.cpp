@@ -50,7 +50,7 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  ESC                Volver al menu\n"
         "\n"
         "OBJETIVO\n"
-        "Aterriza despacio (menos de 300 px/s)\n"
+        "Aterriza despacio (menos de 400 px/s)\n"
         "sobre el helipad y espera a que suban\n"
         "los civiles. Cada choque, bala, misil\n"
         "o explosion quita una vida; el techo\n"
