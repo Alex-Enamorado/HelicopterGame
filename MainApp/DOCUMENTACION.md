@@ -22,7 +22,7 @@ y los sonidos (`../Recursos/Sonidos`) se declaran en `recursos.qrc` y quedan den
 | `PantallaInstrucciones` | Controles, objetivo y reglas de cada nivel |
 | `PantallaNiveles` | Selección de niveles; los no ganados aparecen bloqueados |
 | `PantallaRecords` | Top 10, mejores tiempos y buscador de pilotos |
-| `PantallaRuleta` | Gasta monedas para girar la ruleta, muestra las skins ganadas y deja elegir con cuál volar (`QButtonGroup`); la secreta aparece como «???» bloqueada |
+| `PantallaRuleta` | Gasta monedas para girar la ruleta, muestra las skins ganadas y deja elegir con cuál volar (un slot por botón de skin); la secreta aparece como «???» bloqueada |
 | `Ruleta` | `QWidget` que dibuja la rueda con `QPainter` (6 sectores de skins y 1 de la skin secreta en negro) y la hace girar con desaceleración constante; en el sector secreto no baja de 60 °/s, así nunca se detiene ahí |
 | `VistaJuego` | `QGraphicsView` que muestra la escena y le pasa las teclas al `Juego` |
 | `Juego` | `QGraphicsScene` con el bucle principal (`QTimer`), estados, reglas y el hilo secundario |
@@ -42,7 +42,7 @@ y los sonidos (`../Recursos/Sonidos`) se declaran en `recursos.qrc` y quedan den
 | `Hud` | Vidas, rescatados, puntaje, nivel, combustible, tiempo, panel WIND (flecha en 8 direcciones y fuerza 0 a 3), balas, monedas, avisos y mensajes |
 | `Nivel` | Datos y reglas de cada uno de los 3 niveles |
 | `Sonidos` | Efectos (`QSoundEffect`) y música (`QMediaPlayer`) |
-| `Sprites` | `cargarSprite()` (escala sin suavizar), `crearSilueta()` (imagen toda en negro) y `crearBotonConImagen()` |
+| `Sprites` | `cargarSprite()` (escala sin suavizar), `crearSilueta()` (recorre los píxeles con dos `for` y pinta de negro los visibles) y `crearBotonConImagen()` |
 | `Constantes.h` | Medidas de la escena, vidas, niveles, récords, tolerancia de aterrizaje, munición, skins y precio de la ruleta |
 
 ## Bucle del juego
@@ -92,6 +92,14 @@ En `%APPDATA%\HelicopterRescue`: `records.txt` (nombre;puntaje;nivel), `tiempos.
 `partida.txt` (nombre;nivel;puntaje), `progreso.txt` (nivel desbloqueado), `jugador.txt` (último nombre)
 y `skins.txt` (tres renglones: monedas, skin en uso y un 1 o 0 por cada skin ganada, por ejemplo `1001000`).
 Las monedas se suman al archivo al ganar, al perder, al volver al menú y al cerrar la ventana.
+
+## Código simple
+
+El código está escrito para poder explicarlo línea por línea: sin lambdas, ternarios, `auto`, templates ni punteros
+inteligentes; las funciones largas están divididas en partes con nombre (por ejemplo `actualizarCuadro()` llama a
+`calcularTiempoDelCuadro()`, `moverMundo()`, `revisarReglas()`, `actualizarTiempoLimite()` y `actualizarHud()`), las
+condiciones largas están separadas en varios `if` y las fórmulas se guardan en variables (`nuevaX`, `nuevaY`) antes
+de usarlas. Los archivos se leen con `getline` y cada campo se separa con `QString::section` y se convierte con `toInt`.
 
 ## Memoria
 

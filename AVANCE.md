@@ -64,6 +64,20 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 - [x] Textos, diagramas, capturas y documentos actualizados con estos cambios
 - [ ] Publicar en GitHub Releases un .zip nuevo con estos cambios (el v1.0 es de la versión anterior)
 
+## Simplificación del código (7 de diciembre)
+
+Se revisó todo el código para que se pueda explicar línea por línea, sin cambiar cómo funciona el juego. Después de cada cambio se compiló (también con `-Wall -Wextra`, sin advertencias) y se probó en pantalla con un programa que maneja el juego por código.
+
+- [x] Código sin usar: `getCantidad()` y contadores de colas, lista y pila; retornos que nadie usaba; `explicit`; includes que sobraban
+- [x] Sin `namespace` anónimos, sin constantes `static` dentro de las clases y sin `const char *const` (ahora `const QString`)
+- [x] Funciones largas divididas: `Helicoptero::actualizar`, `Juego::actualizarCuadro`, `procesarTecla`, `ganar`, `procesarDerribos`, constructor del `Hud`, `Nivel::cargar`, `Ruleta::paintEvent` y constructor de `PantallaRuleta`
+- [x] Condiciones largas separadas en varios `if`; fórmulas de movimiento en variables; `clamp`, `min`, `max` y `fabs` cambiados por `if`
+- [x] Archivos sin `stringstream`: `QString::section` y `toInt`; mismo resultado que antes con datos buenos y dañados
+- [x] `ListaProyectiles::eliminarNodo` ya no devuelve el siguiente; el ciclo lo guarda antes de borrar
+- [x] Ruleta: botones de skins con un slot cada uno (sin `QButtonGroup`); silueta negra con dos `for` sobre los píxeles (sin `CompositionMode`)
+- [x] Sonidos cargados uno por uno, tabla de récords con `rightJustified`/`leftJustified`, viento del HUD con `if`
+- [x] Documentos regenerados con el código nuevo
+
 ## Documentos
 
 - [x] `README.md` con instrucciones de compilación, descarga y controles
