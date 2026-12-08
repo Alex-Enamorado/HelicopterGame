@@ -86,6 +86,7 @@ Este archivo se actualiza en cada commit. `[x]` = hecho, `[ ]` = falta.
 
 - [x] Las explosiones de la artillería del nivel 3 parecían salir de la nada: el aviso era el fogonazo del pack, chico y transparente, en el mismo punto. Ahora cada disparo es una granada (la bala del pack girada hacia arriba) que sale del suelo y sube en 0.7 s hasta el punto donde explota (`Obstaculo::apuntar` y `actualizarRafaga`); el aviso dura lo mismo que antes, así que la dificultad no cambia
 - [x] La explosión usa los tres frames del pack (fogonazo, explosión y humo); solo los dos primeros hacen daño
+- [x] Captura del nivel 3 nueva (la anterior era de una versión vieja del HUD), informe, manuales, presentación y `MainApp/DOCUMENTACION.md` actualizados
 
 ## Simplificación del código (7 de diciembre)
 

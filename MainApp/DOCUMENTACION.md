@@ -29,7 +29,7 @@ y los sonidos (`../Recursos/Sonidos`) se declaran en `recursos.qrc` y quedan den
 | `Helicoptero` | Física (gravedad, empuje, inercia, fricción, viento), rotación, animaciones, golpes, combustible y skin (`cargarSkin`) |
 | `Animacion` | Arreglo fijo de frames (`QPixmap frames[8]`); puede reflejarlos |
 | `Fondo` | Dos copias de la imagen del nivel que se desplazan juntas |
-| `Obstaculo` | Torre o casa (según el escenario), dron, helicóptero enemigo o ráfaga de artillería |
+| `Obstaculo` | Torre o casa (según el escenario), dron, helicóptero enemigo o ráfaga de artillería (una granada que sube desde el suelo y explota al llegar) |
 | `GestorObstaculos` / `GestorEfectos` / `GestorRecolectables` | Arreglos dinámicos de punteros `Obstaculo**` (12), `Efecto**` (24) y `Recolectable**` (16) |
 | `Efecto` | Explosión, humo, polvo, brillo o corriente de viento que se ve una vez |
 | `Recolectable` | Bidón de combustible, caja de balas o moneda que flota en el aire y se recoge al tocarlo |
