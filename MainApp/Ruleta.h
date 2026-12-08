@@ -3,6 +3,7 @@
 #include <QWidget>
 #include <QTimer>
 #include <QPixmap>
+#include <QPainter>
 #include "Constantes.h"
 
 // Un sector por cada skin que se puede ganar (la 0 no se sortea) y uno mas para la skin secreta
@@ -31,6 +32,8 @@ class Ruleta : public QWidget{
 
     private:
         int sectorEnFlecha() const;
+        void dibujarSectores(QPainter &pintor, QPointF centro);
+        void dibujarFlecha(QPainter &pintor, QPointF centro);
 
         QPixmap imagenesSectores[cantidadSectores];
         QTimer temporizador;

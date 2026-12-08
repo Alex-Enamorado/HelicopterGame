@@ -1,7 +1,6 @@
 #include "Ruleta.h"
 #include "Sprites.h"
 #include <QPainter>
-#include <QPolygonF>
 #include <QRandomGenerator>
 
 using namespace std;
@@ -70,54 +69,74 @@ int Ruleta::sectorEnFlecha() const{
     if(puntoBajoFlecha >= 360){
         puntoBajoFlecha -= 360;
     }
-    int sector = (int)(puntoBajoFlecha / (360.0 / cantidadSectores));
+    double anguloSector = 360.0 / cantidadSectores;
+    int sector = (int)(puntoBajoFlecha / anguloSector);
     if(sector >= cantidadSectores){
         sector = cantidadSectores - 1;
     }
     return sector;
 }
 
+// Qt llama a paintEvent cada vez que hay que volver a dibujar la rueda (por ejemplo despues de update())
 void Ruleta::paintEvent(QPaintEvent *){
     QPainter pintor(this);
     pintor.setRenderHint(QPainter::Antialiasing);
     QPointF centro(width() / 2.0, height() / 2.0 + 12);
-    double anguloSector = 360.0 / cantidadSectores;
 
     // Borde dorado de la rueda
     pintor.setPen(QPen(QColor(240, 192, 48), 8));
     pintor.setBrush(QColor(16, 24, 56));
     pintor.drawEllipse(centro, radio + 4, radio + 4);
 
-    // Los sectores se dibujan con el sistema de coordenadas girado "angulo" grados
-    pintor.save();
-    pintor.translate(centro);
-    pintor.rotate(angulo);
-    QRectF circulo(-radio, -radio, radio * 2, radio * 2);
-    for(int i = 0; i < cantidadSectores; i++){
-        pintor.save();
-        pintor.rotate(i * anguloSector);
-        pintor.setPen(QPen(QColor(240, 192, 48), 3));
-        pintor.setBrush(coloresSectores[i]);
-        // drawPie usa 1/16 de grado: 90 es arriba y un angulo negativo avanza como el reloj
-        // (se suma 0.5 para redondear, asi los sectores cierran la vuelta completa)
-        pintor.drawPie(circulo, 90 * 16, -(int)(anguloSector * 16 + 0.5));
-        // La imagen de la skin va en la mitad del sector
-        pintor.rotate(anguloSector / 2);
-        QPixmap imagen = imagenesSectores[i];
-        pintor.drawPixmap(QPointF(-imagen.width() / 2.0, -radio * 0.66 - imagen.height() / 2.0), imagen);
-        pintor.restore();
-    }
-    pintor.restore();
+    dibujarSectores(pintor, centro);
 
     // Centro de la rueda
     pintor.setPen(QPen(QColor(240, 192, 48), 4));
     pintor.setBrush(QColor(16, 24, 56));
     pintor.drawEllipse(centro, 22, 22);
 
-    // Flecha fija arriba: marca el sector que gana
-    QPolygonF flecha;
-    flecha << QPointF(centro.x() - 18, 4) << QPointF(centro.x() + 18, 4) << QPointF(centro.x(), 52);
+    dibujarFlecha(pintor, centro);
+}
+
+// Los sectores se dibujan con el sistema de coordenadas girado: primero lo que giro la rueda
+// (angulo) y despues un sector mas por cada sector anterior
+void Ruleta::dibujarSectores(QPainter &pintor, QPointF centro){
+    double anguloSector = 360.0 / cantidadSectores;
+    pintor.save();
+    pintor.translate(centro);
+    pintor.rotate(angulo);
+    QRectF circulo(-radio, -radio, radio * 2, radio * 2);
+
+    // drawPie mide en dieciseisavos de grado: 90 * 16 es arriba y un tamano negativo avanza como el reloj.
+    // Se suma 0.5 para redondear, asi los sectores cierran la vuelta completa
+    int inicio = 90 * 16;
+    int tamano = (int)(anguloSector * 16 + 0.5);
+
+    for(int i = 0; i < cantidadSectores; i++){
+        pintor.save();
+        pintor.rotate(i * anguloSector);
+        pintor.setPen(QPen(QColor(240, 192, 48), 3));
+        pintor.setBrush(coloresSectores[i]);
+        pintor.drawPie(circulo, inicio, -tamano);
+
+        // La imagen de la skin va en la mitad del sector, a 66% del radio
+        pintor.rotate(anguloSector / 2);
+        QPixmap imagen = imagenesSectores[i];
+        double imagenX = -imagen.width() / 2.0;
+        double imagenY = -radio * 0.66 - imagen.height() / 2.0;
+        pintor.drawPixmap(QPointF(imagenX, imagenY), imagen);
+        pintor.restore();
+    }
+    pintor.restore();
+}
+
+// Flecha fija arriba (un triangulo con la punta hacia abajo): marca el sector que gana
+void Ruleta::dibujarFlecha(QPainter &pintor, QPointF centro){
+    QPointF puntas[3];
+    puntas[0] = QPointF(centro.x() - 18, 4);
+    puntas[1] = QPointF(centro.x() + 18, 4);
+    puntas[2] = QPointF(centro.x(), 52);
     pintor.setPen(QPen(QColor(20, 16, 24), 3));
     pintor.setBrush(QColor(230, 60, 50));
-    pintor.drawPolygon(flecha);
+    pintor.drawPolygon(puntas, 3);
 }

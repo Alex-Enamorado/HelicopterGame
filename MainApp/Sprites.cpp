@@ -1,6 +1,7 @@
 #include "Sprites.h"
 #include <QIcon>
-#include <QPainter>
+#include <QImage>
+#include <QColor>
 
 using namespace std;
 
@@ -12,17 +13,20 @@ QPixmap cargarSprite(const QString &ruta, double escala){
     return imagen.scaled(ancho, alto, Qt::IgnoreAspectRatio, Qt::FastTransformation);
 }
 
-// Se dibuja la imagen y encima se pinta negro con SourceIn,
-// que solo pinta donde ya habia pixeles (lo transparente queda transparente)
+// Devuelve una copia de la imagen con todos sus pixeles visibles en negro
 QPixmap crearSilueta(const QPixmap &imagen){
-    QPixmap silueta(imagen.size());
-    silueta.fill(Qt::transparent);
-    QPainter pintor(&silueta);
-    pintor.drawPixmap(0, 0, imagen);
-    pintor.setCompositionMode(QPainter::CompositionMode_SourceIn);
-    pintor.fillRect(silueta.rect(), Qt::black);
-    pintor.end();
-    return silueta;
+    // QImage deja leer y cambiar pixel por pixel
+    QImage pixeles = imagen.toImage();
+    for(int y = 0; y < pixeles.height(); y++){
+        for(int x = 0; x < pixeles.width(); x++){
+            QColor color = pixeles.pixelColor(x, y);
+            // Los pixeles transparentes (alpha 0) se quedan igual; los que se ven pasan a negro
+            if(color.alpha() > 0){
+                pixeles.setPixelColor(x, y, QColor(0, 0, 0, color.alpha()));
+            }
+        }
+    }
+    return QPixmap::fromImage(pixeles);
 }
 
 QPushButton *crearBotonConImagen(const QString &rutaImagen, QWidget *widgetPadre, double escala){
