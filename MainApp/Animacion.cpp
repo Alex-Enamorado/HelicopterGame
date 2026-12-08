@@ -13,9 +13,12 @@ void Animacion::cargar(const QString &rutaBase, int cantidad, double segundosEnt
     for(int i = 0; i < cantidad; i++){
         QString ruta = rutaBase + "_0" + QString::number(i) + ".png";
         frames[i] = cargarSprite(ruta, escala);
-        // Algunos sprites miran a la derecha y se necesitan mirando a la izquierda
+        // Algunos sprites miran a la derecha y se necesitan mirando a la izquierda:
+        // escalar x por -1 es como verlos en un espejo
         if(reflejar){
-            frames[i] = frames[i].transformed(QTransform().scale(-1, 1));
+            QTransform espejo;
+            espejo.scale(-1, 1);
+            frames[i] = frames[i].transformed(espejo);
         }
     }
 
