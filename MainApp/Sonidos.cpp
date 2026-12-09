@@ -5,7 +5,7 @@
 using namespace std;
 
 Sonidos::Sonidos(){
-    // Cada efecto se carga una vez desde recursos.qrc
+    // cargar sonidos
     efectos[SONIDO_DISPARO].setSource(QUrl("qrc:/sonidos/disparo.wav"));
     efectos[SONIDO_EXPLOSION].setSource(QUrl("qrc:/sonidos/explosion.wav"));
     efectos[SONIDO_GOLPE].setSource(QUrl("qrc:/sonidos/golpe.wav"));
@@ -40,12 +40,12 @@ void Sonidos::pausarMusica(){
     musica.pause();
 }
 
-// Al salir al menu la musica vuelve al principio
+// parar musica
 void Sonidos::detenerMusica(){
     musica.stop();
 }
 
-// Tecla M. Devuelve si la musica quedo encendida
+// tecla M
 bool Sonidos::alternarMusica(){
     musicaActiva = !musicaActiva;
     if(musicaActiva){
@@ -56,13 +56,13 @@ bool Sonidos::alternarMusica(){
     return musicaActiva;
 }
 
-// Tecla N. Devuelve si los efectos quedaron encendidos
+// tecla N
 bool Sonidos::alternarEfectos(){
     efectosActivos = !efectosActivos;
     return efectosActivos;
 }
 
-// Las opciones guardadas de la cuenta se ponen al empezar cada partida
+// setters
 void Sonidos::setMusicaActiva(bool activa){
     musicaActiva = activa;
 }
@@ -79,7 +79,7 @@ bool Sonidos::getEfectosActivos() const{
     return efectosActivos;
 }
 
-// rayitas va de 0 a 5, como la barra de volumen de la pantalla AUDIO
+// volumen
 void Sonidos::setVolumenMusica(int rayitas){
     double volumen = rayitas * volumenMusicaPorRayita;
     salidaMusica.setVolume(volumen);

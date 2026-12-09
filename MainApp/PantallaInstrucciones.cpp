@@ -7,7 +7,7 @@
 
 using namespace std;
 
-// Los dos cuadros de texto usan el mismo estilo
+// estilo cuadros
 QLabel *crearCuadroDeTexto(const QString &texto, QWidget *widgetPadre){
     QLabel *cuadro = new QLabel(texto, widgetPadre);
     cuadro->setFixedWidth(440);

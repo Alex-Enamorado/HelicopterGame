@@ -11,7 +11,7 @@ ColaMisiles::~ColaMisiles(){
     vaciar();
 }
 
-// El misil recien lanzado queda al final de la cola
+// encolar
 void ColaMisiles::encolar(Misil *misil){
     NodoMisil *nuevo = new NodoMisil;
     nuevo->misil = misil;
@@ -25,7 +25,7 @@ void ColaMisiles::encolar(Misil *misil){
     final = nuevo;
 }
 
-// Saca el misil del frente; borra el nodo y devuelve el misil para que quien llama lo libere
+// desencolar
 Misil *ColaMisiles::desencolar(){
     if(estaVacia()){
         return nullptr;
@@ -46,7 +46,7 @@ bool ColaMisiles::estaVacia() const{
     return frente == nullptr;
 }
 
-// Mueve todos los misiles; despues saca por el frente los que ya terminaron
+// mover misiles
 void ColaMisiles::actualizar(double segundosTranscurridos, double avance, double objetivoX, double objetivoY){
     NodoMisil *actual = frente;
     while(actual != nullptr){
@@ -57,14 +57,14 @@ void ColaMisiles::actualizar(double segundosTranscurridos, double avance, double
         actual = actual->siguiente;
     }
 
-    // Solo se sale por el frente: si el primero sigue volando, los de atras esperan
+    // sacar terminados
     while(!estaVacia() && frente->misil->getEstado() == TERMINADO){
         Misil *misil = desencolar();
         delete misil;
     }
 }
 
-// Devuelve el primer misil en vuelo que toca al objetivo, o nullptr
+// choque misil
 Misil *ColaMisiles::buscarImpacto(QGraphicsItem *objetivo) const{
     NodoMisil *actual = frente;
     while(actual != nullptr){
@@ -76,7 +76,7 @@ Misil *ColaMisiles::buscarImpacto(QGraphicsItem *objetivo) const{
     return nullptr;
 }
 
-// Devuelve el primer misil marcado como derribado (pendiente de explotar), o nullptr
+// misil derribado
 Misil *ColaMisiles::buscarDerribado() const{
     NodoMisil *actual = frente;
     while(actual != nullptr){
@@ -88,7 +88,7 @@ Misil *ColaMisiles::buscarDerribado() const{
     return nullptr;
 }
 
-// Si la bala toca un misil en vuelo, el misil queda derribado por el jugador
+// bala vs misil
 bool ColaMisiles::recibirDisparo(QGraphicsItem *bala){
     Misil *misil = buscarImpacto(bala);
     if(misil == nullptr){
@@ -98,7 +98,7 @@ bool ColaMisiles::recibirDisparo(QGraphicsItem *bala){
     return true;
 }
 
-// Libera todos los nodos y los misiles que quedaban
+// liberar memoria
 void ColaMisiles::vaciar(){
     while(!estaVacia()){
         Misil *misil = desencolar();

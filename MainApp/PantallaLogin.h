@@ -7,7 +7,7 @@
 #include <QLineEdit>
 #include "GestorArchivos.h"
 
-// Primera pantalla: se entra con usuario y clave, o se crea una cuenta nueva (cuentas.txt)
+// pantalla login
 class PantallaLogin : public QWidget{
     Q_OBJECT
 

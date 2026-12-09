@@ -5,8 +5,7 @@
 
 enum TipoRecolectable { COMBUSTIBLE, MUNICION, MONEDA };
 
-// Objeto que flota en el aire (bidon de combustible, caja de balas o moneda)
-// y que el helicoptero recoge al tocarlo
+// recolectable
 class Recolectable : public QGraphicsPixmapItem{
     public:
         Recolectable(TipoRecolectable tipoDeRecolectable, double centroX, double centroY);
@@ -18,7 +17,7 @@ class Recolectable : public QGraphicsPixmapItem{
     private:
         TipoRecolectable tipo;
         Animacion animacion;
-        double alturaBase;        // altura alrededor de la cual flota
+        double alturaBase;        // altura base
         double tiempoVida = 0;
 };
 

@@ -7,11 +7,11 @@
 
 using namespace std;
 
-// Estilo de las etiquetas USUARIO y CLAVE
+// estilo etiquetas
 const QString estiloEtiqueta =
     "color:#f0c030; background-color:#101838; border:3px solid #f0c030;"
     "font-family:Consolas; font-size:20px; font-weight:bold; padding:0px 8px;";
-// Estilo de los dos campos de texto
+// estilo campos
 const QString estiloCampo =
     "QLineEdit{background-color:#101838; border:3px solid #f0c030; color:#ffffff;"
     "font-family:Consolas; font-size:20px; padding-left:6px;}";
@@ -23,7 +23,7 @@ PantallaLogin::PantallaLogin(QWidget *widgetPadre)
     QLabel *logoDelJuego = new QLabel(this);
     logoDelJuego->setPixmap(cargarSprite(":/ui/logo_00.png", 1.5));
 
-    // Las dos etiquetas tienen el mismo ancho para que los campos queden alineados
+    // mismo ancho
     QLabel *etiquetaUsuario = new QLabel("USUARIO:", this);
     etiquetaUsuario->setFixedSize(130, 38);
     etiquetaUsuario->setStyleSheet(estiloEtiqueta);
@@ -37,7 +37,7 @@ PantallaLogin::PantallaLogin(QWidget *widgetPadre)
     campoUsuario->setPlaceholderText("3 a 12 letras");
     campoUsuario->setStyleSheet(estiloCampo);
 
-    // EchoMode Password muestra puntos en lugar de las letras
+    // ocultar clave
     campoClave = new QLineEdit(this);
     campoClave->setMaxLength(20);
     campoClave->setFixedSize(240, 38);
@@ -45,7 +45,7 @@ PantallaLogin::PantallaLogin(QWidget *widgetPadre)
     campoClave->setPlaceholderText("4 o mas");
     campoClave->setStyleSheet(estiloCampo);
 
-    // Botones del pack: LOGIN entra con la cuenta y REGISTER crea una nueva
+    // botones login
     QPushButton *botonEntrar = crearBotonConImagen(":/ui/btn_login_00.png", this, 1.5);
     QPushButton *botonCrear = crearBotonConImagen(":/ui/btn_register_00.png", this, 1.5);
     QPushButton *botonSalir = crearBotonConImagen(":/ui/btn_exit_00.png", this, 1.5);
@@ -60,7 +60,7 @@ PantallaLogin::PantallaLogin(QWidget *widgetPadre)
     connect(botonEntrar, &QPushButton::clicked, this, &PantallaLogin::entrar);
     connect(botonCrear, &QPushButton::clicked, this, &PantallaLogin::crearCuenta);
     connect(botonSalir, &QPushButton::clicked, this, &PantallaLogin::salir);
-    // ENTER en la clave es lo mismo que tocar LOGIN
+    // enter = login
     connect(campoClave, &QLineEdit::returnPressed, this, &PantallaLogin::entrar);
 
     QHBoxLayout *filaUsuario = new QHBoxLayout();
@@ -97,7 +97,7 @@ PantallaLogin::PantallaLogin(QWidget *widgetPadre)
     actualizar();
 }
 
-// Cada vez que se abre: la clave vacia y el usuario de la ultima cuenta que entro (jugador.txt)
+// al abrir
 void PantallaLogin::actualizar(){
     campoClave->clear();
     campoUsuario->clear();
@@ -113,7 +113,7 @@ void PantallaLogin::actualizar(){
     }
 }
 
-// El usuario es tambien el nombre de su carpeta: solo letras sin tilde y numeros, de 3 a 12
+// validar usuario
 bool PantallaLogin::usuarioValido(const QString &usuario) const{
     if(usuario.length() < 3){
         return false;
@@ -140,7 +140,7 @@ bool PantallaLogin::usuarioValido(const QString &usuario) const{
     return true;
 }
 
-// LOGIN: la cuenta tiene que existir y la clave tiene que coincidir con la guardada
+// login
 void PantallaLogin::entrar(){
     QString usuario = campoUsuario->text().trimmed();
     QString clave = campoClave->text();
@@ -153,7 +153,7 @@ void PantallaLogin::entrar(){
         return;
     }
 
-    // Se usa el nombre como se guardo (por ejemplo "Ana" aunque se escriba "ANA")
+    // nombre guardado
     QString nombreGuardado = archivos.buscarCuenta(usuario);
     if(nombreGuardado == ""){
         textoMensaje->setText("No existe la cuenta " + usuario + ". Toca REGISTER para crearla.");
@@ -169,7 +169,7 @@ void PantallaLogin::entrar(){
     emit sesionIniciada(nombreGuardado);
 }
 
-// REGISTER: usuario valido y libre, y una clave de 4 o mas caracteres; despues entra de una vez
+// registrar
 void PantallaLogin::crearCuenta(){
     QString usuario = campoUsuario->text().trimmed();
     QString clave = campoClave->text();

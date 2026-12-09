@@ -10,7 +10,7 @@ PuntoRescate::PuntoRescate(QGraphicsScene *escena, double posicionX, int cantida
     helipad->setZValue(1);
     escena->addItem(helipad);
 
-    // Los civiles se forman a la derecha del helipad, en el orden en que van a subir
+    // fila civiles
     double inicioFila = posicionX + helipad->pixmap().width() + 8;
     for(int i = 0; i < cantidadCiviles; i++){
         Civil *civil = new Civil(inicioFila + i * 44, 0);
@@ -21,7 +21,7 @@ PuntoRescate::PuntoRescate(QGraphicsScene *escena, double posicionX, int cantida
     }
 }
 
-// La cola borra a los civiles que queden en su propio destructor
+// destructor
 PuntoRescate::~PuntoRescate(){
     delete helipad;
     helipad = nullptr;
@@ -32,7 +32,7 @@ void PuntoRescate::actualizar(double segundosTranscurridos, double avance){
     civilesEsperando.actualizarCiviles(segundosTranscurridos, avance);
 }
 
-// Esta encima si el centro del helicoptero queda entre los bordes del helipad
+// sobre helipad
 bool PuntoRescate::estaSobreHelipad(QGraphicsPixmapItem *helicoptero) const{
     double centroHelicoptero = helicoptero->x() + helicoptero->pixmap().width() / 2.0;
     double bordeIzquierdo = helipad->x();
@@ -50,7 +50,7 @@ double PuntoRescate::getAlturaHelipad() const{
     return helipad->y() + 4;
 }
 
-// Se considera fuera cuando el helipad y la fila de civiles ya pasaron por la izquierda
+// ya paso
 bool PuntoRescate::salioDePantalla() const{
     return helipad->x() + 360 < 0;
 }
@@ -59,7 +59,7 @@ bool PuntoRescate::tieneCiviles() const{
     return !civilesEsperando.estaVacia();
 }
 
-// Sube al helicoptero el civil que esta al frente de la cola
+// subir civil
 void PuntoRescate::subirCivil(){
     Civil *civil = civilesEsperando.desencolar();
     delete civil;

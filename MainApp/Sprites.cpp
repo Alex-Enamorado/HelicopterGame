@@ -8,20 +8,20 @@ using namespace std;
 
 QPixmap cargarSprite(const QString &ruta, double escala){
     QPixmap imagen(ruta);
-    // FastTransformation copia cada pixel sin mezclarlo, asi no se ve borroso
+    // sin borroso
     int ancho = (int)(imagen.width() * escala);
     int alto = (int)(imagen.height() * escala);
     return imagen.scaled(ancho, alto, Qt::IgnoreAspectRatio, Qt::FastTransformation);
 }
 
-// Devuelve una copia de la imagen con todos sus pixeles visibles del color pedido
+// silueta
 QPixmap crearSilueta(const QPixmap &imagen, const QColor &color){
-    // QImage deja leer y cambiar pixel por pixel
+    // pixel por pixel
     QImage pixeles = imagen.toImage();
     for(int y = 0; y < pixeles.height(); y++){
         for(int x = 0; x < pixeles.width(); x++){
             QColor colorPixel = pixeles.pixelColor(x, y);
-            // Los pixeles transparentes (alpha 0) se quedan igual; los que se ven pasan al color pedido
+            // pintar visibles
             if(colorPixel.alpha() > 0){
                 pixeles.setPixelColor(x, y, QColor(color.red(), color.green(), color.blue(), colorPixel.alpha()));
             }
@@ -30,8 +30,7 @@ QPixmap crearSilueta(const QPixmap &imagen, const QColor &color){
     return QPixmap::fromImage(pixeles);
 }
 
-// La silueta roja se dibuja en cada posicion de un cuadrado alrededor del centro (corrida hasta
-// grosorContorno pixeles para cada lado). Encima va el sprite, asi que solo se ve el borde rojo
+// contorno rojo
 QPixmap crearContorno(const QPixmap &imagen){
     QPixmap silueta = crearSilueta(imagen, QColor(255, 40, 40));
     int ancho = imagen.width() + 2 * grosorContorno;
@@ -49,8 +48,7 @@ QPixmap crearContorno(const QPixmap &imagen){
 }
 
 QGraphicsPixmapItem *crearItemContorno(QGraphicsPixmapItem *objeto){
-    // Al darle un padre, el contorno se mueve, gira y se borra junto con el objeto.
-    // No cuenta en los choques: collidesWithItem solo mira la forma del objeto
+    // hijo del objeto
     QGraphicsPixmapItem *contorno = new QGraphicsPixmapItem(objeto);
     contorno->setFlag(QGraphicsItem::ItemStacksBehindParent);
     contorno->setPos(-grosorContorno, -grosorContorno);

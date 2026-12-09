@@ -5,7 +5,7 @@
 
 enum TipoEfecto { EXPLOSION_GRANDE, EXPLOSION_PEQUENA, POLVO, HUMO, BRILLO, CORRIENTE_DERECHA, CORRIENTE_IZQUIERDA };
 
-// Animacion que se ve una sola vez (explosion, polvo, humo, brillo o corriente de viento) y despues se borra
+// efecto
 class Efecto : public QGraphicsPixmapItem{
     public:
         Efecto(TipoEfecto tipoDeEfecto, double centroX, double centroY);

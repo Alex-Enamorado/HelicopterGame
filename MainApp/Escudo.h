@@ -3,8 +3,7 @@
 #include <QGraphicsPixmapItem>
 #include "Animacion.h"
 
-// Burbuja que protege al helicoptero. Es un sprite hijo del helicoptero: se mueve y gira con el.
-// Encendida dura duracionEscudo segundos y se puede volver a usar cada recargaEscudo segundos
+// escudo
 class Escudo : public QGraphicsPixmapItem{
     public:
         Escudo(QGraphicsPixmapItem *helicoptero);
@@ -18,10 +17,10 @@ class Escudo : public QGraphicsPixmapItem{
         double getTiempoRecarga() const;
 
     private:
-        Animacion animacionNormal;        // la burbuja brillando
-        Animacion animacionAcabandose;    // la burbuja parpadeando, cuando ya se va a apagar
-        double tiempoActivo = 0;    // segundos que le quedan encendido (0 = apagado)
-        double tiempoRecarga = 0;   // segundos para poder usarlo otra vez (0 = listo)
+        Animacion animacionNormal;        // normal
+        Animacion animacionAcabandose;    // parpadeando
+        double tiempoActivo = 0;    // tiempo activo
+        double tiempoRecarga = 0;   // recarga
 };
 
 #endif

@@ -4,22 +4,22 @@
 #include <string>
 #include "Constantes.h"
 
-// Un renglon de la tabla de records
+// record
 struct Record{
     QString nombre;
     int puntaje = 0;
-    int nivel = 0;     // nivel al que llego
+    int nivel = 0;     // nivel
 };
 
-// Monedas del jugador, skins y mejoras que ya compro en el SHOP (leerGaraje() le pone los valores)
+// garaje
 struct Garaje{
     int monedas = 0;
     int skinActual = 0;
-    bool tieneSkin[cantidadSkins];       // true si ya se gano esa skin
-    bool tieneMejora[cantidadMejoras];   // true si ya compro el arma o el escudo
+    bool tieneSkin[cantidadSkins];       // skins
+    bool tieneMejora[cantidadMejoras];   // mejoras
 };
 
-// Lo que el jugador elige en la pantalla AUDIO (leerOpciones() le pone los valores)
+// opciones audio
 struct OpcionesAudio{
     bool musica = true;
     int volumenMusica = volumenInicial;
@@ -27,19 +27,15 @@ struct OpcionesAudio{
     int volumenEfectos = volumenInicial;
 };
 
-// La mejor partida del modo arcade (leerMejorArcade() le pone los valores)
+// mejor arcade
 struct ResultadoArcade{
     QString nombre;
     int puntaje = 0;
-    double segundos = 0;   // cuanto aguanto
-    int etapa = 1;         // etapa a la que llego
+    double segundos = 0;   // tiempo
+    int etapa = 1;         // etapa
 };
 
-// Lee y escribe los archivos de texto del juego con fstream.
-// Compartidos por todas las cuentas: cuentas.txt (usuarios y la huella de su clave), records.txt (top 10),
-// tiempos.txt (mejor tiempo por nivel), arcade.txt (mejor partida del arcade) y jugador.txt (ultima cuenta usada).
-// De cada cuenta, en su carpeta cuentas/<usuario>: partida.txt (partida guardada),
-// progreso.txt (niveles desbloqueados) y skins.txt (monedas, skins y mejoras)
+// manejo archivos
 class GestorArchivos{
     public:
         GestorArchivos();
@@ -79,13 +75,13 @@ class GestorArchivos{
         static QString limpiarNombre(const QString &nombre);
 
     private:
-        // En el .h se escribe std:: porque aqui no se pone using namespace std
+        // sin using
         std::string rutaDe(const QString &nombreArchivo) const;
         std::string rutaDeCuenta(const QString &nombreArchivo) const;
         QString calcularHuella(const QString &usuario, const QString &clave) const;
 
-        QString carpeta;         // carpeta de datos del juego (AppData en Windows)
-        QString carpetaCuenta;   // carpeta de la cuenta que inicio sesion
+        QString carpeta;         // AppData
+        QString carpetaCuenta;   // carpeta cuenta
 };
 
 #endif

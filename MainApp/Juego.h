@@ -22,7 +22,7 @@
 
 enum EstadoJuego { JUGANDO, GANADO, PERDIDO, PAUSADO };
 
-// Escena de la partida: tiene el bucle principal y los objetos del juego
+// escena juego
 class Juego : public QGraphicsScene{
     Q_OBJECT
 
@@ -112,23 +112,23 @@ class Juego : public QGraphicsScene{
         PilaEventos bitacora;
         Hud hud;
         Helicoptero *helicoptero;
-        Escudo *escudo;                         // hijo del helicoptero; se borra con el
-        PuntoRescate *puntoRescate = nullptr;   // solo hay uno a la vez, o ninguno
+        Escudo *escudo;                         // hijo del heli
+        PuntoRescate *puntoRescate = nullptr;   // solo uno
         QTimer temporizadorJuego;
         QElapsedTimer relojEntreCuadros;
         qint64 nanosegundosAnteriores = 0;
 
-        // Hilo secundario del viento, la artilleria y los misiles; el calculador vive en ese hilo
+        // hilo ambiente
         QThread hiloAmbiente;
         CalculadorAmbiente *calculadorAmbiente;
         double vientoActualX = 0;
         double vientoActualY = 0;
-        double guiaMisilesX = 0;      // punto hacia donde vuelan los misiles (lo calcula el hilo)
+        double guiaMisilesX = 0;      // guia misiles
         double guiaMisilesY = 0;
 
         EstadoJuego estado = JUGANDO;
-        int puntaje = 0;              // se acumula de un nivel al siguiente
-        int puntajeInicioNivel = 0;   // al reintentar un nivel se vuelve a este valor
+        int puntaje = 0;              // puntaje total
+        int puntajeInicioNivel = 0;   // para reintentar
         QString nombreJugador = "PILOTO";
         GestorArchivos archivos;
         Sonidos sonidos;
@@ -137,9 +137,9 @@ class Juego : public QGraphicsScene{
         int metaRescatados = 5;
         double tiempoLimite = 120;
         double tiempoRestante = 120;
-        bool modoArcade = false;      // modo infinito: sin meta ni tiempo limite
-        int etapa = 1;                // etapa del arcade; sube cada segundosPorEtapa
-        double tiempoJugado = 0;      // en el arcade el tiempo cuenta hacia arriba
+        bool modoArcade = false;      // modo infinito
+        int etapa = 1;                // etapa
+        double tiempoJugado = 0;      // tiempo jugado
         double distanciaParaSiguiente = 300;
         int obstaculosDesdeRescate = 0;
         double tiempoAbordaje = 0;
@@ -150,14 +150,14 @@ class Juego : public QGraphicsScene{
         double tiempoCorriente = 0;
         bool aterrizadoEnHelipad = false;
 
-        double combustible = 100;     // porcentaje; solo se usa en los niveles 2 y 3
+        double combustible = 100;     // porcentaje
         double distanciaParaRecolectable = 500;
         int municion = municionInicial;
-        int monedasGuardadas = 0;   // las que ya estaban en skins.txt al empezar
-        int monedasNivel = 0;       // las recogidas desde la ultima vez que se guardaron
-        bool tieneArma = false;     // mejoras compradas en el SHOP (skins.txt)
+        int monedasGuardadas = 0;   // monedas guardadas
+        int monedasNivel = 0;       // monedas nuevas
+        bool tieneArma = false;     // mejoras
         bool tieneEscudo = false;
-        bool tocaCombustible = false;   // para alternar bidones y cajas de balas
+        bool tocaCombustible = false;   // alternar
 
         double tiempoParaOleada = 20;
         int misilesPorLanzar = 0;

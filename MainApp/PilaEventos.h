@@ -2,13 +2,13 @@
 #define PILAEVENTOS_H
 #include <QString>
 
-// Nodo de la pila: guarda la descripcion de un evento y apunta al de abajo
+// nodo
 struct NodoEvento{
     QString descripcion;
     NodoEvento *siguiente;
 };
 
-// Pila LIFO para la bitacora: el ultimo evento que entra es el primero que sale
+// pila bitacora
 class PilaEventos{
     public:
         PilaEventos();

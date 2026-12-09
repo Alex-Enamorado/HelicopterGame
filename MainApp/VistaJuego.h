@@ -4,7 +4,7 @@
 #include <QKeyEvent>
 #include "Juego.h"
 
-// Muestra la escena del juego y le pasa las teclas presionadas
+// vista juego
 class VistaJuego : public QGraphicsView{
     public:
         VistaJuego(Juego *juegoAMostrar, QWidget *widgetPadre = nullptr);

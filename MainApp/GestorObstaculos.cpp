@@ -19,14 +19,14 @@ GestorObstaculos::~GestorObstaculos(){
     obstaculos = nullptr;
 }
 
-// Reserva un obstaculo nuevo con new y lo pone a la derecha, fuera de la pantalla
+// nuevo obstaculo
 void GestorObstaculos::crearObstaculo(int probabilidadDron, int probabilidadHeli, int tema){
     int espacioLibre = buscarEspacioLibre();
     if(espacioLibre == -1){
         return;
     }
 
-    // Un solo sorteo de 0 a 99: primero el porcentaje de drones, despues el de helicopteros
+    // tipo random
     TipoObstaculo tipo = CASA;
     int sorteo = QRandomGenerator::global()->bounded(100);
     if(sorteo < probabilidadDron){
@@ -42,8 +42,7 @@ void GestorObstaculos::crearObstaculo(int probabilidadDron, int probabilidadHeli
     escena->addItem(obstaculos[espacioLibre]);
 }
 
-// La artilleria tambien usa una casilla del arreglo; si esta lleno, ese disparo no aparece.
-// La granada sale del suelo debajo del punto (centroX, centroY) y explota al llegar ahi
+// granada
 void GestorObstaculos::crearRafaga(double centroX, double centroY){
     int espacioLibre = buscarEspacioLibre();
     if(espacioLibre == -1){
@@ -55,7 +54,7 @@ void GestorObstaculos::crearRafaga(double centroX, double centroY){
     escena->addItem(obstaculos[espacioLibre]);
 }
 
-// Mueve los obstaculos y libera los que ya salieron por la izquierda o ya terminaron
+// mover obstaculos
 void GestorObstaculos::actualizar(double segundosTranscurridos, double avance){
     for(int i = 0; i < capacidad; i++){
         if(obstaculos[i] != nullptr){
@@ -69,7 +68,7 @@ void GestorObstaculos::actualizar(double segundosTranscurridos, double avance){
     }
 }
 
-// delete tambien lo quita de la escena; la casilla queda en nullptr para no dejar un puntero colgante
+// borrar
 void GestorObstaculos::destruir(int indice){
     if(indice < 0){
         return;
@@ -103,7 +102,7 @@ Obstaculo *GestorObstaculos::getObstaculo(int indice) const{
     return obstaculos[indice];
 }
 
-// Devuelve la primera casilla vacia, o -1 si el arreglo esta lleno
+// casilla libre
 int GestorObstaculos::buscarEspacioLibre() const{
     for(int i = 0; i < capacidad; i++){
         if(obstaculos[i] == nullptr){

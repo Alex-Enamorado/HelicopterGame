@@ -4,7 +4,7 @@
 #include <QPixmap>
 #include <QColor>
 
-// Explica los controles y el objetivo del juego
+// instrucciones
 class PantallaInstrucciones : public QWidget{
     Q_OBJECT
 

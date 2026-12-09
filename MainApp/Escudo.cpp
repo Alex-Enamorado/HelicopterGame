@@ -3,24 +3,24 @@
 
 using namespace std;
 
-// En el ultimo segundo y medio la burbuja parpadea para avisar que se va a apagar
+// parpadeo
 const double avisoFinEscudo = 1.5;
 
-// QGraphicsPixmapItem(helicoptero) lo crea como hijo del helicoptero
+// hijo del heli
 Escudo::Escudo(QGraphicsPixmapItem *helicoptero)
     : QGraphicsPixmapItem(helicoptero){
     animacionNormal.cargar(":/escudo/shield_idle", 4, 0.12);
     animacionAcabandose.cargar(":/escudo/shield_low", 2, 0.12);
     setPixmap(animacionNormal.frameActual());
 
-    // La burbuja es mas grande que el helicoptero: se resta la mitad de cada tamano para centrarla
+    // centrar
     double x = helicoptero->pixmap().width() / 2.0 - pixmap().width() / 2.0;
     double y = helicoptero->pixmap().height() / 2.0 - pixmap().height() / 2.0;
     setPos(x, y);
     hide();
 }
 
-// Se enciende y empieza a contar la recarga (desde que se activa)
+// prender
 void Escudo::activar(){
     tiempoActivo = duracionEscudo;
     tiempoRecarga = recargaEscudo;
@@ -29,7 +29,7 @@ void Escudo::activar(){
     show();
 }
 
-// Juego lo llama en cada cuadro mientras se juega
+// cada cuadro
 void Escudo::actualizar(double segundosTranscurridos){
     if(tiempoRecarga > 0){
         tiempoRecarga -= segundosTranscurridos;
@@ -48,7 +48,7 @@ void Escudo::actualizar(double segundosTranscurridos){
         return;
     }
 
-    // Normal mientras le queda tiempo; parpadeando en el ultimo segundo y medio
+    // normal o parpadea
     if(tiempoActivo > avisoFinEscudo){
         animacionNormal.actualizar(segundosTranscurridos);
         setPixmap(animacionNormal.frameActual());
@@ -58,7 +58,7 @@ void Escudo::actualizar(double segundosTranscurridos){
     }
 }
 
-// Al empezar o terminar un nivel: apagado y listo para usar
+// apagar
 void Escudo::apagar(){
     tiempoActivo = 0;
     tiempoRecarga = 0;

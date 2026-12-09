@@ -4,29 +4,29 @@
 
 using namespace std;
 
-// Paso de tiempo del calculo, en segundos (el temporizador del hilo va cada 50 ms)
+// cada 50 ms
 const double pasoAmbiente = 0.05;
-// Los misiles apuntan adonde va a estar el helicoptero dentro de este tiempo, en segundos
+// adelanto misiles
 const double anticipacionMisiles = 0.3;
 
 CalculadorAmbiente::CalculadorAmbiente(QObject *objetoPadre)
     : QObject(objetoPadre){
 }
 
-// Se llama con la senal started() del hilo, asi el QTimer nace dentro del hilo secundario
+// arranca timer
 void CalculadorAmbiente::iniciar(){
     temporizador = new QTimer(this);
     connect(temporizador, &QTimer::timeout, this, &CalculadorAmbiente::calcular);
     temporizador->start(50);
 }
 
-// El hilo principal manda los datos del nivel con una senal (conexion encolada)
+// datos del nivel
 void CalculadorAmbiente::configurar(double vientoX, double vientoY, double nuevaTurbulencia, bool conArtilleria){
     vientoBaseX = vientoX;
     vientoBaseY = vientoY;
     turbulencia = nuevaTurbulencia;
     artilleria = conArtilleria;
-    tiempoParaArtilleria = 5;   // el primer disparo llega cuando ya se escondio el cartel del nivel
+    tiempoParaArtilleria = 5;   // primer disparo
     rafagaX = 0;
     rafagaY = 0;
     objetivoRafagaX = 0;
@@ -34,7 +34,7 @@ void CalculadorAmbiente::configurar(double vientoX, double vientoY, double nueva
     tiempoCambioRafaga = 0;
 }
 
-// El hilo principal manda en cada cuadro donde esta el helicoptero y a que velocidad va
+// radar
 void CalculadorAmbiente::actualizarRadar(double posicionX, double posicionY, double velocidadX, double velocidadY){
     radarX = posicionX;
     radarY = posicionY;
@@ -42,12 +42,12 @@ void CalculadorAmbiente::actualizarRadar(double posicionX, double posicionY, dou
     radarVelocidadY = velocidadY;
 }
 
-// Se ejecuta cada 50 ms dentro del hilo secundario
+// calculo viento
 void CalculadorAmbiente::calcular(){
     if(turbulencia > 0){
         tiempoCambioRafaga -= pasoAmbiente;
         if(tiempoCambioRafaga <= 0){
-            // Cada cierto tiempo la tormenta cambia de direccion y de fuerza
+            // cambia tormenta
             objetivoRafagaX = numeroAlAzar(-0.3, 0.3) * turbulencia;
             objetivoRafagaY = numeroAlAzar(-1.0, 1.0) * turbulencia;
             tiempoCambioRafaga = numeroAlAzar(0.4, 1.4);
@@ -57,7 +57,7 @@ void CalculadorAmbiente::calcular(){
         objetivoRafagaY = 0;
     }
 
-    // La rafaga actual se acerca poco a poco a la nueva para que no haya saltos
+    // suavizar rafaga
     rafagaX += (objetivoRafagaX - rafagaX) * 0.2;
     rafagaY += (objetivoRafagaY - rafagaY) * 0.2;
 
@@ -65,7 +65,7 @@ void CalculadorAmbiente::calcular(){
 
     calcularGuiaMisiles();
 
-    // Artilleria: apunta adonde va a estar el helicoptero en 0.6 s, con un poco de error
+    // apunta artilleria
     if(artilleria){
         tiempoParaArtilleria -= pasoAmbiente;
         if(tiempoParaArtilleria <= 0){
@@ -77,15 +77,12 @@ void CalculadorAmbiente::calcular(){
     }
 }
 
-// Trayectoria de los misiles: con el radar calcula el punto hacia donde tienen que volar.
-// Es la altura a la que va a estar el helicoptero en 0.3 s, asi el misil corrige antes
-// de que el helicoptero llegue. En X no se adelanta: cuando el mundo avanza, el helicoptero
-// se queda quieto en la pantalla aunque tenga velocidad
+// guia misiles
 void CalculadorAmbiente::calcularGuiaMisiles(){
     double objetivoX = radarX;
     double objetivoY = radarY + radarVelocidadY * anticipacionMisiles;
 
-    // El punto no sale de la zona donde vuela el helicoptero (entre el HUD y el suelo)
+    // limites
     if(objetivoY < altoHud + 20){
         objetivoY = altoHud + 20;
     }
@@ -95,7 +92,7 @@ void CalculadorAmbiente::calcularGuiaMisiles(){
     emit guiaMisiles(objetivoX, objetivoY);
 }
 
-// QRandomGenerator::global() se puede usar desde cualquier hilo
+// numero random
 double CalculadorAmbiente::numeroAlAzar(double minimo, double maximo) const{
     return minimo + QRandomGenerator::global()->generateDouble() * (maximo - minimo);
 }

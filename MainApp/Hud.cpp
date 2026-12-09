@@ -8,7 +8,7 @@
 
 using namespace std;
 
-// Crea todas las partes del HUD; la escena es la duena de todos estos items
+// crear hud
 Hud::Hud(QGraphicsScene *escena){
     crearFranjaSuperior(escena);
     crearPanelViento(escena);
@@ -18,7 +18,7 @@ Hud::Hud(QGraphicsScene *escena){
     crearAvisosYMensajes(escena);
 }
 
-// Franja de arriba: corazones, civiles rescatados, puntaje, nivel y tiempo
+// franja arriba
 void Hud::crearFranjaSuperior(QGraphicsScene *escena){
     corazonLleno = cargarSprite(":/ui/hud_heart_00.png");
     corazonVacio = cargarSprite(":/ui/hud_heart_02.png");
@@ -36,7 +36,7 @@ void Hud::crearFranjaSuperior(QGraphicsScene *escena){
     textoNivel = crearTexto(escena, 450, 13);
     textoTiempo = crearTexto(escena, 800, 13);
 
-    // Panel SCORE del pack (sin agrandar) con el numero en su parte oscura
+    // puntaje
     QGraphicsPixmapItem *panelPuntaje = escena->addPixmap(cargarSprite(":/ui/hud_score_panel_00.png", 1));
     panelPuntaje->setPos(285, 14);
     panelPuntaje->setZValue(10);
@@ -46,8 +46,7 @@ void Hud::crearFranjaSuperior(QGraphicsScene *escena){
     textoPuntaje->setZValue(11);
 }
 
-// Panel WIND del pack debajo de la franja: el anemometro va en el hueco (67, 6) y las barras en (13, 27).
-// La rosa de los vientos mide 48 x 48 y no cabe en el panel, por eso va a su derecha
+// panel viento
 void Hud::crearPanelViento(QGraphicsScene *escena){
     QGraphicsPixmapItem *panelViento = escena->addPixmap(cargarSprite(":/viento/hud_wind_panel_00.png", 1));
     panelViento->setPos(10, 63);
@@ -64,19 +63,19 @@ void Hud::crearPanelViento(QGraphicsScene *escena){
     anemometro->setPos(10 + 67, 63 + 6);
     anemometro->setZValue(11);
 
-    // Sin viento se ve la rosa sin aguja
+    // calma
     rosaSinAguja = cargarSprite(":/viento/compass_rose_base_00.png", 1);
     rosaVientos = escena->addPixmap(rosaSinAguja);
     rosaVientos->setPos(10 + 108 + 6, 63 - 2);
     rosaVientos->setZValue(10);
 }
 
-// Indicador de combustible: el marco vacio del pack y encima una barra que se achica
+// gasolina
 void Hud::crearIndicadorCombustible(QGraphicsScene *escena){
     indicadorCombustible = escena->addPixmap(cargarSprite(":/ui/hud_fuel_gauge_03.png"));
     indicadorCombustible->setPos(592, 14);
     indicadorCombustible->setZValue(10);
-    // La parte de adentro del marco mide 146 x 8 pixeles (73 x 4 en la imagen original)
+    // barra
     barraCombustible = escena->addRect(0, 0, 146, 8, Qt::NoPen, QBrush(QColor(90, 200, 80)));
     barraCombustible->setPos(592 + 38, 14 + 12);
     barraCombustible->setZValue(11);
@@ -84,7 +83,7 @@ void Hud::crearIndicadorCombustible(QGraphicsScene *escena){
     barraCombustible->hide();
 }
 
-// Panel debajo de la franja, a la derecha, con las balas que quedan y las monedas
+// balas y monedas
 void Hud::crearPanelBalasYMonedas(QGraphicsScene *escena){
     QPen bordeDorado(QColor(240, 192, 48), 3);
     QBrush fondoAzul(QColor(16, 24, 56, 210));
@@ -103,8 +102,7 @@ void Hud::crearPanelBalasYMonedas(QGraphicsScene *escena){
     textoMonedas->setZValue(11);
 }
 
-// Debajo del panel de balas: si el escudo esta listo, encendido o recargando.
-// Solo se ve si el jugador ya compro el escudo
+// escudo
 void Hud::crearPanelEscudo(QGraphicsScene *escena){
     QPen bordeDorado(QColor(240, 192, 48), 3);
     QBrush fondoAzul(QColor(16, 24, 56, 210));
@@ -117,9 +115,9 @@ void Hud::crearPanelEscudo(QGraphicsScene *escena){
     textoEscudo->hide();
 }
 
-// Aviso grande, panel de fin de mision y cartel del nivel (todos empiezan escondidos)
+// avisos
 void Hud::crearAvisosYMensajes(QGraphicsScene *escena){
-    // Aviso grande debajo de la franja (misiles, sin combustible...)
+    // alerta
     textoAlerta = crearTexto(escena, 212, 66);
     textoAlerta->setFont(QFont("Consolas", 20, QFont::Bold));
     textoAlerta->setDefaultTextColor(QColor(255, 200, 60));
@@ -128,7 +126,7 @@ void Hud::crearAvisosYMensajes(QGraphicsScene *escena){
     textoAlerta->setZValue(12);
     textoAlerta->hide();
 
-    // Panel del mensaje de fin de mision
+    // panel final
     QPen bordeDorado(QColor(240, 192, 48), 6);
     QBrush fondoAzul(QColor(16, 24, 56, 230));
     panelMensaje = escena->addRect(212, 80, 600, 480, bordeDorado, fondoAzul);
@@ -142,7 +140,7 @@ void Hud::crearAvisosYMensajes(QGraphicsScene *escena){
     textoMensaje->setZValue(21);
     ocultarMensaje();
 
-    // Cartel con el numero y nombre del nivel, se muestra unos segundos al empezar
+    // cartel nivel
     bannerNivel = escena->addPixmap(QPixmap());
     bannerNivel->setZValue(15);
     textoNombreNivel = crearTexto(escena, 212, 215);
@@ -152,7 +150,7 @@ void Hud::crearAvisosYMensajes(QGraphicsScene *escena){
     ocultarNivel();
 }
 
-// Centra el texto dentro de su ancho (setTextWidth)
+// centrar
 void Hud::centrarTexto(QGraphicsTextItem *texto){
     QTextOption opcionCentrado(Qt::AlignHCenter);
     texto->document()->setDefaultTextOption(opcionCentrado);
@@ -160,8 +158,7 @@ void Hud::centrarTexto(QGraphicsTextItem *texto){
 
 void Hud::setModoArcade(bool esArcade){
     modoArcade = esArcade;
-    // "ETAPA 10" es mas largo que "NIVEL 1": en el arcade el texto se corre a la izquierda
-    // para no tapar el indicador de combustible
+    // modo arcade
     if(modoArcade){
         textoNivel->setPos(428, 13);
     } else {
@@ -169,8 +166,7 @@ void Hud::setModoArcade(bool esArcade){
     }
 }
 
-// En los niveles: civiles / meta, NIVEL y el tiempo que queda.
-// En el arcade: civiles rescatados, ETAPA (numeroNivel) y el tiempo jugado (cuenta hacia arriba)
+// actualizar hud
 void Hud::actualizar(int vidas, int rescatados, int metaRescatados, double segundos, int numeroNivel, int puntaje){
     for(int i = 0; i < vidasMaximas; i++){
         if(i < vidas){
@@ -192,7 +188,7 @@ void Hud::actualizar(int vidas, int rescatados, int metaRescatados, double segun
 
     textoRescatados->setPlainText(QString::number(rescatados) + "/" + QString::number(metaRescatados));
     textoNivel->setPlainText("NIVEL " + QString::number(numeroNivel));
-    // En los ultimos 20 segundos el tiempo se pinta de rojo
+    // rojo
     if(segundos < 20){
         textoTiempo->setDefaultTextColor(QColor(255, 80, 80));
     } else {
@@ -217,7 +213,7 @@ void Hud::ocultarMensaje(){
     textoMensaje->hide();
 }
 
-// El cartel LEVEL con el nombre del nivel debajo; en el arcade no hay cartel, solo el texto
+// mostrar nivel
 void Hud::mostrarNivel(const QString &rutaBanner, const QString &nombreNivel){
     textoNombreNivel->setPlainText(nombreNivel);
     textoNombreNivel->show();
@@ -236,10 +232,9 @@ void Hud::ocultarNivel(){
     textoNombreNivel->hide();
 }
 
-// Fuerza del viento de 0 (calma) a 3. vientoX es una corriente (px/s) y vientoY una aceleracion (px/s2),
-// por eso cada uno se divide entre su propia medida
+// fuerza viento
 int Hud::fuerzaViento(double vientoX, double vientoY){
-    // Se trabaja con el valor positivo (no importa hacia donde sople)
+    // valor absoluto
     double fuerzaX = vientoX;
     if(fuerzaX < 0){
         fuerzaX = -fuerzaX;
@@ -248,14 +243,14 @@ int Hud::fuerzaViento(double vientoX, double vientoY){
     if(fuerzaY < 0){
         fuerzaY = -fuerzaY;
     }
-    // Calma: muy poco viento de lado y muy poco hacia arriba o abajo
+    // calma
     if(fuerzaX <= 10){
         if(fuerzaY <= 80){
             return 0;
         }
     }
 
-    // Se usa la parte que empuja mas
+    // el mayor
     double mayor = fuerzaX / 40;
     if(fuerzaY / 150 > mayor){
         mayor = fuerzaY / 150;
@@ -267,13 +262,12 @@ int Hud::fuerzaViento(double vientoX, double vientoY){
     return fuerza;
 }
 
-// Panel WIND: barras con la fuerza, el anemometro y la rosa con la aguja hacia donde empuja el viento
+// mostrar viento
 void Hud::mostrarViento(double vientoX, double vientoY, double segundosTranscurridos){
     int fuerza = fuerzaViento(vientoX, vientoY);
     barrasViento->setPixmap(imagenesFuerzaViento[fuerza]);
 
-    // El anemometro gira mas rapido con mas fuerza: con fuerza 2 su tiempo corre el doble.
-    // Con fuerza 0 el tiempo no avanza y se queda quieto
+    // girar
     animacionAnemometro.actualizar(segundosTranscurridos * fuerza);
     anemometro->setPixmap(animacionAnemometro.frameActual());
 
@@ -283,8 +277,7 @@ void Hud::mostrarViento(double vientoX, double vientoY, double segundosTranscurr
         return;
     }
 
-    // La direccion se arma como en una brujula: n (arriba) o s (abajo) y despues e (derecha) o w (izquierda).
-    // En Qt la y positiva es hacia abajo
+    // direccion
     QString direccion = "";
     if(vientoY < -80){
         direccion = "n";
@@ -297,7 +290,7 @@ void Hud::mostrarViento(double vientoX, double vientoY, double segundosTranscurr
         direccion = direccion + "w";
     }
 
-    // Solo se cargan los frames cuando cambia la direccion; la aguja tiembla un poco (4 frames)
+    // cambiar aguja
     if(direccion != direccionViento){
         direccionViento = direccion;
         animacionRosa.cargar(":/viento/compass_rose_" + direccion, 4, 0.12, true, false, 1);
@@ -306,7 +299,7 @@ void Hud::mostrarViento(double vientoX, double vientoY, double segundosTranscurr
     rosaVientos->setPixmap(animacionRosa.frameActual());
 }
 
-// La barra cambia de largo y de color: verde, amarilla y roja
+// color barra
 void Hud::mostrarCombustible(bool visible, double porcentaje){
     if(!visible){
         indicadorCombustible->hide();
@@ -329,7 +322,7 @@ void Hud::mostrarCombustible(bool visible, double porcentaje){
     barraCombustible->show();
 }
 
-// Sin balas el numero se pinta de rojo
+// sin balas
 void Hud::mostrarMunicion(int balas){
     textoMunicion->setPlainText(QString::number(balas));
     if(balas == 0){
@@ -343,14 +336,14 @@ void Hud::mostrarMonedas(int monedas){
     textoMonedas->setPlainText(QString::number(monedas));
 }
 
-// Encendido: celeste con los segundos que le quedan. Recargando: gris con los segundos que faltan
+// estado escudo
 void Hud::mostrarEscudo(bool visible, double tiempoActivo, double tiempoRecarga){
     if(!visible){
         panelEscudo->hide();
         textoEscudo->hide();
         return;
     }
-    // Se redondea hacia arriba: con 4.2 segundos dice 5, asi no muestra 0 mientras sigue encendido
+    // redondear
     int segundosActivo = (int)tiempoActivo;
     if(segundosActivo < tiempoActivo){
         segundosActivo++;
@@ -379,7 +372,7 @@ void Hud::mostrarAlerta(const QString &texto, double segundos){
     tiempoAlerta = segundos;
 }
 
-// El aviso se esconde solo cuando se acaba su tiempo
+// esconder alerta
 void Hud::actualizarAlerta(double segundosTranscurridos){
     if(tiempoAlerta <= 0){
         return;
@@ -404,7 +397,7 @@ QGraphicsTextItem *Hud::crearTexto(QGraphicsScene *escena, double x, double y){
     return texto;
 }
 
-// Convierte los segundos a formato mm:ss
+// mm:ss
 QString Hud::formatearTiempo(double segundos){
     int totalSegundos = (int)segundos;
     int minutos = totalSegundos / 60;

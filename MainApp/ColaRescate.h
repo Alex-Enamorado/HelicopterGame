@@ -2,13 +2,13 @@
 #define COLARESCATE_H
 #include "Civil.h"
 
-// Nodo de la cola: guarda un civil y apunta al siguiente
+// nodo
 struct NodoRescate{
     Civil *civil;
     NodoRescate *siguiente;
 };
 
-// Cola FIFO hecha con nodos dinamicos: el primero que llega es el primero que sube
+// cola civiles
 class ColaRescate{
     public:
         ColaRescate();

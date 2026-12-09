@@ -7,7 +7,7 @@
 #include "Constantes.h"
 #include "GestorArchivos.h"
 
-// Pantalla para elegir el nivel; los que todavia no se ganan aparecen bloqueados
+// pantalla niveles
 class PantallaNiveles : public QWidget{
     Q_OBJECT
 

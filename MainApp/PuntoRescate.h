@@ -4,7 +4,7 @@
 #include <QGraphicsPixmapItem>
 #include "ColaRescate.h"
 
-// Punto de extraccion: un helipad en el suelo y una cola de civiles esperando
+// punto rescate
 class PuntoRescate{
     public:
         PuntoRescate(QGraphicsScene *escena, double posicionX, int cantidadCiviles);

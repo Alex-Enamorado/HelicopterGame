@@ -8,7 +8,7 @@ using namespace std;
 
 PantallaHistoria::PantallaHistoria(QWidget *widgetPadre)
     : QWidget(widgetPadre){
-    // Para recibir ENTER, ESPACIO y ESC
+    // recibir teclas
     setFocusPolicy(Qt::StrongFocus);
 
     QLabel *textoHistoria = new QLabel(
@@ -43,12 +43,12 @@ PantallaHistoria::PantallaHistoria(QWidget *widgetPadre)
 }
 
 void PantallaHistoria::keyPressEvent(QKeyEvent *eventoTeclado){
-    // Al mantener una tecla, Windows repite el evento; esas repeticiones se ignoran
+    // ignorar repetidas
     if(eventoTeclado->isAutoRepeat()){
         return;
     }
     int tecla = eventoTeclado->key();
-    // Key_Enter es el ENTER del teclado numerico
+    // enter o espacio
     bool sirveParaSeguir = false;
     if(tecla == Qt::Key_Return){
         sirveParaSeguir = true;

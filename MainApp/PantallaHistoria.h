@@ -2,8 +2,7 @@
 #define PANTALLAHISTORIA_H
 #include <QWidget>
 
-// Pantalla negra con la historia, antes del nivel 1.
-// ENTER, ESPACIO o un click empiezan el nivel; ESC vuelve al menu
+// pantalla historia
 class PantallaHistoria : public QWidget{
     Q_OBJECT
 

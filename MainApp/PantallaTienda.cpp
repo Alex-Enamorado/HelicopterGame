@@ -4,8 +4,7 @@
 
 using namespace std;
 
-// Estilos de los botones de skins y mejoras. Lo que ya es del jugador tiene el texto blanco
-// y lo que falta comprar, gris. El boton de lo que se ve en grande lleva el borde blanco
+// estilos botones
 const QString estiloComprado =
     "QPushButton{background-color:rgba(16, 24, 56, 230); border:3px solid #606878; color:#ffffff;"
     "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}"
@@ -22,11 +21,11 @@ const QString estiloSinComprarSeleccionado =
     "QPushButton{background-color:rgba(16, 24, 56, 230); border:3px solid #ffffff; color:#7080a0;"
     "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}"
     "QPushButton:hover{background-color:#1e3270;}";
-// La skin que se esta usando lleva el borde dorado
+// en uso
 const QString estiloEnUso =
     "QPushButton{background-color:#1e3270; border:3px solid #f0c030; color:#f0c030;"
     "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}";
-// La skin secreta: gris oscuro, no se puede comprar
+// skin secreta
 const QString estiloSecreto =
     "QPushButton{background-color:#787882; border:3px solid #303038; color:#101014;"
     "font-family:Consolas; font-size:16px; font-weight:bold; text-align:left; padding-left:6px;}";
@@ -56,7 +55,7 @@ PantallaTienda::PantallaTienda(QWidget *widgetPadre)
     QHBoxLayout *filaMonedas = crearFilaMonedas();
     QGridLayout *cuadriculaSkins = crearCuadriculaSkins();
 
-    // A la derecha van las monedas, el mensaje y los botones de skins, de arriba hacia abajo
+    // columna derecha
     QVBoxLayout *columnaDerecha = new QVBoxLayout();
     columnaDerecha->setSpacing(8);
     columnaDerecha->addLayout(filaMonedas);
@@ -83,8 +82,7 @@ PantallaTienda::PantallaTienda(QWidget *widgetPadre)
     actualizar();
 }
 
-// A la izquierda: la skin o mejora en grande, su nombre y precio, el boton para comprarla
-// o usarla y, abajo, los botones de las mejoras
+// vista previa
 QVBoxLayout *PantallaTienda::crearVistaPrevia(){
     vistaPrevia = new QLabel(this);
     vistaPrevia->setFixedSize(380, 200);
@@ -123,7 +121,7 @@ QVBoxLayout *PantallaTienda::crearVistaPrevia(){
     return columna;
 }
 
-// Un boton por mejora con su tarjeta del pack (64 x 76), el nombre, la tecla y el precio
+// mejoras
 QHBoxLayout *PantallaTienda::crearFilaMejoras(){
     QHBoxLayout *filaMejoras = new QHBoxLayout();
     filaMejoras->setSpacing(8);
@@ -140,7 +138,7 @@ QHBoxLayout *PantallaTienda::crearFilaMejoras(){
     return filaMejoras;
 }
 
-// Icono de moneda del HUD y el texto con las monedas que hay
+// monedas
 QHBoxLayout *PantallaTienda::crearFilaMonedas(){
     QLabel *iconoMoneda = new QLabel(this);
     iconoMoneda->setPixmap(cargarSprite(":/ui/hud_coin_00.png"));
@@ -155,11 +153,11 @@ QHBoxLayout *PantallaTienda::crearFilaMonedas(){
     return filaMonedas;
 }
 
-// Un boton por skin con su imagen, en dos columnas, y al final la skin secreta
+// botones skins
 QGridLayout *PantallaTienda::crearCuadriculaSkins(){
     QGridLayout *cuadriculaSkins = new QGridLayout();
     cuadriculaSkins->setSpacing(8);
-    // Dos botones por fila: al llenar la columna 1 se pasa a la siguiente fila
+    // dos columnas
     int fila = 0;
     int columna = 0;
     for(int i = 0; i < cantidadSkins; i++){
@@ -185,8 +183,7 @@ QGridLayout *PantallaTienda::crearCuadriculaSkins(){
     connect(botonesSkin[5], &QPushButton::clicked, this, &PantallaTienda::mostrarSkin5);
     connect(botonesSkin[6], &QPushButton::clicked, this, &PantallaTienda::mostrarSkin6);
 
-    // Skin secreta: una skin cualquiera toda en negro. No se conecta a ningun slot,
-    // asi que al tocarla no pasa nada y nunca se puede comprar
+    // skin secreta
     QPixmap silueta = crearSilueta(cargarSprite(":/helicoptero/idle_00.png", 1), QColor(0, 0, 0));
     QPushButton *botonSecreto = new QPushButton("???", this);
     botonSecreto->setFixedSize(216, 44);
@@ -198,7 +195,7 @@ QGridLayout *PantallaTienda::crearCuadriculaSkins(){
     return cuadriculaSkins;
 }
 
-// Vuelve a leer skins.txt cada vez que se abre la pantalla (las monedas cambian al jugar)
+// al abrir
 void PantallaTienda::actualizar(){
     garaje = archivos.leerGaraje();
     skinMostrada = garaje.skinActual;
@@ -208,7 +205,7 @@ void PantallaTienda::actualizar(){
     mostrarGaraje();
 }
 
-// Dibuja de nuevo las monedas, los botones, la vista previa y el boton de comprar
+// redibujar
 void PantallaTienda::mostrarGaraje(){
     textoMonedas->setText("MONEDAS: " + QString::number(garaje.monedas));
     mostrarBotonesSkins();
@@ -217,10 +214,10 @@ void PantallaTienda::mostrarGaraje(){
     mostrarBotonAccion();
 }
 
-// Cada skin dice si esta en uso, si ya es del jugador o cuanto cuesta
+// botones skins
 void PantallaTienda::mostrarBotonesSkins(){
     for(int i = 0; i < cantidadSkins; i++){
-        // La skin que se ve en grande (si no se esta viendo una mejora)
+        // seleccionada
         bool seleccionada = false;
         if(mejoraMostrada == -1){
             if(i == skinMostrada){
@@ -239,7 +236,7 @@ void PantallaTienda::mostrarBotonesSkins(){
                 botonesSkin[i]->setStyleSheet(estiloComprado);
             }
         } else {
-            // Las que faltan muestran su precio
+            // precio
             botonesSkin[i]->setText(nombresSkins[i] + "  " + QString::number(preciosSkins[i]));
             if(seleccionada){
                 botonesSkin[i]->setStyleSheet(estiloSinComprarSeleccionado);
@@ -250,10 +247,10 @@ void PantallaTienda::mostrarBotonesSkins(){
     }
 }
 
-// Cada mejora muestra su tarjeta: normal si ya se compro, gris con candado si no
+// botones mejoras
 void PantallaTienda::mostrarBotonesMejoras(){
     for(int i = 0; i < cantidadMejoras; i++){
-        // La mejora que se ve en grande
+        // seleccionada
         bool seleccionada = false;
         if(i == mejoraMostrada){
             seleccionada = true;
@@ -280,7 +277,7 @@ void PantallaTienda::mostrarBotonesMejoras(){
     }
 }
 
-// Lo que se ve se dibuja en grande (la skin 4 veces y la tarjeta 2), con su nombre y su precio abajo
+// vista previa
 void PantallaTienda::mostrarVistaPrevia(){
     if(mejoraMostrada != -1){
         vistaPrevia->setPixmap(cargarSprite(tarjetasMejoras[mejoraMostrada] + "_01.png", 2));
@@ -306,7 +303,7 @@ void PantallaTienda::mostrarVistaPrevia(){
     textoSkinMostrada->setText(texto);
 }
 
-// El boton dice EN USO, USAR o COMPRAR segun la skin que se ve; con una mejora, YA ES TUYA o COMPRAR
+// texto boton
 void PantallaTienda::mostrarBotonAccion(){
     if(mejoraMostrada != -1){
         if(garaje.tieneMejora[mejoraMostrada]){
@@ -367,7 +364,7 @@ void PantallaTienda::mostrarMejora1(){
     mostrarMejora(1);
 }
 
-// Que hace cada mejora (se muestra al verla y al comprarla)
+// descripcion
 QString PantallaTienda::descripcionMejora(int mejora) const{
     if(mejora == mejoraArma){
         return "Dispara con X (gasta balas).";
@@ -376,7 +373,7 @@ QString PantallaTienda::descripcionMejora(int mejora) const{
            + " s; se puede usar cada " + QString::number(recargaEscudo) + " s.";
 }
 
-// Pone en grande la tarjeta de la mejora que se toco y explica que hace
+// ver mejora
 void PantallaTienda::mostrarMejora(int mejora){
     mejoraMostrada = mejora;
     QString nombre = nombresMejoras[mejora];
@@ -391,7 +388,7 @@ void PantallaTienda::mostrarMejora(int mejora){
     mostrarGaraje();
 }
 
-// Pone en grande la skin que se toco y explica que se puede hacer con ella
+// ver skin
 void PantallaTienda::mostrarSkin(int skin){
     skinMostrada = skin;
     mejoraMostrada = -1;
@@ -408,7 +405,7 @@ void PantallaTienda::mostrarSkin(int skin){
     mostrarGaraje();
 }
 
-// Si la skin ya es del jugador se la pone; si no, la compra si le alcanzan las monedas
+// comprar o usar
 void PantallaTienda::comprarOUsar(){
     if(mejoraMostrada != -1){
         comprarMejora();
@@ -433,7 +430,7 @@ void PantallaTienda::comprarOUsar(){
         return;
     }
 
-    // Se cobra, se agrega al garaje y queda puesta de una vez
+    // cobrar
     garaje.monedas = garaje.monedas - precio;
     garaje.tieneSkin[skin] = true;
     garaje.skinActual = skin;
@@ -443,7 +440,7 @@ void PantallaTienda::comprarOUsar(){
     mostrarGaraje();
 }
 
-// Compra la mejora que se ve si le alcanzan las monedas; queda lista para la proxima partida
+// comprar mejora
 void PantallaTienda::comprarMejora(){
     int mejora = mejoraMostrada;
     if(garaje.tieneMejora[mejora]){
@@ -472,7 +469,7 @@ void PantallaTienda::paintEvent(QPaintEvent *){
     pintor.drawPixmap(0, height() - imagenFondo.height(), imagenFondo);
 }
 
-// Las monedas, skins y mejoras son de cada cuenta (skins.txt en su carpeta)
+// cuenta
 void PantallaTienda::setUsuario(const QString &usuario){
     archivos.setUsuario(usuario);
 }

@@ -17,7 +17,7 @@ GestorRecolectables::~GestorRecolectables(){
     recolectables = nullptr;
 }
 
-// Reserva uno nuevo con new en la primera casilla libre; si esta lleno, no aparece
+// crear
 void GestorRecolectables::crear(TipoRecolectable tipo, double centroX, double centroY){
     for(int i = 0; i < capacidad; i++){
         if(recolectables[i] == nullptr){
@@ -29,7 +29,7 @@ void GestorRecolectables::crear(TipoRecolectable tipo, double centroX, double ce
     }
 }
 
-// Los mueve con el mundo y libera los que salieron por la izquierda sin recogerse
+// mover
 void GestorRecolectables::actualizar(double segundosTranscurridos, double avance){
     for(int i = 0; i < capacidad; i++){
         if(recolectables[i] != nullptr){
@@ -41,7 +41,7 @@ void GestorRecolectables::actualizar(double segundosTranscurridos, double avance
     }
 }
 
-// Si el helicoptero toca uno, devuelve su tipo en tipoRecogido y lo libera
+// recoger
 bool GestorRecolectables::recoger(QGraphicsItem *helicoptero, TipoRecolectable &tipoRecogido){
     for(int i = 0; i < capacidad; i++){
         if(recolectables[i] == nullptr){
@@ -64,7 +64,7 @@ void GestorRecolectables::vaciar(){
     }
 }
 
-// delete tambien lo quita de la escena; la casilla queda en nullptr para no dejar un puntero colgante
+// borrar
 void GestorRecolectables::destruir(int indice){
     delete recolectables[indice];
     recolectables[indice] = nullptr;

@@ -41,7 +41,7 @@ PantallaNiveles::PantallaNiveles(QWidget *widgetPadre)
     }
     filaNiveles->addStretch(1);
 
-    // Sin lambdas: un slot por boton
+    // slot por boton
     connect(botonesNivel[0], &QPushButton::clicked, this, &PantallaNiveles::elegirNivel1);
     connect(botonesNivel[1], &QPushButton::clicked, this, &PantallaNiveles::elegirNivel2);
     connect(botonesNivel[2], &QPushButton::clicked, this, &PantallaNiveles::elegirNivel3);
@@ -60,7 +60,7 @@ PantallaNiveles::PantallaNiveles(QWidget *widgetPadre)
     actualizar();
 }
 
-// Vuelve a leer progreso.txt y tiempos.txt cada vez que se abre la pantalla
+// al abrir
 void PantallaNiveles::actualizar(){
     int nivelDesbloqueado = archivos.leerNivelDesbloqueado();
     Nivel datosNivel;
@@ -103,7 +103,7 @@ void PantallaNiveles::paintEvent(QPaintEvent *){
     pintor.drawPixmap(0, height() - imagenFondo.height(), imagenFondo);
 }
 
-// Los niveles desbloqueados son de cada cuenta (progreso.txt en su carpeta)
+// cuenta
 void PantallaNiveles::setUsuario(const QString &usuario){
     archivos.setUsuario(usuario);
 }

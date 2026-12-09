@@ -3,7 +3,7 @@
 #include <QGraphicsPixmapItem>
 #include "Animacion.h"
 
-// Bala del jugador (va a la derecha) o de un enemigo (va hacia donde estaba el jugador)
+// bala
 class Proyectil : public QGraphicsPixmapItem{
     public:
         Proyectil(double centroX, double centroY, double velocidadHorizontal, double velocidadVertical, bool esEnemiga);
@@ -15,7 +15,7 @@ class Proyectil : public QGraphicsPixmapItem{
         Animacion animacion;
         double velocidadX;
         double velocidadY;
-        QGraphicsPixmapItem *contorno = nullptr;   // borde rojo (hijo), solo en las balas enemigas
+        QGraphicsPixmapItem *contorno = nullptr;   // contorno
 };
 
 #endif

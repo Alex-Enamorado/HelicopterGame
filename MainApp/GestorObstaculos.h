@@ -3,7 +3,7 @@
 #include <QGraphicsScene>
 #include "Obstaculo.h"
 
-// Crea, mueve y libera los obstaculos usando un arreglo dinamico de punteros
+// obstaculos
 class GestorObstaculos{
     public:
         GestorObstaculos(QGraphicsScene *escenaDelJuego);
@@ -22,7 +22,7 @@ class GestorObstaculos{
         int buscarEspacioLibre() const;
 
         QGraphicsScene *escena;
-        Obstaculo **obstaculos;   // cada casilla es nullptr o apunta a un obstaculo creado con new
+        Obstaculo **obstaculos;   // doble puntero
         int capacidad;
 };
 

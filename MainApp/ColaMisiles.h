@@ -2,14 +2,13 @@
 #define COLAMISILES_H
 #include "Misil.h"
 
-// Nodo de la cola: guarda un misil y apunta al que se lanzo despues
+// nodo
 struct NodoMisil{
     Misil *misil;
     NodoMisil *siguiente;
 };
 
-// Cola FIFO con los misiles de las oleadas, en el orden en que se lanzaron.
-// Un misil que explota a mitad de la cola solo se marca; sale cuando llega al frente.
+// cola misiles
 class ColaMisiles{
     public:
         ColaMisiles();

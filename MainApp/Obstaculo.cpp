@@ -7,10 +7,10 @@
 using namespace std;
 
 const double velocidadDron = 120;
-const double subidaGranada = 0.7;      // segundos que tarda la granada en subir: el aviso para esquivarla
-const double duracionFrameRafaga = 0.3;   // fogonazo, explosion y humo duran esto cada uno
+const double subidaGranada = 0.7;      // subida granada
+const double duracionFrameRafaga = 0.3;   // duracion frame
 
-// El tema es el numero de nivel: cada escenario tiene su propio obstaculo alto y bajo
+// segun el nivel
 Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema){
     tipo = tipoDeObstaculo;
     if(tipo == TORRE){
@@ -30,9 +30,9 @@ Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema){
             animacion.cargar(":/obstaculos/ruined_house", 1, 1.0);
         }
     } else if(tipo == RAFAGA){
-        // La explosion tiene tres frames (fogonazo, explosion y humo) y no se repite
+        // explosion
         animacion.cargar(":/obstaculos/flak_burst", 3, duracionFrameRafaga, false);
-        // Mientras sube se ve la granada: la bala del pack, mas grande y girada para que apunte arriba
+        // granada
         QTransform giro;
         giro.rotate(-90);
         imagenGranada = cargarSprite(":/proyectiles/bullet_00.png", 3).transformed(giro);
@@ -46,8 +46,7 @@ Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema){
         rapidezVertical = 40;
     }
     velocidadY = rapidezVertical;
-    // La rafaga empieza como granada; los demas con el primer frame de su animacion.
-    // Todo lo que hace dano lleva un contorno rojo; la granada solo mientras sube (la explosion ya se ve sola)
+    // imagen inicial
     if(tipo == RAFAGA){
         setPixmap(imagenGranada);
         contorno = crearItemContorno(this);
@@ -59,14 +58,14 @@ Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema){
         contorno->setPixmap(animacion.contornoActual());
     }
 
-    // Los estaticos van apoyados en el suelo; los que vuelan aparecen a una altura al azar
+    // altura
     if(tipo == DRON){
         limiteArriba = altoHud + 10;
         limiteAbajo = alturaSuelo - pixmap().height() - 40;
         int alturaInicial = QRandomGenerator::global()->bounded(altoHud + 10, 340);
         setPos(posicionX, alturaInicial);
     } else if(tipo == HELI_ENEMIGO){
-        // El helicoptero enemigo se mece poco: 30 pixeles arriba y abajo de su altura
+        // heli enemigo
         int alturaBase = QRandomGenerator::global()->bounded(110, 300);
         limiteArriba = alturaBase - 30;
         limiteAbajo = alturaBase + 30;
@@ -77,11 +76,11 @@ Obstaculo::Obstaculo(TipoObstaculo tipoDeObstaculo, double posicionX, int tema){
 }
 
 void Obstaculo::actualizar(double segundosTranscurridos, double avance){
-    // Todo el mundo se corre a la izquierda lo que avanzo el helicoptero
+    // mover
     double nuevaX = x() - avance + velocidadX * segundosTranscurridos;
     setX(nuevaX);
 
-    // La torre y la casa no hacen nada mas: estan quietas en el suelo
+    // estaticos
     if(tipo == TORRE){
         return;
     }
@@ -94,7 +93,7 @@ void Obstaculo::actualizar(double segundosTranscurridos, double avance){
         return;
     }
 
-    // Los que vuelan suben y bajan rebotando entre sus dos limites
+    // rebotar
     setY(y() + velocidadY * segundosTranscurridos);
     if(y() < limiteArriba){
         setY(limiteArriba);
@@ -114,18 +113,17 @@ bool Obstaculo::salioDePantalla() const{
     return x() + pixmap().width() < 0;
 }
 
-// La artilleria dispara desde el suelo: la granada sale debajo del punto donde va a explotar
-// y sube con la velocidad justa para llegar a esa altura en subidaGranada segundos
+// apuntar granada
 void Obstaculo::apuntar(double centroX, double centroY){
     objetivoY = centroY;
     double esquinaX = centroX - pixmap().width() / 2.0;
     setPos(esquinaX, alturaSuelo);
     double centroInicialY = alturaSuelo + pixmap().height() / 2.0;
     double distancia = centroInicialY - objetivoY;
-    velocidadY = -distancia / subidaGranada;   // negativa porque sube
+    velocidadY = -distancia / subidaGranada;   // sube
 }
 
-// La granada sube; al llegar a su altura explota en ese punto y se ve la explosion
+// subir granada
 void Obstaculo::actualizarRafaga(double segundosTranscurridos){
     if(exploto){
         tiempoExplosion += segundosTranscurridos;
@@ -137,15 +135,14 @@ void Obstaculo::actualizarRafaga(double segundosTranscurridos){
     setY(y() + velocidadY * segundosTranscurridos);
     double centroY = y() + pixmap().height() / 2.0;
     if(centroY > objetivoY){
-        return;   // todavia no llega
+        return;   // todavia no
     }
-    // Llego: se pone justo en su altura y explota ahi
+    // ya llego
     setY(objetivoY - pixmap().height() / 2.0);
     explotar();
 }
 
-// La granada explota donde esta: al llegar a su altura o al chocar con el helicoptero.
-// La explosion queda centrada donde estaba la granada y ya no se ve su contorno
+// explotar
 void Obstaculo::explotar(){
     double centroX = x() + pixmap().width() / 2.0;
     double centroY = y() + pixmap().height() / 2.0;
@@ -155,15 +152,15 @@ void Obstaculo::explotar(){
     contorno->hide();
 }
 
-// Pone el centro del sprite en el punto dado
+// centrar
 void Obstaculo::colocarCentro(double centroX, double centroY){
-    // setPos recibe la esquina de arriba a la izquierda: se resta la mitad del tamano para centrarla
+    // centrar
     double esquinaX = centroX - pixmap().width() / 2.0;
     double esquinaY = centroY - pixmap().height() / 2.0;
     setPos(esquinaX, esquinaY);
 }
 
-// Solo la rafaga termina sola, cuando ya se vio su explosion
+// ya termino
 bool Obstaculo::termino() const{
     if(tipo != RAFAGA){
         return false;
@@ -171,7 +168,7 @@ bool Obstaculo::termino() const{
     return animacion.termino();
 }
 
-// La rafaga es una granada mientras sube, antes de explotar
+// es granada
 bool Obstaculo::esGranada() const{
     if(tipo != RAFAGA){
         return false;
@@ -182,8 +179,7 @@ bool Obstaculo::esGranada() const{
     return true;
 }
 
-// La granada hace dano si toca al helicoptero mientras sube; ya explotada, solo lastima
-// en el fogonazo y la explosion, no en el humo
+// hace dano
 bool Obstaculo::esPeligroso() const{
     if(tipo == RAFAGA){
         if(!exploto){
@@ -195,7 +191,7 @@ bool Obstaculo::esPeligroso() const{
     return true;
 }
 
-// Las balas atraviesan la explosion de la artilleria
+// deja pasar balas
 bool Obstaculo::detieneBalas() const{
     if(tipo == RAFAGA){
         return false;
@@ -223,13 +219,13 @@ bool Obstaculo::puedeDisparar() const{
     return false;
 }
 
-// Cuenta el tiempo hasta el siguiente disparo; el helicoptero enemigo dispara mas seguido
+// listo para disparar
 bool Obstaculo::listoParaDisparar(double segundosTranscurridos, double intervalo){
     tiempoParaDisparar -= segundosTranscurridos;
     if(tiempoParaDisparar > 0){
         return false;
     }
-    // generateDouble da un numero al azar entre 0 y 1, asi la variacion queda entre 0.8 y 1.2
+    // random
     double azar = QRandomGenerator::global()->generateDouble();
     double variacion = 0.8 + azar * 0.4;
     tiempoParaDisparar = intervalo * variacion;
@@ -239,7 +235,7 @@ bool Obstaculo::listoParaDisparar(double segundosTranscurridos, double intervalo
     return true;
 }
 
-// Solo se marca; Juego hace la explosion y lo libera en procesarDerribos()
+// derribar
 void Obstaculo::derribar(bool porJugador){
     derribado = true;
     derribadoPorJugador = porJugador;
@@ -253,7 +249,7 @@ bool Obstaculo::fueDerribadoPorJugador() const{
     return derribadoPorJugador;
 }
 
-// Puntos que gana el jugador si lo derriba con una bala
+// puntos
 int Obstaculo::getPuntos() const{
     if(tipo == HELI_ENEMIGO){
         return 150;
@@ -264,7 +260,7 @@ int Obstaculo::getPuntos() const{
     return 0;
 }
 
-// Monedas que suelta al ser derribado por el jugador
+// monedas
 int Obstaculo::getMonedas() const{
     if(tipo == HELI_ENEMIGO){
         return 3;

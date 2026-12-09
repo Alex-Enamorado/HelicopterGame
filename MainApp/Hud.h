@@ -8,7 +8,7 @@
 #include "Constantes.h"
 #include "Animacion.h"
 
-// Informacion de la partida en la franja de arriba y mensajes de fin de mision
+// hud
 class Hud{
     public:
         Hud(QGraphicsScene *escena);
@@ -41,20 +41,20 @@ class Hud{
         void centrarTexto(QGraphicsTextItem *texto);
         QGraphicsTextItem *crearTexto(QGraphicsScene *escena, double x, double y);
 
-        // La escena es la duena de todos estos items y los borra al final
+        // items
         QGraphicsPixmapItem *corazones[vidasMaximas];
         QGraphicsTextItem *textoRescatados;
         QGraphicsTextItem *textoNivel;
         QGraphicsTextItem *textoTiempo;
         QGraphicsTextItem *textoPuntaje;
         QGraphicsPixmapItem *barrasViento;
-        QPixmap imagenesFuerzaViento[4];   // barras de fuerza 0, 1, 2 y 3
+        QPixmap imagenesFuerzaViento[4];   // barras
         QGraphicsPixmapItem *anemometro;
         Animacion animacionAnemometro;
         QGraphicsPixmapItem *rosaVientos;
         QPixmap rosaSinAguja;
         Animacion animacionRosa;
-        QString direccionViento;            // direccion de la aguja cargada (vacio = calma)
+        QString direccionViento;            // direccion
         QGraphicsPixmapItem *indicadorCombustible;
         QGraphicsRectItem *barraCombustible;
         QGraphicsTextItem *textoMunicion;

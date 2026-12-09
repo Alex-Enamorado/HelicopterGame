@@ -13,9 +13,7 @@
 #include "VistaJuego.h"
 #include "GestorArchivos.h"
 
-// Ventana de 1024x600 que cambia entre la pantalla de entrar, el menu, las instrucciones, los niveles, los records, el shop,
-// el audio, la historia (antes del nivel 1) y el juego
-// (por niveles o en modo arcade)
+// ventana principal
 class VentanaPrincipal : public QStackedWidget{
     Q_OBJECT
 
@@ -53,7 +51,7 @@ class VentanaPrincipal : public QStackedWidget{
         Juego *juego;
         VistaJuego *vistaJuego;
         GestorArchivos archivos;
-        int puntajeDespuesDeHistoria = 0;   // con el que empieza el nivel 1 al terminar la historia
+        int puntajeDespuesDeHistoria = 0;   // puntaje guardado
 };
 
 #endif

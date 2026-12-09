@@ -3,7 +3,7 @@
 #include <QGraphicsPixmapItem>
 #include "Animacion.h"
 
-// Persona que espera ser rescatada junto al helipad
+// civil
 class Civil : public QGraphicsPixmapItem{
     public:
         Civil(double posicionX, double posicionY);

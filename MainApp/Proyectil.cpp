@@ -7,14 +7,14 @@ using namespace std;
 Proyectil::Proyectil(double centroX, double centroY, double velocidadHorizontal, double velocidadVertical, bool esEnemiga){
     velocidadX = velocidadHorizontal;
     velocidadY = velocidadVertical;
-    // La bala enemiga usa el mismo sprite reflejado, para que apunte a la izquierda
+    // voltear
     animacion.cargar(":/proyectiles/bullet", 2, 0.05, true, esEnemiga);
     setPixmap(animacion.frameActual());
-    // setPos recibe la esquina de arriba a la izquierda: se resta la mitad del tamano para centrarla
+    // centrar
     double esquinaX = centroX - pixmap().width() / 2.0;
     double esquinaY = centroY - pixmap().height() / 2.0;
     setPos(esquinaX, esquinaY);
-    // Las balas enemigas hacen dano: llevan contorno rojo. Las del jugador no
+    // contorno rojo
     if(esEnemiga){
         animacion.prepararContornos();
         contorno = crearItemContorno(this);
@@ -33,19 +33,19 @@ void Proyectil::actualizar(double segundosTranscurridos, double avance){
     }
 }
 
-// Sale por cualquier lado de la zona de juego
+// fuera de pantalla
 bool Proyectil::salioDePantalla() const{
     if(x() > anchoEscena){
-        return true;   // por la derecha
+        return true;   // derecha
     }
     if(x() + pixmap().width() < 0){
-        return true;   // por la izquierda
+        return true;   // izquierda
     }
     if(y() + pixmap().height() < altoHud){
-        return true;   // por arriba
+        return true;   // arriba
     }
     if(y() > alturaSuelo){
-        return true;   // por abajo
+        return true;   // abajo
     }
     return false;
 }

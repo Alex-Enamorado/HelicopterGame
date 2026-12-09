@@ -3,7 +3,7 @@
 #include <QGraphicsScene>
 #include "Efecto.h"
 
-// Arreglo dinamico de punteros con los efectos que se estan viendo
+// efectos
 class GestorEfectos{
     public:
         GestorEfectos(QGraphicsScene *escenaDelJuego);
@@ -17,7 +17,7 @@ class GestorEfectos{
         void destruir(int indice);
 
         QGraphicsScene *escena;
-        Efecto **efectos;   // cada casilla es nullptr o apunta a un efecto creado con new
+        Efecto **efectos;   // doble puntero
         int capacidad;
 };
 

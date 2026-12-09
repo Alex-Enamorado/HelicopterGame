@@ -9,12 +9,11 @@ void Animacion::cargar(const QString &rutaBase, int cantidad, double segundosEnt
         cantidad = maximoFrames;
     }
 
-    // Los archivos se llaman, por ejemplo, idle_00.png, idle_01.png, ...
+    // carga frames
     for(int i = 0; i < cantidad; i++){
         QString ruta = rutaBase + "_0" + QString::number(i) + ".png";
         frames[i] = cargarSprite(ruta, escala);
-        // Algunos sprites miran a la derecha y se necesitan mirando a la izquierda:
-        // escalar x por -1 es como verlos en un espejo
+        // voltear imagen
         if(reflejar){
             QTransform espejo;
             espejo.scale(-1, 1);
@@ -56,7 +55,7 @@ QPixmap Animacion::frameActual() const{
     return frames[indiceActual];
 }
 
-// Calcula una sola vez el contorno rojo de cada frame (para los objetos con los que se puede chocar)
+// contorno rojo
 void Animacion::prepararContornos(){
     for(int i = 0; i < cantidadFrames; i++){
         contornos[i] = crearContorno(frames[i]);
@@ -67,7 +66,7 @@ QPixmap Animacion::contornoActual() const{
     return contornos[indiceActual];
 }
 
-// Una animacion sin repeticion termina cuando ya mostro su ultimo frame completo
+// si ya termino
 bool Animacion::termino() const{
     return terminada;
 }

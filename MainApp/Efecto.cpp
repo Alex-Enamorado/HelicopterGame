@@ -11,13 +11,13 @@ Efecto::Efecto(TipoEfecto tipoDeEfecto, double centroX, double centroY){
         animacion.cargar(":/efectos/dust_landing", 3, 0.09, false);
     } else if(tipoDeEfecto == HUMO){
         animacion.cargar(":/efectos/smoke_puff", 4, 0.12, false);
-        velocidadY = -45;   // el humo sube
+        velocidadY = -45;   // sube
     } else if(tipoDeEfecto == CORRIENTE_DERECHA){
-        // Corriente de aire que cruza la pantalla con el viento
+        // viento
         animacion.cargar(":/viento/wind_gust", 4, 0.18, false);
         velocidadX = 260;
     } else if(tipoDeEfecto == CORRIENTE_IZQUIERDA){
-        // El sprite sopla a la derecha: se refleja para el viento hacia la izquierda
+        // voltear
         animacion.cargar(":/viento/wind_gust", 4, 0.18, false, true);
         velocidadX = -260;
     } else {
@@ -25,7 +25,7 @@ Efecto::Efecto(TipoEfecto tipoDeEfecto, double centroX, double centroY){
     }
     setPixmap(animacion.frameActual());
 
-    // Los efectos quedan centrados en el punto; el polvo, en cambio, se apoya en el suelo
+    // centrar
     double esquinaX = centroX - pixmap().width() / 2.0;
     double esquinaY = centroY - pixmap().height() / 2.0;
     if(tipoDeEfecto == POLVO){

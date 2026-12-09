@@ -4,7 +4,7 @@ using namespace std;
 
 GestorEfectos::GestorEfectos(QGraphicsScene *escenaDelJuego){
     escena = escenaDelJuego;
-    capacidad = 40;   // alcanza para explosiones, humo, corrientes y la estela de las granadas
+    capacidad = 40;   // max efectos
     efectos = new Efecto*[capacidad];
     for(int i = 0; i < capacidad; i++){
         efectos[i] = nullptr;
@@ -17,12 +17,12 @@ GestorEfectos::~GestorEfectos(){
     efectos = nullptr;
 }
 
-// Si no hay casilla libre el efecto simplemente no se muestra (es solo visual)
+// crear efecto
 void GestorEfectos::crear(TipoEfecto tipo, double centroX, double centroY){
     for(int i = 0; i < capacidad; i++){
         if(efectos[i] == nullptr){
             efectos[i] = new Efecto(tipo, centroX, centroY);
-            // El polvo queda debajo del helicoptero y las corrientes detras de todo lo que vuela
+            // capas
             if(tipo == POLVO){
                 efectos[i]->setZValue(2.5);
             } else if(tipo == CORRIENTE_DERECHA){
@@ -38,7 +38,7 @@ void GestorEfectos::crear(TipoEfecto tipo, double centroX, double centroY){
     }
 }
 
-// Avanza la animacion de cada efecto y libera los que ya terminaron
+// animar efectos
 void GestorEfectos::actualizar(double segundosTranscurridos, double avance){
     for(int i = 0; i < capacidad; i++){
         if(efectos[i] != nullptr){

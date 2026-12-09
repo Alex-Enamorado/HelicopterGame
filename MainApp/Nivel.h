@@ -2,7 +2,7 @@
 #define NIVEL_H
 #include <QString>
 
-// Datos de cada nivel: fondo, meta de civiles, tiempo y que tan seguido salen obstaculos
+// nivel
 class Nivel{
     public:
         void cargar(int numeroNivel);
@@ -40,19 +40,19 @@ class Nivel{
         QString rutaBanner;
         int metaCiviles = 5;
         double tiempoLimite = 120;
-        int separacionMinima = 450;    // distancia entre obstaculos, en pixeles
+        int separacionMinima = 450;    // separacion
         int separacionMaxima = 700;
-        int probabilidadDron = 30;     // porcentaje de obstaculos que son drones
-        double vientoX = 0;            // corriente constante hacia adelante, en px/s
-        double vientoY = 0;            // empuje vertical constante, en px/s2 (positivo = hacia abajo)
-        double turbulencia = 0;        // fuerza de las rafagas al azar (0 = sin tormenta)
-        bool usaCombustible = false;   // en los niveles 2 y 3 hay que repostar
-        int probabilidadHeli = 0;      // porcentaje de obstaculos que son helicopteros enemigos
-        double intervaloDisparoEnemigo = 4;   // segundos entre disparos de cada enemigo
-        int misilesPorOleada = 0;      // 0 = sin misiles
-        double intervaloOleada = 20;   // segundos entre una oleada y la siguiente
-        bool tieneArtilleria = false;  // el hilo secundario calcula hacia donde dispara
-        bool toleranciaCero = false;   // un aterrizaje brusco o un golpe fuerte contra el techo destruye el helicoptero
+        int probabilidadDron = 30;     // % drones
+        double vientoX = 0;            // viento x
+        double vientoY = 0;            // viento y
+        double turbulencia = 0;        // rafagas
+        bool usaCombustible = false;   // gasolina
+        int probabilidadHeli = 0;      // % helis
+        double intervaloDisparoEnemigo = 4;   // disparo enemigo
+        int misilesPorOleada = 0;      // misiles
+        double intervaloOleada = 20;   // entre oleadas
+        bool tieneArtilleria = false;  // artilleria
+        bool toleranciaCero = false;   // tolerancia cero
 };
 
 #endif

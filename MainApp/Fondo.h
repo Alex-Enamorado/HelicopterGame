@@ -4,7 +4,7 @@
 #include <QGraphicsPixmapItem>
 #include <QString>
 
-// Fondo del nivel: dos copias de la misma imagen que se desplazan juntas
+// fondo
 class Fondo{
     public:
         Fondo(QGraphicsScene *escena);
@@ -15,7 +15,7 @@ class Fondo{
     private:
         void acomodarPartes();
 
-        // La escena es la duena de estos items y los borra al final
+        // partes
         QGraphicsPixmapItem *primeraParte;
         QGraphicsPixmapItem *segundaParte;
         double anchoImagen = 0;

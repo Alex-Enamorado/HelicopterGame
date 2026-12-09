@@ -4,7 +4,7 @@
 using namespace std;
 
 Civil::Civil(double posicionX, double posicionY){
-    // Se escoge al azar si es hombre, mujer o nino
+    // tipo random
     int tipo = QRandomGenerator::global()->bounded(3);
     if(tipo == 0){
         animacionSaludar.cargar(":/rescate/man_wave", 2, 0.3);

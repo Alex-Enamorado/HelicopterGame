@@ -17,12 +17,12 @@ PantallaAudio::PantallaAudio(QWidget *widgetPadre)
     QLabel *titulo = new QLabel("AUDIO", this);
     titulo->setStyleSheet("color:#f0c030; font-family:Consolas; font-size:40px; font-weight:bold; background:transparent;");
 
-    // Mismo panel que las otras pantallas; el #panelAudio hace que el borde no se pase a lo de adentro
+    // panel
     QFrame *panel = new QFrame(this);
     panel->setObjectName("panelAudio");
     panel->setStyleSheet("QFrame#panelAudio{background-color:rgba(16, 24, 56, 240); border:4px solid #f0c030;}");
 
-    // MUSIC ON/OFF y SOUND ON/OFF cambian de imagen en mostrarOpciones()
+    // botones on/off
     botonMusica = crearBotonConImagen(":/ui/btn_music_on_00.png", panel, 1.5);
     botonEfectos = crearBotonConImagen(":/ui/btn_sound_on_00.png", panel, 1.5);
     QPushButton *botonBajarMusica = crearBotonConImagen(":/ui/icon_volume_down_00.png", panel, 1.5);
@@ -30,7 +30,7 @@ PantallaAudio::PantallaAudio(QWidget *widgetPadre)
     QPushButton *botonBajarEfectos = crearBotonConImagen(":/ui/icon_volume_down_00.png", panel, 1.5);
     QPushButton *botonSubirEfectos = crearBotonConImagen(":/ui/icon_volume_up_00.png", panel, 1.5);
 
-    // Barra de volumen: una imagen distinta para cada cantidad de rayitas (0 a 5)
+    // barras volumen
     barraMusica = new QLabel(panel);
     barraEfectos = new QLabel(panel);
 
@@ -47,7 +47,7 @@ PantallaAudio::PantallaAudio(QWidget *widgetPadre)
     connect(botonSubirEfectos, &QPushButton::clicked, this, &PantallaAudio::subirEfectos);
     connect(botonVolver, &QPushButton::clicked, this, &PantallaAudio::irAlMenu);
 
-    // Una fila para la musica y otra para los efectos: boton, -, barra y +
+    // filas audio
     QGridLayout *cuadricula = new QGridLayout();
     cuadricula->setHorizontalSpacing(14);
     cuadricula->setVerticalSpacing(16);
@@ -77,12 +77,12 @@ PantallaAudio::PantallaAudio(QWidget *widgetPadre)
     mostrarOpciones();
 }
 
-// Al entrar, todo lo que se guarde va a opciones.txt de esa cuenta
+// cuenta
 void PantallaAudio::setUsuario(const QString &usuario){
     archivos.setUsuario(usuario);
 }
 
-// Cada vez que se abre: lee opciones.txt, lo pone en los sonidos de prueba y empieza la musica
+// al abrir
 void PantallaAudio::actualizar(){
     opciones = archivos.leerOpciones();
     sonidos.setMusicaActiva(opciones.musica);
@@ -94,7 +94,7 @@ void PantallaAudio::actualizar(){
     mostrarOpciones();
 }
 
-// Pone en los botones y en las barras lo que dice opciones
+// mostrar opciones
 void PantallaAudio::mostrarOpciones(){
     QString rutaMusica = ":/ui/btn_music_off_00.png";
     if(opciones.musica){
@@ -108,21 +108,21 @@ void PantallaAudio::mostrarOpciones(){
     }
     botonEfectos->setIcon(QIcon(cargarSprite(rutaEfectos, 1.5)));
 
-    // volume_bar_00.png no tiene rayitas encendidas y volume_bar_05.png las tiene todas
+    // imagen barra
     QString rutaBarraMusica = ":/ui/volume_bar_0" + QString::number(opciones.volumenMusica) + ".png";
     barraMusica->setPixmap(cargarSprite(rutaBarraMusica, 2));
     QString rutaBarraEfectos = ":/ui/volume_bar_0" + QString::number(opciones.volumenEfectos) + ".png";
     barraEfectos->setPixmap(cargarSprite(rutaBarraEfectos, 2));
 }
 
-// MUSIC ON/OFF: alternarMusica() tambien pausa o sigue la musica que esta sonando
+// prender musica
 void PantallaAudio::cambiarMusica(){
     opciones.musica = sonidos.alternarMusica();
     archivos.guardarOpciones(opciones);
     mostrarOpciones();
 }
 
-// SOUND ON/OFF: al prenderlos suena una moneda para escucharlos
+// prender sonido
 void PantallaAudio::cambiarEfectos(){
     opciones.efectos = sonidos.alternarEfectos();
     sonidos.reproducir(SONIDO_MONEDA);
@@ -148,7 +148,7 @@ void PantallaAudio::subirMusica(){
     mostrarOpciones();
 }
 
-// Al cambiar el volumen de los efectos suena una moneda con el volumen nuevo
+// bajar volumen
 void PantallaAudio::bajarEfectos(){
     if(opciones.volumenEfectos > 0){
         opciones.volumenEfectos = opciones.volumenEfectos - 1;
@@ -169,7 +169,7 @@ void PantallaAudio::subirEfectos(){
     mostrarOpciones();
 }
 
-// La musica de prueba se apaga al volver al menu
+// volver al menu
 void PantallaAudio::irAlMenu(){
     sonidos.detenerMusica();
     emit volver();

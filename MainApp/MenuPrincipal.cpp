@@ -14,11 +14,11 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     imagenFondo = cargarSprite(":/fondos/map1_city.png");
     colorCielo = imagenFondo.toImage().pixelColor(0, 0);
 
-    // El logo y los botones van a 1.5x para que quepan todos en la ventana
+    // logo
     QLabel *logoDelJuego = new QLabel(this);
     logoDelJuego->setPixmap(cargarSprite(":/ui/logo_00.png", 1.5));
 
-    // Nombre de la cuenta que inicio sesion: es el que sale en los records
+    // nombre piloto
     QLabel *etiquetaNombre = new QLabel("PILOTO:", this);
     etiquetaNombre->setFixedHeight(38);
     etiquetaNombre->setStyleSheet("color:#f0c030; background-color:#101838; border:3px solid #f0c030;"
@@ -29,21 +29,20 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
                                "font-family:Consolas; font-size:20px; padding-left:6px;");
 
     QPushButton *botonJugar = crearBotonConImagen(":/ui/btn_play_00.png", this, 1.5);
-    // El pack no trae boton ARCADE: se armo con sus letras (Herramientas/crear_boton_arcade.ps1)
+    // boton arcade
     QPushButton *botonArcade = crearBotonConImagen(":/ui/btn_arcade_00.png", this, 1.5);
     botonContinuar = crearBotonConImagen(":/ui/btn_continue_00.png", this, 1.5);
     QPushButton *botonNiveles = crearBotonConImagen(":/ui/btn_levels_00.png", this, 1.5);
     QPushButton *botonRecords = crearBotonConImagen(":/ui/btn_records_00.png", this, 1.5);
-    // SHOP abre la tienda de skins
+    // tienda
     QPushButton *botonTienda = crearBotonConImagen(":/ui/btn_shop_00.png", this, 1.5);
-    // Instrucciones (?) y audio (parlante) son iconos chicos en la esquina de arriba a la derecha;
-    // el texto de ayuda sale al dejar el mouse encima
+    // iconos chicos
     QPushButton *botonInstrucciones = crearBotonConImagen(":/ui/icon_instructions_00.png", this, 1.5);
     botonInstrucciones->setToolTip("Instrucciones");
     QPushButton *botonAudio = crearBotonConImagen(":/ui/icon_audio_00.png", this, 1.5);
     botonAudio->setToolTip("Audio: musica y efectos");
     QPushButton *botonSalir = crearBotonConImagen(":/ui/btn_exit_00.png", this, 1.5);
-    // LOGOUT cierra la sesion y vuelve a la pantalla de entrar
+    // cerrar sesion
     QPushButton *botonCerrarSesion = crearBotonConImagen(":/ui/btn_logout_00.png", this, 1.5);
 
     connect(botonJugar, &QPushButton::clicked, this, &MenuPrincipal::jugar);
@@ -57,7 +56,7 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     connect(botonSalir, &QPushButton::clicked, this, &MenuPrincipal::salir);
     connect(botonCerrarSesion, &QPushButton::clicked, this, &MenuPrincipal::cerrarSesion);
 
-    // Esquina de arriba a la derecha: los dos iconos chicos
+    // esquina derecha
     QHBoxLayout *filaIconos = new QHBoxLayout();
     filaIconos->setContentsMargins(0, 0, 14, 0);
     filaIconos->setSpacing(8);
@@ -71,8 +70,7 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     filaNombre->addWidget(textoNombre);
     filaNombre->addStretch(1);
 
-    // Los botones grandes van en una cuadricula de tres columnas.
-    // Fila 0: las formas de jugar. Fila 1: niveles, records y tienda
+    // botones grandes
     QGridLayout *cuadricula = new QGridLayout();
     cuadricula->setSpacing(10);
     cuadricula->addWidget(botonJugar, 0, 0);
@@ -87,7 +85,7 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     filaBotones->addLayout(cuadricula);
     filaBotones->addStretch(1);
 
-    // Ultima fila, un poco separada: cerrar la sesion o salir del juego
+    // salir
     QHBoxLayout *filaSalir = new QHBoxLayout();
     filaSalir->setSpacing(10);
     filaSalir->addStretch(1);
@@ -113,14 +111,14 @@ void MenuPrincipal::setNombreJugador(const QString &nombre){
     textoNombre->setText(nombre);
 }
 
-// CONTINUE solo se puede usar si hay una partida guardada (Qt lo dibuja gris si no)
+// boton continuar
 void MenuPrincipal::setPuedeContinuar(bool hayPartida){
     botonContinuar->setEnabled(hayPartida);
 }
 
 void MenuPrincipal::paintEvent(QPaintEvent *){
     QPainter pintor(this);
-    // El fondo mide 540 de alto; la franja de arriba se pinta del color del cielo
+    // pintar fondo
     pintor.fillRect(rect(), colorCielo);
     pintor.drawPixmap(0, height() - imagenFondo.height(), imagenFondo);
 }

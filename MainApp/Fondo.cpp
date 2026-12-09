@@ -20,18 +20,18 @@ void Fondo::cargar(const QString &rutaImagen){
     acomodarPartes();
 }
 
-// Mueve el fondo hacia la izquierda la distancia que avanzo el helicoptero
+// mover fondo
 void Fondo::desplazar(double distancia){
     posicionX -= distancia;
 
-    // Cuando la primera copia sale completa por la izquierda, vuelve a empezar
+    // reinicia
     if(posicionX <= -anchoImagen){
         posicionX += anchoImagen;
     }
     acomodarPartes();
 }
 
-// La segunda copia siempre va pegada a la derecha de la primera
+// segunda copia
 void Fondo::acomodarPartes(){
     primeraParte->setPos(posicionX, altoHud);
     segundaParte->setPos(posicionX + anchoImagen, altoHud);

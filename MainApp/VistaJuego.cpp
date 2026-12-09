@@ -10,11 +10,11 @@ VistaJuego::VistaJuego(Juego *juegoAMostrar, QWidget *widgetPadre)
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setFrameShape(QFrame::NoFrame);
-    // El fondo se mueve en cada cuadro, asi que se redibuja toda la vista de una vez
+    // redibujar todo
     setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
 }
 
-// Al mantener una tecla, Windows repite el evento; esas repeticiones se ignoran
+// ignorar repetidas
 void VistaJuego::keyPressEvent(QKeyEvent *eventoTeclado){
     if(eventoTeclado->isAutoRepeat()){
         return;
@@ -29,7 +29,7 @@ void VistaJuego::keyReleaseEvent(QKeyEvent *eventoTeclado){
     juego->procesarTecla(eventoTeclado->key(), false);
 }
 
-// Si la ventana pierde el foco, se sueltan las teclas y se pausa la partida
+// pausa sola
 void VistaJuego::focusOutEvent(QFocusEvent *eventoFoco){
     juego->soltarTeclas();
     juego->pausar();

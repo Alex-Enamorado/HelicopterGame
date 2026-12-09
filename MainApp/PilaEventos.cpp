@@ -10,7 +10,7 @@ PilaEventos::~PilaEventos(){
     vaciar();
 }
 
-// El nuevo evento queda encima de todos
+// apilar
 void PilaEventos::apilar(const QString &descripcion){
     NodoEvento *nuevo = new NodoEvento;
     nuevo->descripcion = descripcion;
@@ -18,7 +18,7 @@ void PilaEventos::apilar(const QString &descripcion){
     tope = nuevo;
 }
 
-// Saca el evento de arriba (el mas reciente) y libera su nodo
+// desapilar
 QString PilaEventos::desapilar(){
     if(estaVacia()){
         return "";

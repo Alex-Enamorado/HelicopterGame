@@ -8,23 +8,20 @@
 
 using namespace std;
 
-// Los archivos van en la carpeta de datos del usuario, que siempre se puede escribir
-// (la carpeta del .exe puede ser de solo lectura si el juego esta en Archivos de programa).
-// Hasta que alguien inicia sesion, los archivos de la cuenta se buscan en esa misma carpeta
+// carpeta datos
 GestorArchivos::GestorArchivos(){
     carpeta = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(carpeta);
     carpetaCuenta = carpeta;
 }
 
-// Desde aqui la partida, el progreso y las monedas se leen y guardan en la carpeta de esa cuenta
+// carpeta cuenta
 void GestorArchivos::setUsuario(const QString &usuario){
     carpetaCuenta = carpeta + "/cuentas/" + usuario;
     QDir().mkpath(carpetaCuenta);
 }
 
-// Ruta completa de un archivo de datos, como texto de C++ para ifstream y ofstream.
-// toLocal8Bit la deja en el formato de Windows (sirve aunque la carpeta tenga tildes)
+// ruta archivo
 string GestorArchivos::rutaDe(const QString &nombreArchivo) const{
     QString ruta = carpeta + "/" + nombreArchivo;
     QByteArray rutaEnBytes = ruta.toLocal8Bit();
@@ -32,7 +29,7 @@ string GestorArchivos::rutaDe(const QString &nombreArchivo) const{
     return rutaFinal;
 }
 
-// Igual que rutaDe, pero dentro de la carpeta de la cuenta que inicio sesion
+// ruta cuenta
 string GestorArchivos::rutaDeCuenta(const QString &nombreArchivo) const{
     QString ruta = carpetaCuenta + "/" + nombreArchivo;
     QByteArray rutaEnBytes = ruta.toLocal8Bit();
@@ -40,17 +37,14 @@ string GestorArchivos::rutaDeCuenta(const QString &nombreArchivo) const{
     return rutaFinal;
 }
 
-// La clave no se guarda: se guarda su huella SHA-256 (64 letras y numeros). Con la misma clave
-// sale siempre la misma huella, pero con la huella no se puede saber la clave.
-// Se le junta el usuario para que dos cuentas con la misma clave tengan huellas distintas
+// hash clave
 QString GestorArchivos::calcularHuella(const QString &usuario, const QString &clave) const{
     QString texto = usuario.toUpper() + ":" + clave;
     QByteArray huella = QCryptographicHash::hash(texto.toUtf8(), QCryptographicHash::Sha256);
     return QString(huella.toHex());
 }
 
-// cuentas.txt tiene un renglon por cuenta: usuario;huella.
-// Busca sin distinguir mayusculas y devuelve el usuario como se guardo, o "" si no existe
+// buscar cuenta
 QString GestorArchivos::buscarCuenta(const QString &usuario) const{
     ifstream archivo(rutaDe("cuentas.txt"));
     if(!archivo.is_open()){
@@ -71,12 +65,12 @@ QString GestorArchivos::buscarCuenta(const QString &usuario) const{
     return "";
 }
 
-// Agrega la cuenta al final de cuentas.txt. Devuelve false si ya existia o no se pudo escribir
+// nueva cuenta
 bool GestorArchivos::crearCuenta(const QString &usuario, const QString &clave){
     if(buscarCuenta(usuario) != ""){
         return false;
     }
-    // ios::app escribe al final sin borrar las cuentas que ya estaban
+    // agregar al final
     ofstream archivo(rutaDe("cuentas.txt"), ios::app);
     if(!archivo.is_open()){
         return false;
@@ -86,7 +80,7 @@ bool GestorArchivos::crearCuenta(const QString &usuario, const QString &clave){
     return true;
 }
 
-// Calcula la huella de la clave escrita y la compara con la guardada
+// revisar clave
 bool GestorArchivos::revisarClave(const QString &usuario, const QString &clave) const{
     ifstream archivo(rutaDe("cuentas.txt"));
     if(!archivo.is_open()){
@@ -109,29 +103,29 @@ bool GestorArchivos::revisarClave(const QString &usuario, const QString &clave) 
     return false;
 }
 
-// Lee records.txt: un record por renglon con el formato nombre;puntaje;nivel
+// leer records
 int GestorArchivos::leerRecords(Record lista[], int maximo) const{
     ifstream archivo(rutaDe("records.txt"));
     if(!archivo.is_open()){
-        return 0;   // la primera vez el archivo todavia no existe
+        return 0;   // no existe
     }
 
     int cantidad = 0;
     string linea;
     while(cantidad < maximo && getline(archivo, linea)){
-        // section(';', n, n) devuelve la parte n del renglon (empieza en 0)
+        // separar
         QString renglon = QString::fromStdString(linea);
         QString nombre = renglon.section(';', 0, 0);
         QString textoPuntaje = renglon.section(';', 1, 1);
         QString textoNivel = renglon.section(';', 2, 2);
 
-        // toInt dice en esValido si el texto era un numero (por ejemplo "12a" no lo es)
+        // validar numero
         bool puntajeValido = false;
         bool nivelValido = false;
         int puntaje = textoPuntaje.toInt(&puntajeValido);
         int nivel = textoNivel.toInt(&nivelValido);
 
-        // Un renglon danado (sin los ; o con letras en los numeros) se ignora
+        // linea mala
         if(nombre.isEmpty()){
             continue;
         }
@@ -150,13 +144,12 @@ int GestorArchivos::leerRecords(Record lista[], int maximo) const{
     return cantidad;
 }
 
-// Agrega un record, ordena y vuelve a escribir solo los 10 mejores.
-// Devuelve el puesto que obtuvo (1 a 10) o 0 si no entro en la tabla.
+// guardar record
 int GestorArchivos::guardarRecord(const QString &nombre, int puntaje, int nivel){
     Record lista[maximoRecords + 1];
     int cantidad = leerRecords(lista, maximoRecords);
 
-    // El puesto es uno mas que los records que ya tienen un puntaje mayor o igual
+    // calcular puesto
     int puesto = 1;
     for(int i = 0; i < cantidad; i++){
         if(lista[i].puntaje >= puntaje){
@@ -170,10 +163,10 @@ int GestorArchivos::guardarRecord(const QString &nombre, int puntaje, int nivel)
     cantidad++;
     ordenarRecords(lista, cantidad);
     if(cantidad > maximoRecords){
-        cantidad = maximoRecords;   // el ultimo queda fuera de la tabla
+        cantidad = maximoRecords;   // sacar ultimo
     }
 
-    // ofstream borra lo que tenia el archivo y lo escribe de nuevo
+    // reescribir
     ofstream archivo(rutaDe("records.txt"));
     if(!archivo.is_open()){
         return 0;
@@ -189,12 +182,12 @@ int GestorArchivos::guardarRecord(const QString &nombre, int puntaje, int nivel)
     return puesto;
 }
 
-// Ordenamiento por insercion, de mayor a menor puntaje
+// insercion
 void GestorArchivos::ordenarRecords(Record lista[], int cantidad){
     for(int i = 1; i < cantidad; i++){
         Record actual = lista[i];
         int j = i - 1;
-        // Se corren a la derecha los que tienen menos puntos que el actual
+        // correr
         while(j >= 0 && lista[j].puntaje < actual.puntaje){
             lista[j + 1] = lista[j];
             j--;
@@ -203,9 +196,7 @@ void GestorArchivos::ordenarRecords(Record lista[], int cantidad){
     }
 }
 
-// Busqueda lineal sin distinguir mayusculas (se comparan los dos en mayusculas).
-// Como la lista esta ordenada, el primero que coincide es el mejor record de ese jugador.
-// Devuelve -1 si no esta.
+// busqueda lineal
 int GestorArchivos::buscarRecord(const Record lista[], int cantidad, const QString &nombre){
     QString nombreBuscado = nombre.trimmed();
     nombreBuscado = nombreBuscado.toUpper();
@@ -218,7 +209,7 @@ int GestorArchivos::buscarRecord(const Record lista[], int cantidad, const QStri
     return -1;
 }
 
-// tiempos.txt guarda un renglon por nivel: nivel;nombre;segundos
+// mejor tiempo
 bool GestorArchivos::leerMejorTiempo(int nivel, QString &nombre, double &segundos) const{
     ifstream archivo(rutaDe("tiempos.txt"));
     if(!archivo.is_open()){
@@ -236,7 +227,7 @@ bool GestorArchivos::leerMejorTiempo(int nivel, QString &nombre, double &segundo
         int nivelLeido = textoNivel.toInt(&nivelValido);
         double segundosLeidos = textoSegundos.toDouble(&segundosValidos);
 
-        // Se salta el renglon si esta danado o si es de otro nivel
+        // saltar linea
         if(!nivelValido){
             continue;
         }
@@ -253,7 +244,7 @@ bool GestorArchivos::leerMejorTiempo(int nivel, QString &nombre, double &segundo
     return false;
 }
 
-// Guarda el tiempo si es el mejor de ese nivel. Devuelve true si fue un nuevo mejor tiempo.
+// guardar tiempo
 bool GestorArchivos::registrarTiempo(int nivel, const QString &nombre, double segundos){
     if(nivel < 1){
         return false;
@@ -262,7 +253,7 @@ bool GestorArchivos::registrarTiempo(int nivel, const QString &nombre, double se
         return false;
     }
 
-    // Se leen los tres niveles en arreglos fijos (la casilla 0 no se usa)
+    // arreglos
     QString nombres[cantidadNiveles + 1];
     double tiempos[cantidadNiveles + 1];
     bool hayTiempo[cantidadNiveles + 1];
@@ -274,7 +265,7 @@ bool GestorArchivos::registrarTiempo(int nivel, const QString &nombre, double se
         hayTiempo[i] = leerMejorTiempo(i, nombres[i], tiempos[i]);
     }
 
-    // Si ya habia un tiempo igual o mejor, no se cambia nada
+    // no es mejor
     if(hayTiempo[nivel] && tiempos[nivel] <= segundos){
         return false;
     }
@@ -295,7 +286,7 @@ bool GestorArchivos::registrarTiempo(int nivel, const QString &nombre, double se
     return true;
 }
 
-// arcade.txt tiene un solo renglon con la mejor partida del arcade: nombre;puntaje;segundos;etapa
+// leer arcade
 bool GestorArchivos::leerMejorArcade(ResultadoArcade &resultado) const{
     ifstream archivo(rutaDe("arcade.txt"));
     if(!archivo.is_open()){
@@ -319,7 +310,7 @@ bool GestorArchivos::leerMejorArcade(ResultadoArcade &resultado) const{
     double segundosLeidos = textoSegundos.toDouble(&segundosValidos);
     int etapaLeida = textoEtapa.toInt(&etapaValida);
 
-    // Si el archivo fue modificado a mano y no tiene sentido, no se usa
+    // validar
     if(textoNombre.isEmpty()){
         return false;
     }
@@ -348,7 +339,7 @@ bool GestorArchivos::leerMejorArcade(ResultadoArcade &resultado) const{
     return true;
 }
 
-// Guarda la partida del arcade si tiene mas puntos que la mejor. Devuelve true si fue un nuevo record
+// guardar arcade
 bool GestorArchivos::guardarArcade(const QString &nombre, int puntaje, double segundos, int etapa){
     ResultadoArcade mejor;
     bool hayMejor = leerMejorArcade(mejor);
@@ -366,7 +357,7 @@ bool GestorArchivos::guardarArcade(const QString &nombre, int puntaje, double se
     return true;
 }
 
-// partida.txt tiene un solo renglon: nombre;nivel;puntaje (el nivel que sigue)
+// guardar partida
 void GestorArchivos::guardarPartida(const QString &nombre, int nivel, int puntaje){
     ofstream archivo(rutaDeCuenta("partida.txt"));
     if(!archivo.is_open()){
@@ -397,7 +388,7 @@ bool GestorArchivos::cargarPartida(QString &nombre, int &nivel, int &puntaje) co
     int nivelLeido = textoNivel.toInt(&nivelValido);
     int puntajeLeido = textoPuntaje.toInt(&puntajeValido);
 
-    // Si el archivo fue modificado a mano y no tiene sentido, no se carga
+    // validar
     if(textoNombre.isEmpty()){
         return false;
     }
@@ -426,7 +417,7 @@ void GestorArchivos::borrarPartida(){
     QFile::remove(carpetaCuenta + "/partida.txt");
 }
 
-// progreso.txt guarda el nivel mas alto que se puede elegir en la seleccion de niveles
+// nivel desbloqueado
 int GestorArchivos::leerNivelDesbloqueado() const{
     ifstream archivo(rutaDeCuenta("progreso.txt"));
     if(!archivo.is_open()){
@@ -453,7 +444,7 @@ int GestorArchivos::leerNivelDesbloqueado() const{
 }
 
 void GestorArchivos::desbloquearNivel(int nivel){
-    // Solo se escribe si es un nivel nuevo y existe
+    // nivel nuevo
     if(nivel <= leerNivelDesbloqueado()){
         return;
     }
@@ -489,11 +480,9 @@ void GestorArchivos::guardarUltimoJugador(const QString &nombre){
     }
 }
 
-// skins.txt tiene cuatro renglones: las monedas, la skin que se usa, un 1 o un 0 por cada skin
-// segun si ya se gano (por ejemplo 1001000) y un 1 o un 0 por el arma y el escudo (por ejemplo 10).
-// Los archivos de antes no tienen el cuarto renglon: se leen sin mejoras
+// leer skins
 Garaje GestorArchivos::leerGaraje() const{
-    // Valores de la primera vez: sin monedas, solo con la skin original y sin mejoras
+    // valores iniciales
     Garaje garaje;
     garaje.monedas = 0;
     garaje.skinActual = 0;
@@ -528,10 +517,10 @@ Garaje GestorArchivos::leerGaraje() const{
         }
     }
 
-    // La skin 0 no se lee: siempre se tiene
+    // la 0 siempre
     QString textoSkins = QString::fromStdString(lineaSkins);
     for(int i = 1; i < cantidadSkins; i++){
-        // Primero se revisa que el renglon tenga esa letra (puede venir corto o vacio)
+        // revisar largo
         if(i < textoSkins.length()){
             if(textoSkins[i] == '1'){
                 garaje.tieneSkin[i] = true;
@@ -548,7 +537,7 @@ Garaje GestorArchivos::leerGaraje() const{
         }
     }
 
-    // Solo se usa la skin guardada si existe y ya se gano; si no, la original
+    // skin actual
     QString textoSkin = QString::fromStdString(lineaSkin);
     bool skinValida = false;
     int skin = textoSkin.toInt(&skinValida);
@@ -593,7 +582,7 @@ void GestorArchivos::guardarGaraje(const Garaje &garaje){
     archivo.close();
 }
 
-// Un renglon de volumen de opciones.txt: si no es un numero de 0 a 5 se usa el volumen inicial
+// leer volumen
 int leerVolumen(const string &linea){
     QString texto = QString::fromStdString(linea);
     bool esNumero = false;
@@ -610,8 +599,7 @@ int leerVolumen(const string &linea){
     return volumen;
 }
 
-// opciones.txt de la cuenta, cuatro renglones: musica (1 = SI, 0 = NO), volumen de la musica,
-// efectos (1 o 0) y volumen de los efectos. Si el archivo no existe, todo sale encendido y en 3
+// leer opciones
 OpcionesAudio GestorArchivos::leerOpciones() const{
     OpcionesAudio opciones;
     ifstream archivo(rutaDeCuenta("opciones.txt"));
@@ -659,7 +647,7 @@ void GestorArchivos::guardarOpciones(const OpcionesAudio &opciones){
     archivo.close();
 }
 
-// Sin espacios en los extremos, sin ; (es el separador de los archivos) y de 12 letras como maximo
+// limpiar nombre
 QString GestorArchivos::limpiarNombre(const QString &nombre){
     QString limpio = nombre;
     limpio.remove(';');

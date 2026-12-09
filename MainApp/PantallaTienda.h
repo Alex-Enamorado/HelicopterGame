@@ -11,8 +11,7 @@
 #include "Constantes.h"
 #include "GestorArchivos.h"
 
-// Pantalla SHOP: con las monedas se compran skins y mejoras (el arma y el escudo)
-// y se elige con cual skin vuela el helicoptero (todo se guarda en skins.txt)
+// tienda
 class PantallaTienda : public QWidget{
     Q_OBJECT
 
@@ -30,7 +29,7 @@ class PantallaTienda : public QWidget{
 
     private slots:
         void comprarOUsar();
-        // Sin lambdas: un slot por cada boton de skin
+        // slot por skin
         void mostrarSkin0();
         void mostrarSkin1();
         void mostrarSkin2();
@@ -38,7 +37,7 @@ class PantallaTienda : public QWidget{
         void mostrarSkin4();
         void mostrarSkin5();
         void mostrarSkin6();
-        // Un slot por cada boton de mejora
+        // slot por mejora
         void mostrarMejora0();
         void mostrarMejora1();
 
@@ -68,8 +67,8 @@ class PantallaTienda : public QWidget{
         QPushButton *botonesMejora[cantidadMejoras];
         GestorArchivos archivos;
         Garaje garaje;
-        int skinMostrada = 0;     // la skin que se ve grande a la izquierda
-        int mejoraMostrada = -1;  // la mejora que se ve grande (-1 = se ve una skin)
+        int skinMostrada = 0;     // skin grande
+        int mejoraMostrada = -1;  // mejora grande
 };
 
 #endif

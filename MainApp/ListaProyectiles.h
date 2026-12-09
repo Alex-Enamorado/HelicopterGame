@@ -4,13 +4,13 @@
 #include "GestorObstaculos.h"
 #include "ColaMisiles.h"
 
-// Nodo de la lista: guarda una bala y apunta a la siguiente
+// nodo
 struct NodoProyectil{
     Proyectil *proyectil;
     NodoProyectil *siguiente;
 };
 
-// Lista enlazada simple con las balas que estan volando (se usa una para el jugador y otra para los enemigos)
+// lista enlazada
 class ListaProyectiles{
     public:
         ListaProyectiles();

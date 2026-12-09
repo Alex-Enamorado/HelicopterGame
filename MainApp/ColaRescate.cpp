@@ -11,7 +11,7 @@ ColaRescate::~ColaRescate(){
     vaciar();
 }
 
-// Agrega un civil al final de la cola
+// encolar
 void ColaRescate::encolar(Civil *civil){
     NodoRescate *nuevo = new NodoRescate;
     nuevo->civil = civil;
@@ -25,7 +25,7 @@ void ColaRescate::encolar(Civil *civil){
     final = nuevo;
 }
 
-// Saca el civil del frente; borra el nodo pero devuelve el civil para que lo maneje quien llama
+// desencolar
 Civil *ColaRescate::desencolar(){
     if(estaVacia()){
         return nullptr;
@@ -46,7 +46,7 @@ bool ColaRescate::estaVacia() const{
     return frente == nullptr;
 }
 
-// Recorre la cola del frente al final moviendo a cada civil
+// mover civiles
 void ColaRescate::actualizarCiviles(double segundosTranscurridos, double avance){
     NodoRescate *actual = frente;
     while(actual != nullptr){
@@ -55,7 +55,7 @@ void ColaRescate::actualizarCiviles(double segundosTranscurridos, double avance)
     }
 }
 
-// Libera todos los nodos y los civiles que quedaban esperando
+// liberar memoria
 void ColaRescate::vaciar(){
     while(!estaVacia()){
         Civil *civil = desencolar();

@@ -3,7 +3,7 @@
 #include <QGraphicsScene>
 #include "Recolectable.h"
 
-// Arreglo dinamico de punteros con los recolectables que hay en pantalla
+// recolectables
 class GestorRecolectables{
     public:
         GestorRecolectables(QGraphicsScene *escenaDelJuego);
@@ -18,7 +18,7 @@ class GestorRecolectables{
         void destruir(int indice);
 
         QGraphicsScene *escena;
-        Recolectable **recolectables;   // cada casilla es nullptr o apunta a uno creado con new
+        Recolectable **recolectables;   // doble puntero
         int capacidad;
 };
 

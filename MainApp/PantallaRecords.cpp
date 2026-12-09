@@ -9,7 +9,7 @@
 
 using namespace std;
 
-// Mismo estilo de panel que la pantalla de instrucciones
+// estilo panel
 const QString estiloPanel =
     "color:#ffffff;"
     "font-family:Consolas;"
@@ -35,7 +35,7 @@ PantallaRecords::PantallaRecords(QWidget *widgetPadre)
     textoTiempos->setStyleSheet(estiloPanel);
     textoTiempos->setFixedWidth(400);
 
-    // Buscador: busqueda lineal del mejor record de un piloto
+    // buscador
     campoBuscar = new QLineEdit(this);
     campoBuscar->setMaxLength(12);
     campoBuscar->setFixedSize(220, 38);
@@ -89,11 +89,11 @@ PantallaRecords::PantallaRecords(QWidget *widgetPadre)
     actualizar();
 }
 
-// Lee records.txt y tiempos.txt cada vez que se abre la pantalla
+// al abrir
 void PantallaRecords::actualizar(){
     Record lista[maximoRecords];
     int cantidad = archivos.leerRecords(lista, maximoRecords);
-    // Por si alguien edito el archivo a mano, se vuelve a ordenar
+    // ordenar
     GestorArchivos::ordenarRecords(lista, cantidad);
 
     QString tabla = " #  PILOTO        PUNTOS  NIVEL\n";
@@ -101,8 +101,7 @@ void PantallaRecords::actualizar(){
         tabla += "\n Todavia no hay records.\n Juega una partida!";
     }
     for(int i = 0; i < cantidad; i++){
-        // Cada columna se rellena con espacios para que todas queden alineadas:
-        // rightJustified agrega los espacios a la izquierda y leftJustified a la derecha
+        // alinear columnas
         QString numero = QString::number(i + 1);
         numero = numero.rightJustified(2);
         QString nombre = lista[i].nombre;
@@ -126,7 +125,7 @@ void PantallaRecords::actualizar(){
             tiempos += "--:--";
         }
     }
-    // La mejor partida del modo arcade (arcade.txt)
+    // mejor arcade
     tiempos += "\n\nMEJOR ARCADE\n";
     ResultadoArcade mejorArcade;
     if(archivos.leerMejorArcade(mejorArcade)){
@@ -140,7 +139,7 @@ void PantallaRecords::actualizar(){
     resultadoBusqueda->hide();
 }
 
-// Busca el mejor record del nombre escrito (busqueda lineal en la tabla ordenada)
+// buscar
 void PantallaRecords::buscar(){
     QString nombre = campoBuscar->text().trimmed();
     if(nombre.isEmpty()){

@@ -7,7 +7,7 @@
 #include <QLineEdit>
 #include "GestorArchivos.h"
 
-// Tabla con los 10 mejores puntajes, los mejores tiempos y un buscador por nombre
+// pantalla records
 class PantallaRecords : public QWidget{
     Q_OBJECT
 
