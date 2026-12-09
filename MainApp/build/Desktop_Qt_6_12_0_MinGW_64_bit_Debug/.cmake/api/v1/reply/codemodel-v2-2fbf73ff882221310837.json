@@ -43,7 +43,7 @@
 				{
 					"directoryIndex" : 0,
 					"id" : "HelicopterRescue::@6890427a1f51a3e7e1df",
-					"jsonFile" : "target-HelicopterRescue-Debug-665297f021ef70e5af7d.json",
+					"jsonFile" : "target-HelicopterRescue-Debug-208c154bc1b15d61729c.json",
 					"name" : "HelicopterRescue",
 					"projectIndex" : 0
 				},
@@ -67,8 +67,8 @@
 	"kind" : "codemodel",
 	"paths" : 
 	{
-		"build" : "C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug",
-		"source" : "C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp"
+		"build" : "C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug",
+		"source" : "C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp"
 	},
 	"version" : 
 	{

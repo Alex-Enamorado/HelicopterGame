@@ -479,31 +479,94 @@ HelicopterRescue_autogen/timestamp: \
 	C:/Qt/6.12.0/mingw_64/lib/cmake/Qt6WidgetsTools/Qt6WidgetsToolsTargets.cmake \
 	C:/Qt/6.12.0/mingw_64/lib/cmake/Qt6WidgetsTools/Qt6WidgetsToolsTargetsPrecheck.cmake \
 	C:/Qt/6.12.0/mingw_64/lib/cmake/Qt6WidgetsTools/Qt6WidgetsToolsVersionlessTargets.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeCXXCompiler.cmake.in \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeCXXCompilerABI.cpp \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeCXXInformation.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeCheckCompilerFlagCommonPatterns.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeCommonLanguageInclude.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeCompilerIdDetection.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCXXCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerSupport.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineRCCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineSystem.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindBinUtils.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeGenericSystem.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeInitializeConfigs.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeLanguageInformation.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeMinGWFindMake.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeParseImplicitIncludeInfo.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeParseImplicitLinkInfo.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeParseLibraryArchitecture.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeRCCompiler.cmake.in \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeRCInformation.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeSystem.cmake.in \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeSystemSpecificInformation.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeSystemSpecificInitialize.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeTestCXXCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeTestCompilerCommon.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeTestRCCompiler.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CheckCXXCompilerFlag.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CheckCXXSourceCompiles.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CheckIncludeFileCXX.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CheckLibraryExists.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/ADSP-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/ARMCC-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/ARMClang-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/AppleClang-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/Borland-DetermineCompiler.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/CMakeCommonCompilerMacros.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/Clang-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/Clang-DetermineCompilerInternal.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/Compaq-CXX-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/Cray-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/CrayClang-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/Embarcadero-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/Fujitsu-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/FujitsuClang-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/GHS-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/GNU-CXX-DetermineCompiler.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/GNU-CXX.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/GNU-FindBinUtils.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/GNU.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/HP-CXX-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/IAR-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/IBMCPP-CXX-DetermineVersionInternal.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/IBMClang-CXX-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/Intel-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/IntelLLVM-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/LCC-CXX-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/MSVC-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/NVHPC-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/NVIDIA-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/OpenWatcom-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/OrangeC-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/PGI-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/PathScale-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/SCO-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/SunPro-CXX-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/TI-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/TIClang-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/Tasking-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/VisualAge-CXX-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/Watcom-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/XL-CXX-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/XLClang-CXX-DetermineCompiler.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Compiler/zOS-CXX-DetermineCompiler.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/FindPackageHandleStandardArgs.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/FindPackageMessage.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/FindThreads.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/FindVulkan.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/GNUInstallDirs.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Internal/CMakeDetermineLinkerId.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Internal/CheckCompilerFlag.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Internal/CheckFlagCommonConfig.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Internal/CheckSourceCompiles.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Internal/FeatureTesting.cmake \
+	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Platform/Windows-Determine-CXX.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Platform/Windows-GNU-CXX-ABI.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Platform/Windows-GNU-CXX.cmake \
 	C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Platform/Windows-GNU.cmake \
@@ -741,81 +804,81 @@ HelicopterRescue_autogen/timestamp: \
 	C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/time.h \
 	C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/vadefs.h \
 	C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/wchar.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Animacion.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Animacion.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/CMakeLists.txt \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/CalculadorAmbiente.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/CalculadorAmbiente.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Civil.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Civil.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/ColaMisiles.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/ColaMisiles.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/ColaRescate.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/ColaRescate.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Constantes.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Efecto.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Efecto.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Escudo.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Escudo.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Fondo.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Fondo.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/GestorArchivos.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/GestorArchivos.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/GestorEfectos.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/GestorEfectos.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/GestorObstaculos.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/GestorObstaculos.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/GestorRecolectables.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/GestorRecolectables.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Helicoptero.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Hud.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Hud.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Juego.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Juego.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/ListaProyectiles.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/ListaProyectiles.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/MainApp.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/MenuPrincipal.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/MenuPrincipal.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Misil.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Misil.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Nivel.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Nivel.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Obstaculo.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Obstaculo.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PantallaInstrucciones.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PantallaInstrucciones.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PantallaLogin.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PantallaLogin.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PantallaNiveles.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PantallaNiveles.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PantallaRecords.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PantallaRecords.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PantallaTienda.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PantallaTienda.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PilaEventos.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PilaEventos.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Proyectil.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Proyectil.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PuntoRescate.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PuntoRescate.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Recolectable.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Recolectable.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Sonidos.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Sonidos.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Sprites.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Sprites.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/VentanaPrincipal.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/VentanaPrincipal.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/VistaJuego.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/VistaJuego.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/.qtcreator/cmake-helper/package-manager.cmake \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/.qtcreator/cmake-helper/qtcreator-project.cmake \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/3.30.5/CMakeCXXCompiler.cmake \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/3.30.5/CMakeRCCompiler.cmake \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/3.30.5/CMakeSystem.cmake \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/moc_predefs.h \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/helicoptero.cpp \
-	C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/recursos.qrc \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Animacion.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Animacion.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/CMakeLists.txt \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/CalculadorAmbiente.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/CalculadorAmbiente.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Civil.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Civil.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/ColaMisiles.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/ColaMisiles.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/ColaRescate.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/ColaRescate.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Constantes.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Efecto.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Efecto.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Escudo.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Escudo.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Fondo.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Fondo.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/GestorArchivos.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/GestorArchivos.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/GestorEfectos.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/GestorEfectos.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/GestorObstaculos.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/GestorObstaculos.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/GestorRecolectables.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/GestorRecolectables.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Helicoptero.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Hud.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Hud.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Juego.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Juego.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/ListaProyectiles.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/ListaProyectiles.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/MainApp.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/MenuPrincipal.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/MenuPrincipal.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Misil.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Misil.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Nivel.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Nivel.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Obstaculo.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Obstaculo.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PantallaInstrucciones.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PantallaInstrucciones.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PantallaLogin.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PantallaLogin.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PantallaNiveles.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PantallaNiveles.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PantallaRecords.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PantallaRecords.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PantallaTienda.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PantallaTienda.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PilaEventos.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PilaEventos.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Proyectil.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Proyectil.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PuntoRescate.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PuntoRescate.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Recolectable.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Recolectable.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Sonidos.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Sonidos.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Sprites.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Sprites.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/VentanaPrincipal.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/VentanaPrincipal.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/VistaJuego.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/VistaJuego.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/.qtcreator/cmake-helper/package-manager.cmake \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/.qtcreator/cmake-helper/qtcreator-project.cmake \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/3.30.5/CMakeCXXCompiler.cmake \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/3.30.5/CMakeRCCompiler.cmake \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/3.30.5/CMakeSystem.cmake \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/moc_predefs.h \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/helicoptero.cpp \
+	C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/recursos.qrc \
 	C:/Qt/Tools/CMake_64/bin/cmake.exe

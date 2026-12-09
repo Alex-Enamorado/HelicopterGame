@@ -1,5 +1,5 @@
-C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/EWIEGA46WW/moc_Juego.cpp: C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Juego.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/moc_predefs.h \
+C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/EWIEGA46WW/moc_Juego.cpp: C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Juego.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/moc_predefs.h \
   C:/Qt/6.12.0/mingw_64/include/QtCore/QElapsedTimer \
   C:/Qt/6.12.0/mingw_64/include/QtCore/QObject \
   C:/Qt/6.12.0/mingw_64/include/QtCore/QString \
@@ -412,27 +412,27 @@ C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_
   C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/time.h \
   C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/vadefs.h \
   C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/wchar.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Animacion.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/CalculadorAmbiente.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Civil.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/ColaMisiles.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/ColaRescate.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Constantes.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Efecto.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Escudo.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Fondo.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/GestorArchivos.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/GestorEfectos.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/GestorObstaculos.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/GestorRecolectables.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Helicoptero.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Hud.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/ListaProyectiles.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Misil.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Nivel.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Obstaculo.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PilaEventos.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Proyectil.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PuntoRescate.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Recolectable.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Sonidos.h
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Animacion.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/CalculadorAmbiente.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Civil.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/ColaMisiles.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/ColaRescate.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Constantes.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Efecto.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Escudo.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Fondo.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/GestorArchivos.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/GestorEfectos.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/GestorObstaculos.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/GestorRecolectables.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Helicoptero.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Hud.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/ListaProyectiles.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Misil.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Nivel.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Obstaculo.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PilaEventos.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Proyectil.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PuntoRescate.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Recolectable.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Sonidos.h

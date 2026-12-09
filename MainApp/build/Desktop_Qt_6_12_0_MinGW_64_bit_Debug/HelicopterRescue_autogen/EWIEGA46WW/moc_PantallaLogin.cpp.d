@@ -1,5 +1,5 @@
-C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/EWIEGA46WW/moc_PantallaLogin.cpp: C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/PantallaLogin.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/moc_predefs.h \
+C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/EWIEGA46WW/moc_PantallaLogin.cpp: C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/PantallaLogin.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/moc_predefs.h \
   C:/Qt/6.12.0/mingw_64/include/QtCore/QString \
   C:/Qt/6.12.0/mingw_64/include/QtCore/q17memory.h \
   C:/Qt/6.12.0/mingw_64/include/QtCore/q20bit.h \
@@ -400,5 +400,5 @@ C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_
   C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/time.h \
   C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/vadefs.h \
   C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/wchar.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/Constantes.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/GestorArchivos.h
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/Constantes.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/GestorArchivos.h

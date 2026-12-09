@@ -44,7 +44,7 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  IZQUIERDA          Moverse hacia atras\n"
         "  DERECHA            Avanzar\n"
         "  X                  Disparar (arma del SHOP)\n"
-        "  C                  Escudo 5 s (cada 15 s)\n"
+        "  C                  Escudo 5 s (cada 10 s)\n"
         "  P                  Pausa\n"
         "  M / N              Musica / sonidos\n"
         "  ENTER              Seguir o reintentar\n"

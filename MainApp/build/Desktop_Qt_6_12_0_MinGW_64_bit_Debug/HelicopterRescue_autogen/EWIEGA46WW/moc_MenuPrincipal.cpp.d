@@ -1,5 +1,5 @@
-C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/EWIEGA46WW/moc_MenuPrincipal.cpp: C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/MenuPrincipal.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/moc_predefs.h \
+C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/EWIEGA46WW/moc_MenuPrincipal.cpp: C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/MenuPrincipal.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/moc_predefs.h \
   C:/Qt/6.12.0/mingw_64/include/QtCore/q17memory.h \
   C:/Qt/6.12.0/mingw_64/include/QtCore/q20bit.h \
   C:/Qt/6.12.0/mingw_64/include/QtCore/q20functional.h \

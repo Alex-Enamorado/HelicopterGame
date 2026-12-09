@@ -1,5 +1,5 @@
-C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/EWIEGA46WW/moc_CalculadorAmbiente.cpp: C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/CalculadorAmbiente.h \
-  C:/Users/alexe/Documents/Proyectos/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/moc_predefs.h \
+C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/EWIEGA46WW/moc_CalculadorAmbiente.cpp: C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/CalculadorAmbiente.h \
+  C:/Users/oscar/Documents/repositorios/HelicopterGame/MainApp/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/HelicopterRescue_autogen/moc_predefs.h \
   C:/Qt/6.12.0/mingw_64/include/QtCore/QObject \
   C:/Qt/6.12.0/mingw_64/include/QtCore/QTimer \
   C:/Qt/6.12.0/mingw_64/include/QtCore/q17memory.h \

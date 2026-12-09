@@ -60,7 +60,7 @@
 			{
 				"command" : 1,
 				"file" : 0,
-				"line" : 50,
+				"line" : 52,
 				"parent" : 0
 			},
 			{
@@ -477,7 +477,7 @@
 				14,
 				16,
 				18,
-				21,
+				20,
 				23,
 				25,
 				27,
@@ -500,7 +500,9 @@
 				61,
 				63,
 				65,
-				67
+				67,
+				69,
+				71
 			]
 		}
 	],
@@ -632,7 +634,7 @@
 				14,
 				16,
 				18,
-				21,
+				20,
 				23,
 				25,
 				27,
@@ -655,7 +657,9 @@
 				61,
 				63,
 				65,
-				67
+				67,
+				69,
+				71
 			]
 		},
 		{
@@ -678,7 +682,7 @@
 				15,
 				17,
 				19,
-				20,
+				21,
 				22,
 				24,
 				26,
@@ -700,22 +704,24 @@
 				58,
 				60,
 				62,
-				64
+				64,
+				66,
+				68
 			]
 		},
 		{
 			"name" : "",
 			"sourceIndexes" : 
 			[
-				66
+				70
 			]
 		},
 		{
 			"name" : "CMake Rules",
 			"sourceIndexes" : 
 			[
-				68,
-				69
+				72,
+				73
 			]
 		}
 	],
@@ -748,6 +754,17 @@
 			"backtrace" : 1,
 			"compileGroupIndex" : 0,
 			"path" : "helicoptero.cpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "PantallaLogin.h",
+			"sourceGroupIndex" : 2
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "PantallaLogin.cpp",
 			"sourceGroupIndex" : 0
 		},
 		{
@@ -1083,6 +1100,17 @@
 			"backtrace" : 1,
 			"compileGroupIndex" : 0,
 			"path" : "Sonidos.cpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "Escudo.h",
+			"sourceGroupIndex" : 2
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "Escudo.cpp",
 			"sourceGroupIndex" : 0
 		},
 		{
