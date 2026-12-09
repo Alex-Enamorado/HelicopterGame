@@ -60,30 +60,33 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     filaNombre->addWidget(textoNombre);
     filaNombre->addStretch(1);
 
-    // Los ocho botones del mismo ancho van en una cuadricula de cuatro columnas
+    // Los botones van por grupos, una fila para cada uno.
+    // Fila 0: las formas de jugar. Fila 1: records, tienda, audio y ayuda.
+    // Van en una cuadricula para que las columnas queden alineadas; INSTRUCTIONS es mas ancho,
+    // por eso LEVELS va centrado en su columna
     QGridLayout *cuadricula = new QGridLayout();
     cuadricula->setSpacing(10);
     cuadricula->addWidget(botonJugar, 0, 0);
     cuadricula->addWidget(botonContinuar, 0, 1);
     cuadricula->addWidget(botonArcade, 0, 2);
-    cuadricula->addWidget(botonNiveles, 0, 3);
+    cuadricula->addWidget(botonNiveles, 0, 3, Qt::AlignHCenter);
     cuadricula->addWidget(botonRecords, 1, 0);
     cuadricula->addWidget(botonTienda, 1, 1);
     cuadricula->addWidget(botonAudio, 1, 2);
-    cuadricula->addWidget(botonCerrarSesion, 1, 3);
+    cuadricula->addWidget(botonInstrucciones, 1, 3);
 
     QHBoxLayout *filaBotones = new QHBoxLayout();
     filaBotones->addStretch(1);
     filaBotones->addLayout(cuadricula);
     filaBotones->addStretch(1);
 
-    // INSTRUCTIONS es mas ancho que los demas, por eso va en su propia fila junto a EXIT
-    QHBoxLayout *filaFinal = new QHBoxLayout();
-    filaFinal->setSpacing(10);
-    filaFinal->addStretch(1);
-    filaFinal->addWidget(botonInstrucciones);
-    filaFinal->addWidget(botonSalir);
-    filaFinal->addStretch(1);
+    // Ultima fila, un poco separada: cerrar la sesion o salir del juego
+    QHBoxLayout *filaSalir = new QHBoxLayout();
+    filaSalir->setSpacing(10);
+    filaSalir->addStretch(1);
+    filaSalir->addWidget(botonCerrarSesion);
+    filaSalir->addWidget(botonSalir);
+    filaSalir->addStretch(1);
 
     QVBoxLayout *disposicionVertical = new QVBoxLayout(this);
     disposicionVertical->setContentsMargins(0, 10, 0, 10);
@@ -93,8 +96,8 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     disposicionVertical->addLayout(filaNombre);
     disposicionVertical->addSpacing(6);
     disposicionVertical->addLayout(filaBotones);
-    disposicionVertical->addSpacing(2);
-    disposicionVertical->addLayout(filaFinal);
+    disposicionVertical->addSpacing(10);
+    disposicionVertical->addLayout(filaSalir);
     disposicionVertical->addStretch(1);
 }
 
