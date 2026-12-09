@@ -593,43 +593,69 @@ void GestorArchivos::guardarGaraje(const Garaje &garaje){
     archivo.close();
 }
 
-// opciones.txt de la cuenta: un renglon para la musica y otro para los efectos (1 = SI, 0 = NO).
-// Si el archivo no existe, los dos quedan en SI
-void GestorArchivos::leerOpciones(bool &musica, bool &efectos) const{
-    musica = true;
-    efectos = true;
-    ifstream archivo(rutaDeCuenta("opciones.txt"));
-    if(!archivo.is_open()){
-        return;
+// Un renglon de volumen de opciones.txt: si no es un numero de 0 a 5 se usa el volumen inicial
+int leerVolumen(const string &linea){
+    QString texto = QString::fromStdString(linea);
+    bool esNumero = false;
+    int volumen = texto.toInt(&esNumero);
+    if(!esNumero){
+        return volumenInicial;
     }
-    string lineaMusica;
-    string lineaEfectos;
-    getline(archivo, lineaMusica);
-    getline(archivo, lineaEfectos);
-    archivo.close();
-    if(lineaMusica == "0"){
-        musica = false;
+    if(volumen < 0){
+        return volumenInicial;
     }
-    if(lineaEfectos == "0"){
-        efectos = false;
+    if(volumen > volumenMaximo){
+        return volumenInicial;
     }
+    return volumen;
 }
 
-void GestorArchivos::guardarOpciones(bool musica, bool efectos){
+// opciones.txt de la cuenta, cuatro renglones: musica (1 = SI, 0 = NO), volumen de la musica,
+// efectos (1 o 0) y volumen de los efectos. Si el archivo no existe, todo sale encendido y en 3
+OpcionesAudio GestorArchivos::leerOpciones() const{
+    OpcionesAudio opciones;
+    ifstream archivo(rutaDeCuenta("opciones.txt"));
+    if(!archivo.is_open()){
+        return opciones;
+    }
+    string lineaMusica;
+    string lineaVolumenMusica;
+    string lineaEfectos;
+    string lineaVolumenEfectos;
+    getline(archivo, lineaMusica);
+    getline(archivo, lineaVolumenMusica);
+    getline(archivo, lineaEfectos);
+    getline(archivo, lineaVolumenEfectos);
+    archivo.close();
+
+    if(lineaMusica == "0"){
+        opciones.musica = false;
+    }
+    if(lineaEfectos == "0"){
+        opciones.efectos = false;
+    }
+    opciones.volumenMusica = leerVolumen(lineaVolumenMusica);
+    opciones.volumenEfectos = leerVolumen(lineaVolumenEfectos);
+    return opciones;
+}
+
+void GestorArchivos::guardarOpciones(const OpcionesAudio &opciones){
     ofstream archivo(rutaDeCuenta("opciones.txt"));
     if(!archivo.is_open()){
         return;
     }
-    if(musica){
+    if(opciones.musica){
         archivo << '1' << '\n';
     } else {
         archivo << '0' << '\n';
     }
-    if(efectos){
+    archivo << opciones.volumenMusica << '\n';
+    if(opciones.efectos){
         archivo << '1' << '\n';
     } else {
         archivo << '0' << '\n';
     }
+    archivo << opciones.volumenEfectos << '\n';
     archivo.close();
 }
 

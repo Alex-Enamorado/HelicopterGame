@@ -84,6 +84,7 @@ class Juego : public QGraphicsScene{
         void recogerMoneda();
         void soltarMonedas(double centroX, double centroY, int cantidad);
         void guardarMonedas();
+        void guardarOpcionesAudio();
         void actualizarCombustible(double segundosTranscurridos);
         void disparar();
         void activarEscudo();

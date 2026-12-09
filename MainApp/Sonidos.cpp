@@ -1,4 +1,5 @@
 #include "Sonidos.h"
+#include "Constantes.h"
 #include <QUrl>
 
 using namespace std;
@@ -15,14 +16,12 @@ Sonidos::Sonidos(){
     efectos[SONIDO_DERROTA].setSource(QUrl("qrc:/sonidos/derrota.wav"));
     efectos[SONIDO_RECARGA].setSource(QUrl("qrc:/sonidos/recarga.wav"));
     efectos[SONIDO_MONEDA].setSource(QUrl("qrc:/sonidos/moneda.wav"));
-    for(int i = 0; i < cantidadSonidos; i++){
-        efectos[i].setVolume(0.45);
-    }
+    setVolumenEfectos(volumenInicial);
 
     musica.setAudioOutput(&salidaMusica);
     musica.setSource(QUrl("qrc:/sonidos/musica.wav"));
     musica.setLoops(QMediaPlayer::Infinite);
-    salidaMusica.setVolume(0.3);
+    setVolumenMusica(volumenInicial);
 }
 
 void Sonidos::reproducir(TipoSonido tipo){
@@ -78,4 +77,17 @@ bool Sonidos::getMusicaActiva() const{
 
 bool Sonidos::getEfectosActivos() const{
     return efectosActivos;
+}
+
+// rayitas va de 0 a 5, como la barra de volumen de la pantalla AUDIO
+void Sonidos::setVolumenMusica(int rayitas){
+    double volumen = rayitas * volumenMusicaPorRayita;
+    salidaMusica.setVolume(volumen);
+}
+
+void Sonidos::setVolumenEfectos(int rayitas){
+    double volumen = rayitas * volumenEfectosPorRayita;
+    for(int i = 0; i < cantidadSonidos; i++){
+        efectos[i].setVolume(volumen);
+    }
 }

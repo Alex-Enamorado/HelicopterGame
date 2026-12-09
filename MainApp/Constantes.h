@@ -18,6 +18,13 @@ const int maximoRecords = 10;   // renglones de la tabla de records
 const double velocidadAterrizajeSegura = 400;  // px/s; si toca el suelo mas rapido se dana
 const double velocidadTechoSegura = 300;        // px/s; si choca contra el techo mas rapido se dana
 
+// Volumen de la musica y de los efectos: de 0 a 5 rayitas, como la barra de la pantalla AUDIO.
+// Con 3 suenan como antes (0.3 la musica y 0.45 los efectos)
+const int volumenMaximo = 5;
+const int volumenInicial = 3;
+const double volumenMusicaPorRayita = 0.1;
+const double volumenEfectosPorRayita = 0.15;
+
 // Municion: cada disparo gasta una bala y las cajas que flotan en el aire dan mas
 const int municionInicial = 15;
 const int municionMaxima = 30;

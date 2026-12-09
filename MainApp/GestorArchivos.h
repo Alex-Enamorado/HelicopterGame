@@ -19,6 +19,14 @@ struct Garaje{
     bool tieneMejora[cantidadMejoras];   // true si ya compro el arma o el escudo
 };
 
+// Lo que el jugador elige en la pantalla AUDIO (leerOpciones() le pone los valores)
+struct OpcionesAudio{
+    bool musica = true;
+    int volumenMusica = volumenInicial;
+    bool efectos = true;
+    int volumenEfectos = volumenInicial;
+};
+
 // La mejor partida del modo arcade (leerMejorArcade() le pone los valores)
 struct ResultadoArcade{
     QString nombre;
@@ -62,8 +70,8 @@ class GestorArchivos{
         Garaje leerGaraje() const;
         void guardarGaraje(const Garaje &garaje);
 
-        void leerOpciones(bool &musica, bool &efectos) const;
-        void guardarOpciones(bool musica, bool efectos);
+        OpcionesAudio leerOpciones() const;
+        void guardarOpciones(const OpcionesAudio &opciones);
 
         bool leerMejorArcade(ResultadoArcade &resultado) const;
         bool guardarArcade(const QString &nombre, int puntaje, double segundos, int etapa);
