@@ -32,7 +32,8 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     // El pack no trae boton ARCADE: se armo con sus letras (Herramientas/crear_boton_arcade.ps1)
     QPushButton *botonArcade = crearBotonConImagen(":/ui/btn_arcade_00.png", this, 1.5);
     botonContinuar = crearBotonConImagen(":/ui/btn_continue_00.png", this, 1.5);
-    QPushButton *botonNiveles = crearBotonConImagen(":/ui/btn_levels_00.png", this, 1.5);
+    // LEVELS va sobre INSTRUCTIONS: se uso el boton del pack con mas relleno a los lados para que midan lo mismo
+    QPushButton *botonNiveles = crearBotonConImagen(":/ui/btn_levels_wide_00.png", this, 1.5);
     QPushButton *botonRecords = crearBotonConImagen(":/ui/btn_records_00.png", this, 1.5);
     QPushButton *botonInstrucciones = crearBotonConImagen(":/ui/btn_instructions_00.png", this, 1.5);
     // SHOP abre la tienda de skins
@@ -62,14 +63,13 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
 
     // Los botones van por grupos, una fila para cada uno.
     // Fila 0: las formas de jugar. Fila 1: records, tienda, audio y ayuda.
-    // Van en una cuadricula para que las columnas queden alineadas; INSTRUCTIONS es mas ancho,
-    // por eso LEVELS va centrado en su columna
+    // Van en una cuadricula para que las columnas queden alineadas
     QGridLayout *cuadricula = new QGridLayout();
     cuadricula->setSpacing(10);
     cuadricula->addWidget(botonJugar, 0, 0);
     cuadricula->addWidget(botonContinuar, 0, 1);
     cuadricula->addWidget(botonArcade, 0, 2);
-    cuadricula->addWidget(botonNiveles, 0, 3, Qt::AlignHCenter);
+    cuadricula->addWidget(botonNiveles, 0, 3);
     cuadricula->addWidget(botonRecords, 1, 0);
     cuadricula->addWidget(botonTienda, 1, 1);
     cuadricula->addWidget(botonAudio, 1, 2);
