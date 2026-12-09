@@ -23,7 +23,8 @@ QPixmap crearSilueta(const QPixmap &imagen, const QColor &color){
             QColor colorPixel = pixeles.pixelColor(x, y);
             // pintar visibles
             if(colorPixel.alpha() > 0){
-                pixeles.setPixelColor(x, y, QColor(color.red(), color.green(), color.blue(), colorPixel.alpha()));
+                QColor nuevoColor(color.red(), color.green(), color.blue(), colorPixel.alpha());
+                pixeles.setPixelColor(x, y, nuevoColor);
             }
         }
     }

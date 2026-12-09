@@ -50,15 +50,23 @@ bool ColaMisiles::estaVacia() const{
 void ColaMisiles::actualizar(double segundosTranscurridos, double avance, double objetivoX, double objetivoY){
     NodoMisil *actual = frente;
     while(actual != nullptr){
-        actual->misil->actualizar(segundosTranscurridos, avance, objetivoX, objetivoY);
-        if(actual->misil->getEstado() == VOLANDO && actual->misil->salioDePantalla()){
-            actual->misil->terminar();
+        Misil *misil = actual->misil;
+        misil->actualizar(segundosTranscurridos, avance, objetivoX, objetivoY);
+        // se fue
+        if(misil->getEstado() == VOLANDO){
+            if(misil->salioDePantalla()){
+                misil->terminar();
+            }
         }
         actual = actual->siguiente;
     }
 
     // sacar terminados
-    while(!estaVacia() && frente->misil->getEstado() == TERMINADO){
+    while(!estaVacia()){
+        // el primero sigue
+        if(frente->misil->getEstado() != TERMINADO){
+            break;
+        }
         Misil *misil = desencolar();
         delete misil;
     }
@@ -68,8 +76,11 @@ void ColaMisiles::actualizar(double segundosTranscurridos, double avance, double
 Misil *ColaMisiles::buscarImpacto(QGraphicsItem *objetivo) const{
     NodoMisil *actual = frente;
     while(actual != nullptr){
-        if(actual->misil->getEstado() == VOLANDO && actual->misil->collidesWithItem(objetivo)){
-            return actual->misil;
+        Misil *misil = actual->misil;
+        if(misil->getEstado() == VOLANDO){
+            if(misil->collidesWithItem(objetivo)){
+                return misil;
+            }
         }
         actual = actual->siguiente;
     }

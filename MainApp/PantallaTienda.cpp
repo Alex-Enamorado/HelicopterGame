@@ -259,7 +259,8 @@ void PantallaTienda::mostrarBotonesMejoras(){
         QString texto = nombresMejoras[i] + "\nTecla " + teclasMejoras[i] + "\n";
         if(garaje.tieneMejora[i]){
             botonesMejora[i]->setText(texto + "COMPRADA");
-            botonesMejora[i]->setIcon(QIcon(cargarSprite(tarjetasMejoras[i] + "_00.png", 1)));
+            QPixmap tarjeta = cargarSprite(tarjetasMejoras[i] + "_00.png", 1);
+            botonesMejora[i]->setIcon(QIcon(tarjeta));
             if(seleccionada){
                 botonesMejora[i]->setStyleSheet(estiloCompradoSeleccionado);
             } else {
@@ -267,7 +268,8 @@ void PantallaTienda::mostrarBotonesMejoras(){
             }
         } else {
             botonesMejora[i]->setText(texto + QString::number(preciosMejoras[i]) + " monedas");
-            botonesMejora[i]->setIcon(QIcon(cargarSprite(tarjetasMejoras[i] + "_02.png", 1)));
+            QPixmap tarjeta = cargarSprite(tarjetasMejoras[i] + "_02.png", 1);
+            botonesMejora[i]->setIcon(QIcon(tarjeta));
             if(seleccionada){
                 botonesMejora[i]->setStyleSheet(estiloSinComprarSeleccionado);
             } else {

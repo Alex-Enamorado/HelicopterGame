@@ -112,7 +112,11 @@ int GestorArchivos::leerRecords(Record lista[], int maximo) const{
 
     int cantidad = 0;
     string linea;
-    while(cantidad < maximo && getline(archivo, linea)){
+    while(getline(archivo, linea)){
+        // ya esta lleno
+        if(cantidad >= maximo){
+            break;
+        }
         // separar
         QString renglon = QString::fromStdString(linea);
         QString nombre = renglon.section(';', 0, 0);
@@ -188,7 +192,11 @@ void GestorArchivos::ordenarRecords(Record lista[], int cantidad){
         Record actual = lista[i];
         int j = i - 1;
         // correr
-        while(j >= 0 && lista[j].puntaje < actual.puntaje){
+        while(j >= 0){
+            // ya ordenado
+            if(lista[j].puntaje >= actual.puntaje){
+                break;
+            }
             lista[j + 1] = lista[j];
             j--;
         }

@@ -100,13 +100,15 @@ void PantallaAudio::mostrarOpciones(){
     if(opciones.musica){
         rutaMusica = ":/ui/btn_music_on_00.png";
     }
-    botonMusica->setIcon(QIcon(cargarSprite(rutaMusica, 1.5)));
+    QPixmap imagenMusica = cargarSprite(rutaMusica, 1.5);
+    botonMusica->setIcon(QIcon(imagenMusica));
 
     QString rutaEfectos = ":/ui/btn_sound_off_00.png";
     if(opciones.efectos){
         rutaEfectos = ":/ui/btn_sound_on_00.png";
     }
-    botonEfectos->setIcon(QIcon(cargarSprite(rutaEfectos, 1.5)));
+    QPixmap imagenEfectos = cargarSprite(rutaEfectos, 1.5);
+    botonEfectos->setIcon(QIcon(imagenEfectos));
 
     // imagen barra
     QString rutaBarraMusica = ":/ui/volume_bar_0" + QString::number(opciones.volumenMusica) + ".png";

@@ -116,8 +116,12 @@ int ListaProyectiles::buscarImpacto(Proyectil *proyectil, GestorObstaculos &gest
         if(obstaculo == nullptr){
             continue;
         }
-        // ignorar
-        if(!obstaculo->detieneBalas() || obstaculo->estaDerribado()){
+        // artilleria
+        if(!obstaculo->detieneBalas()){
+            continue;
+        }
+        // ya derribado
+        if(obstaculo->estaDerribado()){
             continue;
         }
         if(proyectil->collidesWithItem(obstaculo)){

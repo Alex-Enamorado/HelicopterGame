@@ -76,7 +76,9 @@ void Hud::crearIndicadorCombustible(QGraphicsScene *escena){
     indicadorCombustible->setPos(592, 14);
     indicadorCombustible->setZValue(10);
     // barra
-    barraCombustible = escena->addRect(0, 0, 146, 8, Qt::NoPen, QBrush(QColor(90, 200, 80)));
+    QColor verde(90, 200, 80);
+    QBrush relleno(verde);
+    barraCombustible = escena->addRect(0, 0, 146, 8, Qt::NoPen, relleno);
     barraCombustible->setPos(592 + 38, 14 + 12);
     barraCombustible->setZValue(11);
     indicadorCombustible->hide();
@@ -153,7 +155,8 @@ void Hud::crearAvisosYMensajes(QGraphicsScene *escena){
 // centrar
 void Hud::centrarTexto(QGraphicsTextItem *texto){
     QTextOption opcionCentrado(Qt::AlignHCenter);
-    texto->document()->setDefaultTextOption(opcionCentrado);
+    QTextDocument *documento = texto->document();
+    documento->setDefaultTextOption(opcionCentrado);
 }
 
 void Hud::setModoArcade(bool esArcade){

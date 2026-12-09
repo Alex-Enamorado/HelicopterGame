@@ -60,6 +60,8 @@ class Juego : public QGraphicsScene{
         void mostrarDatosEnHud();
         void actualizarHud(double segundosTranscurridos);
         void revisarLimites();
+        void revisarTecho();
+        void revisarSuelo();
         double moverCamara();
         void generarElementos(double avance);
         void revisarColisiones();

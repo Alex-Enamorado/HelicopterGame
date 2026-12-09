@@ -356,6 +356,12 @@ void Juego::recibirGuiaMisiles(double objetivoX, double objetivoY){
 
 // techo y suelo
 void Juego::revisarLimites(){
+    revisarTecho();
+    revisarSuelo();
+}
+
+// techo
+void Juego::revisarTecho(){
     if(helicoptero->y() < altoHud){
         // choque techo
         bool golpeFuerte = false;
@@ -379,7 +385,10 @@ void Juego::revisarLimites(){
         }
         helicoptero->tocarTecho(altoHud);
     }
+}
 
+// suelo o helipad
+void Juego::revisarSuelo(){
     double superficie = alturaSuelo;
     bool sobreHelipad = false;
     if(puntoRescate != nullptr){
@@ -1175,13 +1184,25 @@ void Juego::procesarTeclaDeVuelo(int codigoTecla, bool estaPresionada){
         case Qt::Key_Space: {
             // subir
             teclaEspacioPresionada = estaPresionada;
-            bool subir = teclaEspacioPresionada || teclaFlechaArribaPresionada;
+            bool subir = false;
+            if(teclaEspacioPresionada){
+                subir = true;
+            }
+            if(teclaFlechaArribaPresionada){
+                subir = true;
+            }
             helicoptero->setImpulso(subir);
             break;
         }
         case Qt::Key_Up: {
             teclaFlechaArribaPresionada = estaPresionada;
-            bool subir = teclaEspacioPresionada || teclaFlechaArribaPresionada;
+            bool subir = false;
+            if(teclaEspacioPresionada){
+                subir = true;
+            }
+            if(teclaFlechaArribaPresionada){
+                subir = true;
+            }
             helicoptero->setImpulso(subir);
             break;
         }

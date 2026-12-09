@@ -70,8 +70,14 @@ void CalculadorAmbiente::calcular(){
         tiempoParaArtilleria -= pasoAmbiente;
         if(tiempoParaArtilleria <= 0){
             tiempoParaArtilleria = numeroAlAzar(3.0, 5.0);
-            double objetivoX = radarX + radarVelocidadX * 0.6 + numeroAlAzar(-80, 80);
-            double objetivoY = radarY + radarVelocidadY * 0.6 + numeroAlAzar(-80, 80);
+            // adelanto
+            double adelantoX = radarVelocidadX * 0.6;
+            double adelantoY = radarVelocidadY * 0.6;
+            // error
+            double errorX = numeroAlAzar(-80, 80);
+            double errorY = numeroAlAzar(-80, 80);
+            double objetivoX = radarX + adelantoX + errorX;
+            double objetivoY = radarY + adelantoY + errorY;
             emit disparoArtilleria(objetivoX, objetivoY);
         }
     }
