@@ -32,14 +32,16 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     // El pack no trae boton ARCADE: se armo con sus letras (Herramientas/crear_boton_arcade.ps1)
     QPushButton *botonArcade = crearBotonConImagen(":/ui/btn_arcade_00.png", this, 1.5);
     botonContinuar = crearBotonConImagen(":/ui/btn_continue_00.png", this, 1.5);
-    // LEVELS va sobre INSTRUCTIONS: se uso el boton del pack con mas relleno a los lados para que midan lo mismo
-    QPushButton *botonNiveles = crearBotonConImagen(":/ui/btn_levels_wide_00.png", this, 1.5);
+    QPushButton *botonNiveles = crearBotonConImagen(":/ui/btn_levels_00.png", this, 1.5);
     QPushButton *botonRecords = crearBotonConImagen(":/ui/btn_records_00.png", this, 1.5);
-    QPushButton *botonInstrucciones = crearBotonConImagen(":/ui/btn_instructions_00.png", this, 1.5);
     // SHOP abre la tienda de skins
     QPushButton *botonTienda = crearBotonConImagen(":/ui/btn_shop_00.png", this, 1.5);
-    // AUDIO abre la pantalla de musica y efectos
-    QPushButton *botonAudio = crearBotonConImagen(":/ui/btn_audio_00.png", this, 1.5);
+    // Instrucciones (?) y audio (parlante) son iconos chicos en la esquina de arriba a la derecha;
+    // el texto de ayuda sale al dejar el mouse encima
+    QPushButton *botonInstrucciones = crearBotonConImagen(":/ui/icon_instructions_00.png", this, 1.5);
+    botonInstrucciones->setToolTip("Instrucciones");
+    QPushButton *botonAudio = crearBotonConImagen(":/ui/icon_audio_00.png", this, 1.5);
+    botonAudio->setToolTip("Audio: musica y efectos");
     QPushButton *botonSalir = crearBotonConImagen(":/ui/btn_exit_00.png", this, 1.5);
     // LOGOUT cierra la sesion y vuelve a la pantalla de entrar
     QPushButton *botonCerrarSesion = crearBotonConImagen(":/ui/btn_logout_00.png", this, 1.5);
@@ -55,25 +57,30 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     connect(botonSalir, &QPushButton::clicked, this, &MenuPrincipal::salir);
     connect(botonCerrarSesion, &QPushButton::clicked, this, &MenuPrincipal::cerrarSesion);
 
+    // Esquina de arriba a la derecha: los dos iconos chicos
+    QHBoxLayout *filaIconos = new QHBoxLayout();
+    filaIconos->setContentsMargins(0, 0, 14, 0);
+    filaIconos->setSpacing(8);
+    filaIconos->addStretch(1);
+    filaIconos->addWidget(botonInstrucciones);
+    filaIconos->addWidget(botonAudio);
+
     QHBoxLayout *filaNombre = new QHBoxLayout();
     filaNombre->addStretch(1);
     filaNombre->addWidget(etiquetaNombre);
     filaNombre->addWidget(textoNombre);
     filaNombre->addStretch(1);
 
-    // Los botones van por grupos, una fila para cada uno.
-    // Fila 0: las formas de jugar. Fila 1: records, tienda, audio y ayuda.
-    // Van en una cuadricula para que las columnas queden alineadas
+    // Los botones grandes van en una cuadricula de tres columnas.
+    // Fila 0: las formas de jugar. Fila 1: niveles, records y tienda
     QGridLayout *cuadricula = new QGridLayout();
     cuadricula->setSpacing(10);
     cuadricula->addWidget(botonJugar, 0, 0);
     cuadricula->addWidget(botonContinuar, 0, 1);
     cuadricula->addWidget(botonArcade, 0, 2);
-    cuadricula->addWidget(botonNiveles, 0, 3);
-    cuadricula->addWidget(botonRecords, 1, 0);
-    cuadricula->addWidget(botonTienda, 1, 1);
-    cuadricula->addWidget(botonAudio, 1, 2);
-    cuadricula->addWidget(botonInstrucciones, 1, 3);
+    cuadricula->addWidget(botonNiveles, 1, 0);
+    cuadricula->addWidget(botonRecords, 1, 1);
+    cuadricula->addWidget(botonTienda, 1, 2);
 
     QHBoxLayout *filaBotones = new QHBoxLayout();
     filaBotones->addStretch(1);
@@ -91,6 +98,7 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     QVBoxLayout *disposicionVertical = new QVBoxLayout(this);
     disposicionVertical->setContentsMargins(0, 10, 0, 10);
     disposicionVertical->setSpacing(8);
+    disposicionVertical->addLayout(filaIconos);
     disposicionVertical->addStretch(1);
     disposicionVertical->addWidget(logoDelJuego, 0, Qt::AlignHCenter);
     disposicionVertical->addLayout(filaNombre);
