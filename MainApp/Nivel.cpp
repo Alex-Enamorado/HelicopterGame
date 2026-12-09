@@ -103,45 +103,11 @@ void Nivel::cargarArcade(int etapa){
     if(zona > cantidadNiveles){
         zona = cantidadNiveles;
     }
-    // vuelta
-    int etapasQueQuedan = etapa;
-    int vuelta = 0;
-    while(etapasQueQuedan > cantidadNiveles){
-        etapasQueQuedan = etapasQueQuedan - cantidadNiveles;
-        vuelta++;
-    }
     cargar(zona);
     nombre = "ARCADE  ETAPA " + QString::number(etapa) + "\n" + nombre;
     rutaBanner = "";   // sin cartel
     metaCiviles = 0;
     tiempoLimite = 0;
-
-    // mas dificil
-    separacionMinima = separacionMinima - vuelta * 40;
-    if(separacionMinima < 250){
-        separacionMinima = 250;
-    }
-    separacionMaxima = separacionMaxima - vuelta * 50;
-    if(separacionMaxima < 350){
-        separacionMaxima = 350;
-    }
-    probabilidadDron = probabilidadDron + vuelta * 5;
-    if(probabilidadDron > 55){
-        probabilidadDron = 55;
-    }
-    probabilidadHeli = probabilidadHeli + vuelta * 5;
-    if(probabilidadHeli > 30){
-        probabilidadHeli = 30;
-    }
-    intervaloDisparoEnemigo = intervaloDisparoEnemigo - vuelta * 0.3;
-    if(intervaloDisparoEnemigo < 1.2){
-        intervaloDisparoEnemigo = 1.2;
-    }
-    misilesPorOleada = misilesPorOleada + vuelta;
-    intervaloOleada = intervaloOleada - vuelta * 2;
-    if(intervaloOleada < 8){
-        intervaloOleada = 8;
-    }
 }
 
 bool Nivel::esUltimo() const{

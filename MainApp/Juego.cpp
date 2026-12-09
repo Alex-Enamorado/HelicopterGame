@@ -269,6 +269,10 @@ void Juego::actualizarTiempoLimite(double segundosTranscurridos){
 // subir etapa
 void Juego::actualizarEtapa(double segundosTranscurridos){
     tiempoJugado += segundosTranscurridos;
+    // nivel 3 infinito
+    if(etapa >= cantidadNiveles){
+        return;
+    }
     double finDeEtapa = etapa * segundosPorEtapa;
     if(tiempoJugado < finDeEtapa){
         return;
