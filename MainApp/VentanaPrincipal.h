@@ -7,11 +7,13 @@
 #include "PantallaNiveles.h"
 #include "PantallaRecords.h"
 #include "PantallaTienda.h"
+#include "PantallaAudio.h"
 #include "Juego.h"
 #include "VistaJuego.h"
 #include "GestorArchivos.h"
 
-// Ventana de 1024x600 que cambia entre la pantalla de entrar, el menu, las instrucciones, los niveles, los records, el shop y el juego
+// Ventana de 1024x600 que cambia entre la pantalla de entrar, el menu, las instrucciones, los niveles, los records, el shop,
+// el audio y el juego
 // (por niveles o en modo arcade)
 class VentanaPrincipal : public QStackedWidget{
     Q_OBJECT
@@ -30,6 +32,7 @@ class VentanaPrincipal : public QStackedWidget{
         void mostrarNiveles();
         void mostrarRecords();
         void mostrarTienda();
+        void mostrarAudio();
         void jugarNivel(int numeroNivel);
 
     private:
@@ -42,6 +45,7 @@ class VentanaPrincipal : public QStackedWidget{
         PantallaNiveles *pantallaNiveles;
         PantallaRecords *pantallaRecords;
         PantallaTienda *pantallaTienda;
+        PantallaAudio *pantallaAudio;
         Juego *juego;
         VistaJuego *vistaJuego;
         GestorArchivos archivos;

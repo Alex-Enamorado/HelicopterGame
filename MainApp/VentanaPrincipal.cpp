@@ -11,6 +11,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     pantallaNiveles = new PantallaNiveles(this);
     pantallaRecords = new PantallaRecords(this);
     pantallaTienda = new PantallaTienda(this);
+    pantallaAudio = new PantallaAudio(this);
     juego = new Juego(this);
     vistaJuego = new VistaJuego(juego, this);
 
@@ -20,6 +21,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     addWidget(pantallaNiveles);
     addWidget(pantallaRecords);
     addWidget(pantallaTienda);
+    addWidget(pantallaAudio);
     addWidget(vistaJuego);
     // Lo primero es entrar con una cuenta
     setCurrentWidget(pantallaLogin);
@@ -35,6 +37,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     connect(menuPrincipal, &MenuPrincipal::niveles, this, &VentanaPrincipal::mostrarNiveles);
     connect(menuPrincipal, &MenuPrincipal::records, this, &VentanaPrincipal::mostrarRecords);
     connect(menuPrincipal, &MenuPrincipal::tienda, this, &VentanaPrincipal::mostrarTienda);
+    connect(menuPrincipal, &MenuPrincipal::audio, this, &VentanaPrincipal::mostrarAudio);
     connect(menuPrincipal, &MenuPrincipal::instrucciones, this, &VentanaPrincipal::mostrarInstrucciones);
     connect(menuPrincipal, &MenuPrincipal::salir, this, &VentanaPrincipal::close);
     connect(menuPrincipal, &MenuPrincipal::cerrarSesion, this, &VentanaPrincipal::cerrarSesion);
@@ -43,15 +46,17 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     connect(pantallaNiveles, &PantallaNiveles::nivelElegido, this, &VentanaPrincipal::jugarNivel);
     connect(pantallaRecords, &PantallaRecords::volver, this, &VentanaPrincipal::mostrarMenu);
     connect(pantallaTienda, &PantallaTienda::volver, this, &VentanaPrincipal::mostrarMenu);
+    connect(pantallaAudio, &PantallaAudio::volver, this, &VentanaPrincipal::mostrarMenu);
     connect(juego, &Juego::salirAlMenu, this, &VentanaPrincipal::mostrarMenu);
 }
 
 // Al entrar, cada parte que guarda datos de la cuenta pasa a usar la carpeta de ese usuario:
-// la partida guardada, los niveles desbloqueados, las monedas, las skins y las mejoras
+// la partida guardada, los niveles desbloqueados, las monedas, las skins, las mejoras y el audio
 void VentanaPrincipal::iniciarSesion(const QString &usuario){
     archivos.setUsuario(usuario);
     pantallaNiveles->setUsuario(usuario);
     pantallaTienda->setUsuario(usuario);
+    pantallaAudio->setUsuario(usuario);
     juego->setJugador(usuario);
     menuPrincipal->setNombreJugador(usuario);
     mostrarMenu();
@@ -91,6 +96,12 @@ void VentanaPrincipal::mostrarRecords(){
 void VentanaPrincipal::mostrarTienda(){
     pantallaTienda->actualizar();
     setCurrentWidget(pantallaTienda);
+}
+
+// Se vuelve a leer opciones.txt porque en la partida se pueden cambiar con M y N
+void VentanaPrincipal::mostrarAudio(){
+    pantallaAudio->actualizar();
+    setCurrentWidget(pantallaAudio);
 }
 
 void VentanaPrincipal::mostrarInstrucciones(){

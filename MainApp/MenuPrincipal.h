@@ -22,6 +22,7 @@ class MenuPrincipal : public QWidget{
         void niveles();
         void records();
         void tienda();
+        void audio();
         void instrucciones();
         void salir();
         void cerrarSesion();

@@ -37,6 +37,8 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     QPushButton *botonInstrucciones = crearBotonConImagen(":/ui/btn_instructions_00.png", this, 1.5);
     // SHOP abre la tienda de skins
     QPushButton *botonTienda = crearBotonConImagen(":/ui/btn_shop_00.png", this, 1.5);
+    // AUDIO abre la pantalla de musica y efectos
+    QPushButton *botonAudio = crearBotonConImagen(":/ui/btn_audio_00.png", this, 1.5);
     QPushButton *botonSalir = crearBotonConImagen(":/ui/btn_exit_00.png", this, 1.5);
     // LOGOUT cierra la sesion y vuelve a la pantalla de entrar
     QPushButton *botonCerrarSesion = crearBotonConImagen(":/ui/btn_logout_00.png", this, 1.5);
@@ -48,6 +50,7 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     connect(botonRecords, &QPushButton::clicked, this, &MenuPrincipal::records);
     connect(botonInstrucciones, &QPushButton::clicked, this, &MenuPrincipal::instrucciones);
     connect(botonTienda, &QPushButton::clicked, this, &MenuPrincipal::tienda);
+    connect(botonAudio, &QPushButton::clicked, this, &MenuPrincipal::audio);
     connect(botonSalir, &QPushButton::clicked, this, &MenuPrincipal::salir);
     connect(botonCerrarSesion, &QPushButton::clicked, this, &MenuPrincipal::cerrarSesion);
 
@@ -57,27 +60,28 @@ MenuPrincipal::MenuPrincipal(QWidget *widgetPadre)
     filaNombre->addWidget(textoNombre);
     filaNombre->addStretch(1);
 
-    // Los seis botones del mismo ancho van en una cuadricula de tres columnas
+    // Los ocho botones del mismo ancho van en una cuadricula de cuatro columnas
     QGridLayout *cuadricula = new QGridLayout();
     cuadricula->setSpacing(10);
     cuadricula->addWidget(botonJugar, 0, 0);
     cuadricula->addWidget(botonContinuar, 0, 1);
     cuadricula->addWidget(botonArcade, 0, 2);
-    cuadricula->addWidget(botonNiveles, 1, 0);
-    cuadricula->addWidget(botonRecords, 1, 1);
-    cuadricula->addWidget(botonTienda, 1, 2);
+    cuadricula->addWidget(botonNiveles, 0, 3);
+    cuadricula->addWidget(botonRecords, 1, 0);
+    cuadricula->addWidget(botonTienda, 1, 1);
+    cuadricula->addWidget(botonAudio, 1, 2);
+    cuadricula->addWidget(botonCerrarSesion, 1, 3);
 
     QHBoxLayout *filaBotones = new QHBoxLayout();
     filaBotones->addStretch(1);
     filaBotones->addLayout(cuadricula);
     filaBotones->addStretch(1);
 
-    // INSTRUCTIONS es mas ancho que los demas, por eso va en su propia fila junto a LOGOUT y EXIT
+    // INSTRUCTIONS es mas ancho que los demas, por eso va en su propia fila junto a EXIT
     QHBoxLayout *filaFinal = new QHBoxLayout();
     filaFinal->setSpacing(10);
     filaFinal->addStretch(1);
     filaFinal->addWidget(botonInstrucciones);
-    filaFinal->addWidget(botonCerrarSesion);
     filaFinal->addWidget(botonSalir);
     filaFinal->addStretch(1);
 
