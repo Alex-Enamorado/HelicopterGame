@@ -81,7 +81,7 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *widgetPadre)
         "  15 civiles, rafagas, artilleria y\n"
         "  tolerancia cero en suelo y techo.\n"
         "ARCADE  Sin fin: ciudad, selva y luego\n"
-        "  nieve; cada 3 minutos mas dificil.",
+        "  nieve hasta que pierdas.",
         this
     );
 
