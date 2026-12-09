@@ -146,7 +146,6 @@ void VentanaPrincipal::jugarNivel(int numeroNivel){
 void VentanaPrincipal::empezarPartida(int numeroNivel, int puntajeInicial){
     if(numeroNivel == 1){
         puntajeDespuesDeHistoria = puntajeInicial;
-        pantallaHistoria->empezar();
         setCurrentWidget(pantallaHistoria);
         pantallaHistoria->setFocus();
         return;
@@ -154,7 +153,7 @@ void VentanaPrincipal::empezarPartida(int numeroNivel, int puntajeInicial){
     abrirJuego(numeroNivel, puntajeInicial);
 }
 
-// ENTER con la historia completa: empieza el nivel 1
+// ENTER, ESPACIO o un click en la historia: empieza el nivel 1
 void VentanaPrincipal::terminarHistoria(){
     abrirJuego(1, puntajeDespuesDeHistoria);
 }

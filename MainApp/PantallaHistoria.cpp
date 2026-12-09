@@ -1,19 +1,17 @@
 #include "PantallaHistoria.h"
+#include <QLabel>
 #include <QVBoxLayout>
 #include <QPainter>
 #include <QKeyEvent>
 
 using namespace std;
 
-// Cada cuantos milisegundos aparece una letra nueva
-const int milisegundosPorLetra = 30;
-
 PantallaHistoria::PantallaHistoria(QWidget *widgetPadre)
     : QWidget(widgetPadre){
     // Para recibir ENTER, ESPACIO y ESC
     setFocusPolicy(Qt::StrongFocus);
 
-    historia =
+    QLabel *textoHistoria = new QLabel(
         "Hace tres dias que la ciudad esta sitiada.\n"
         "Los puentes cayeron y las calles arden.\n"
         "Cientos de personas esperan en las azoteas\n"
@@ -28,51 +26,20 @@ PantallaHistoria::PantallaHistoria(QWidget *widgetPadre)
         "Aterriza despacio en cada helipad\n"
         "y lleva a todos a salvo.\n"
         "\n"
-        "Ellos cuentan contigo, piloto.";
-
-    // Tamano fijo: asi el texto no se mueve mientras van apareciendo las letras
-    textoHistoria = new QLabel(this);
-    textoHistoria->setFixedSize(600, 400);
-    textoHistoria->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+        "Ellos cuentan contigo, piloto.",
+        this
+    );
     textoHistoria->setStyleSheet("color:#ffffff; font-family:Consolas; font-size:20px; background:transparent;");
 
-    textoIndicacion = new QLabel("ENTER para continuar   -   ESC para volver al menu", this);
+    QLabel *textoIndicacion = new QLabel("ENTER para continuar   -   ESC para volver al menu", this);
     textoIndicacion->setStyleSheet("color:#f0c030; font-family:Consolas; font-size:16px; background:transparent;");
 
     QVBoxLayout *disposicionVertical = new QVBoxLayout(this);
-    disposicionVertical->setSpacing(20);
+    disposicionVertical->setSpacing(40);
     disposicionVertical->addStretch(1);
     disposicionVertical->addWidget(textoHistoria, 0, Qt::AlignHCenter);
     disposicionVertical->addWidget(textoIndicacion, 0, Qt::AlignHCenter);
     disposicionVertical->addStretch(1);
-
-    connect(&temporizadorLetras, &QTimer::timeout, this, &PantallaHistoria::escribirLetra);
-}
-
-// Empieza a escribir la historia desde la primera letra
-void PantallaHistoria::empezar(){
-    letrasVisibles = 0;
-    textoHistoria->clear();
-    temporizadorLetras.start(milisegundosPorLetra);
-}
-
-void PantallaHistoria::escribirLetra(){
-    letrasVisibles = letrasVisibles + 1;
-    textoHistoria->setText(historia.left(letrasVisibles));
-    if(letrasVisibles >= historia.length()){
-        temporizadorLetras.stop();
-    }
-}
-
-// Si la historia todavia se esta escribiendo se muestra completa; si ya esta completa, empieza el nivel
-void PantallaHistoria::avanzar(){
-    if(letrasVisibles < historia.length()){
-        temporizadorLetras.stop();
-        letrasVisibles = historia.length();
-        textoHistoria->setText(historia);
-        return;
-    }
-    emit terminada();
 }
 
 void PantallaHistoria::keyPressEvent(QKeyEvent *eventoTeclado){
@@ -93,11 +60,10 @@ void PantallaHistoria::keyPressEvent(QKeyEvent *eventoTeclado){
         sirveParaSeguir = true;
     }
     if(sirveParaSeguir){
-        avanzar();
+        emit terminada();
         return;
     }
     if(tecla == Qt::Key_Escape){
-        temporizadorLetras.stop();
         emit volver();
         return;
     }
@@ -105,7 +71,7 @@ void PantallaHistoria::keyPressEvent(QKeyEvent *eventoTeclado){
 }
 
 void PantallaHistoria::mousePressEvent(QMouseEvent *){
-    avanzar();
+    emit terminada();
 }
 
 void PantallaHistoria::paintEvent(QPaintEvent *){
