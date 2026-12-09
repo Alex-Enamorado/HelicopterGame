@@ -29,3 +29,8 @@ build-*/
 
 # Archivos temporales de Word
 ~$*
+
+# Enunciado y plantillas del docente (se quedan solo en la compu)
+Proyecto1-Programacion3_C++_Helicoptero.pdf
+Estructura de Informe.pdf
+formato.docx
