@@ -123,11 +123,6 @@ Se revisó todo el código para que se pueda explicar línea por línea, sin cam
 - [x] Sonidos cargados uno por uno, tabla de récords con `rightJustified`/`leftJustified`, viento del HUD con `if`
 - [x] Documentos regenerados con el código nuevo
 
-## Opciones de sonido e historia (8 de diciembre)
-
-- [x] `opciones.txt` en la carpeta de cada cuenta: un renglón para la música y otro para los efectos (1 = sí, 0 = no); si no existe, los dos quedan encendidos (`GestorArchivos::leerOpciones` y `guardarOpciones`)
-- [x] Cada partida (niveles y arcade) empieza con la música y los efectos que dice `opciones.txt`; las teclas M y N también lo guardan
-
 ## Documentos
 
 - [x] `README.md` con instrucciones de compilación, descarga y controles
