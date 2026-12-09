@@ -12,6 +12,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     pantallaRecords = new PantallaRecords(this);
     pantallaTienda = new PantallaTienda(this);
     pantallaAudio = new PantallaAudio(this);
+    pantallaHistoria = new PantallaHistoria(this);
     juego = new Juego(this);
     vistaJuego = new VistaJuego(juego, this);
 
@@ -22,6 +23,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     addWidget(pantallaRecords);
     addWidget(pantallaTienda);
     addWidget(pantallaAudio);
+    addWidget(pantallaHistoria);
     addWidget(vistaJuego);
     // Lo primero es entrar con una cuenta
     setCurrentWidget(pantallaLogin);
@@ -47,6 +49,8 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     connect(pantallaRecords, &PantallaRecords::volver, this, &VentanaPrincipal::mostrarMenu);
     connect(pantallaTienda, &PantallaTienda::volver, this, &VentanaPrincipal::mostrarMenu);
     connect(pantallaAudio, &PantallaAudio::volver, this, &VentanaPrincipal::mostrarMenu);
+    connect(pantallaHistoria, &PantallaHistoria::terminada, this, &VentanaPrincipal::terminarHistoria);
+    connect(pantallaHistoria, &PantallaHistoria::volver, this, &VentanaPrincipal::mostrarMenu);
     connect(juego, &Juego::salirAlMenu, this, &VentanaPrincipal::mostrarMenu);
 }
 
@@ -137,7 +141,25 @@ void VentanaPrincipal::jugarNivel(int numeroNivel){
     empezarPartida(numeroNivel, 0);
 }
 
+// Antes del nivel 1 se cuenta la historia (desde PLAY, LEVELS o CONTINUE).
+// Al reintentar despues de perder no sale, porque eso lo hace el juego sin pasar por aqui
 void VentanaPrincipal::empezarPartida(int numeroNivel, int puntajeInicial){
+    if(numeroNivel == 1){
+        puntajeDespuesDeHistoria = puntajeInicial;
+        pantallaHistoria->empezar();
+        setCurrentWidget(pantallaHistoria);
+        pantallaHistoria->setFocus();
+        return;
+    }
+    abrirJuego(numeroNivel, puntajeInicial);
+}
+
+// ENTER con la historia completa: empieza el nivel 1
+void VentanaPrincipal::terminarHistoria(){
+    abrirJuego(1, puntajeDespuesDeHistoria);
+}
+
+void VentanaPrincipal::abrirJuego(int numeroNivel, int puntajeInicial){
     setCurrentWidget(vistaJuego);
     vistaJuego->setFocus();
     juego->iniciar(numeroNivel, puntajeInicial);
