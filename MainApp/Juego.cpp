@@ -75,6 +75,12 @@ void Juego::empezar(){
     tieneEscudo = garaje.tieneMejora[mejoraEscudo];
     monedasGuardadas = garaje.monedas;
     monedasNivel = 0;
+    // Musica y efectos como los dejo el jugador en OPTIONS (opciones.txt)
+    bool musica = true;
+    bool efectos = true;
+    archivos.leerOpciones(musica, efectos);
+    sonidos.setMusicaActiva(musica);
+    sonidos.setEfectosActivos(efectos);
     reiniciarPartida();
     relojEntreCuadros.start();
     nanosegundosAnteriores = 0;
@@ -1140,13 +1146,15 @@ void Juego::procesarTecla(int codigoTecla, bool estaPresionada){
         }
         return;
     }
-    // M y N apagan o prenden la musica y los efectos en cualquier momento de la partida
+    // M y N apagan o prenden la musica y los efectos en cualquier momento de la partida;
+    // se guardan en opciones.txt para que OPTIONS muestre lo mismo
     if(codigoTecla == Qt::Key_M && estaPresionada){
         if(sonidos.alternarMusica()){
             hud.mostrarAlerta("MUSICA: SI", 1.2);
         } else {
             hud.mostrarAlerta("MUSICA: NO", 1.2);
         }
+        archivos.guardarOpciones(sonidos.getMusicaActiva(), sonidos.getEfectosActivos());
         return;
     }
     if(codigoTecla == Qt::Key_N && estaPresionada){
@@ -1155,6 +1163,7 @@ void Juego::procesarTecla(int codigoTecla, bool estaPresionada){
         } else {
             hud.mostrarAlerta("SONIDOS: NO", 1.2);
         }
+        archivos.guardarOpciones(sonidos.getMusicaActiva(), sonidos.getEfectosActivos());
         return;
     }
     // P pausa o sigue, solo mientras se juega o ya esta en pausa

@@ -62,3 +62,20 @@ bool Sonidos::alternarEfectos(){
     efectosActivos = !efectosActivos;
     return efectosActivos;
 }
+
+// Las opciones guardadas de la cuenta se ponen al empezar cada partida
+void Sonidos::setMusicaActiva(bool activa){
+    musicaActiva = activa;
+}
+
+void Sonidos::setEfectosActivos(bool activos){
+    efectosActivos = activos;
+}
+
+bool Sonidos::getMusicaActiva() const{
+    return musicaActiva;
+}
+
+bool Sonidos::getEfectosActivos() const{
+    return efectosActivos;
+}

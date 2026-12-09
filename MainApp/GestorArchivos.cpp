@@ -593,6 +593,46 @@ void GestorArchivos::guardarGaraje(const Garaje &garaje){
     archivo.close();
 }
 
+// opciones.txt de la cuenta: un renglon para la musica y otro para los efectos (1 = SI, 0 = NO).
+// Si el archivo no existe, los dos quedan en SI
+void GestorArchivos::leerOpciones(bool &musica, bool &efectos) const{
+    musica = true;
+    efectos = true;
+    ifstream archivo(rutaDeCuenta("opciones.txt"));
+    if(!archivo.is_open()){
+        return;
+    }
+    string lineaMusica;
+    string lineaEfectos;
+    getline(archivo, lineaMusica);
+    getline(archivo, lineaEfectos);
+    archivo.close();
+    if(lineaMusica == "0"){
+        musica = false;
+    }
+    if(lineaEfectos == "0"){
+        efectos = false;
+    }
+}
+
+void GestorArchivos::guardarOpciones(bool musica, bool efectos){
+    ofstream archivo(rutaDeCuenta("opciones.txt"));
+    if(!archivo.is_open()){
+        return;
+    }
+    if(musica){
+        archivo << '1' << '\n';
+    } else {
+        archivo << '0' << '\n';
+    }
+    if(efectos){
+        archivo << '1' << '\n';
+    } else {
+        archivo << '0' << '\n';
+    }
+    archivo.close();
+}
+
 // Sin espacios en los extremos, sin ; (es el separador de los archivos) y de 12 letras como maximo
 QString GestorArchivos::limpiarNombre(const QString &nombre){
     QString limpio = nombre;

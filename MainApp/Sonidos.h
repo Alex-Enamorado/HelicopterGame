@@ -21,6 +21,10 @@ class Sonidos{
         void detenerMusica();
         bool alternarMusica();
         bool alternarEfectos();
+        void setMusicaActiva(bool activa);
+        void setEfectosActivos(bool activos);
+        bool getMusicaActiva() const;
+        bool getEfectosActivos() const;
 
     private:
         QSoundEffect efectos[cantidadSonidos];   // una casilla por cada TipoSonido

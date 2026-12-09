@@ -62,6 +62,9 @@ class GestorArchivos{
         Garaje leerGaraje() const;
         void guardarGaraje(const Garaje &garaje);
 
+        void leerOpciones(bool &musica, bool &efectos) const;
+        void guardarOpciones(bool musica, bool efectos);
+
         bool leerMejorArcade(ResultadoArcade &resultado) const;
         bool guardarArcade(const QString &nombre, int puntaje, double segundos, int etapa);
 
