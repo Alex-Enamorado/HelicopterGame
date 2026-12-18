@@ -5,6 +5,7 @@
 #include <QPushButton>
 #include <QColor>
 #include <QGraphicsPixmapItem>
+#include <QPainter>
 
 // grosor
 const int grosorContorno = 3;
@@ -23,5 +24,8 @@ QGraphicsPixmapItem *crearItemContorno(QGraphicsPixmapItem *objeto);
 
 // boton imagen
 QPushButton *crearBotonConImagen(const QString &rutaImagen, QWidget *widgetPadre, double escala);
+
+// fondo de menus
+void pintarFondo(QPainter &pintor, const QPixmap &imagen, int altoPantalla);
 
 #endif

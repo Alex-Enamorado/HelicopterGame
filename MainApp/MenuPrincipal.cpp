@@ -120,5 +120,5 @@ void MenuPrincipal::paintEvent(QPaintEvent *){
     QPainter pintor(this);
     // pintar fondo
     pintor.fillRect(rect(), colorCielo);
-    pintor.drawPixmap(0, height() - imagenFondo.height(), imagenFondo);
+    pintarFondo(pintor, imagenFondo, height());
 }

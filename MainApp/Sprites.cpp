@@ -69,3 +69,12 @@ QPushButton *crearBotonConImagen(const QString &rutaImagen, QWidget *widgetPadre
     nuevoBoton->setCursor(Qt::PointingHandCursor);
     return nuevoBoton;
 }
+
+// fondo de menus
+void pintarFondo(QPainter &pintor, const QPixmap &imagen, int altoPantalla){
+    // crecer con la ventana (600 = alto original)
+    double escala = altoPantalla / 600.0;
+    int ancho = (int)(imagen.width() * escala);
+    int alto = (int)(imagen.height() * escala);
+    pintor.drawPixmap(QRect(0, altoPantalla - alto, ancho, alto), imagen);
+}

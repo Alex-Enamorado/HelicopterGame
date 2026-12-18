@@ -167,5 +167,5 @@ void PantallaRecords::buscar(){
 void PantallaRecords::paintEvent(QPaintEvent *){
     QPainter pintor(this);
     pintor.fillRect(rect(), colorCielo);
-    pintor.drawPixmap(0, height() - imagenFondo.height(), imagenFondo);
+    pintarFondo(pintor, imagenFondo, height());
 }
