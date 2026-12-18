@@ -28,7 +28,9 @@ VentanaPrincipal::VentanaPrincipal(QWidget *widgetPadre)
     // login primero
     setCurrentWidget(pantallaLogin);
 
-    setFixedSize(1024, 600);
+    // se puede agrandar
+    resize(1024, 600);
+    setMinimumSize(1024, 600);
     setWindowTitle("Helicopter Rescue");
 
     connect(pantallaLogin, &PantallaLogin::sesionIniciada, this, &VentanaPrincipal::iniciarSesion);

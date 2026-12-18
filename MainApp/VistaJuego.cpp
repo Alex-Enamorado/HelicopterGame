@@ -1,4 +1,6 @@
 #include "VistaJuego.h"
+#include "Constantes.h"
+#include <QPainterPath>
 
 using namespace std;
 
@@ -6,7 +8,7 @@ VistaJuego::VistaJuego(Juego *juegoAMostrar, QWidget *widgetPadre)
     : QGraphicsView(juegoAMostrar, widgetPadre){
     juego = juegoAMostrar;
     setFocusPolicy(Qt::StrongFocus);
-    setFixedSize(1024, 600);
+    setAlignment(Qt::AlignCenter);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setFrameShape(QFrame::NoFrame);
@@ -34,4 +36,29 @@ void VistaJuego::focusOutEvent(QFocusEvent *eventoFoco){
     juego->soltarTeclas();
     juego->pausar();
     QGraphicsView::focusOutEvent(eventoFoco);
+}
+
+// escalar escena
+void VistaJuego::resizeEvent(QResizeEvent *eventoTamano){
+    QGraphicsView::resizeEvent(eventoTamano);
+    // misma escala en x y en y
+    double escalaAncho = viewport()->width() / (double)anchoEscena;
+    double escalaAlto = viewport()->height() / (double)altoEscena;
+    double escala = escalaAncho;
+    if(escalaAlto < escala){
+        escala = escalaAlto;
+    }
+    resetTransform();
+    scale(escala, escala);
+}
+
+// tapar bordes
+void VistaJuego::drawForeground(QPainter *pintor, const QRectF &zonaVisible){
+    QGraphicsView::drawForeground(pintor, zonaVisible);
+    // negro fuera de la escena
+    QPainterPath afuera;
+    afuera.addRect(zonaVisible);
+    QPainterPath escena;
+    escena.addRect(sceneRect());
+    pintor->fillPath(afuera.subtracted(escena), Qt::black);
 }
